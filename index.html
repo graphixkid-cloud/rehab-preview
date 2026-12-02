@@ -88,7 +88,11 @@ h1,h2,h3{text-wrap:balance}
 .cue span:after{content:"";position:absolute;left:50%;top:100%;width:2px;height:10px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 .cue.r span{left:auto;right:-10px;transform:none}.cue.r span:after{left:auto;right:28px}
 .cue.l span{left:-10px;transform:none}.cue.l span:after{left:28px}
-.cue.b span{bottom:auto;top:46px}.cue.b span:after{top:auto;bottom:100%}
+.pvtag{position:absolute;left:10px;top:10px;background:rgba(27,31,35,.72);color:#fff;font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px}
+.pvbtn{position:absolute;left:10px;top:10px;min-height:44px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.94);color:#1B1F23;font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.pvbtn:focus-visible{outline:3px solid #1B1F23;outline-offset:2px}
+.cue.sl span{bottom:auto;left:auto;right:46px;top:50%;transform:translateY(-50%)}.cue.sl span:after{left:100%;top:50%;width:9px;height:2px;transform:translateY(-50%)}
+.cue.sr span{bottom:auto;left:46px;top:50%;transform:translateY(-50%)}.cue.sr span:after{left:auto;right:100%;top:50%;width:9px;height:2px;transform:translateY(-50%)}
 /* theme board */
 .board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(700px,100%),1fr));gap:20px;padding:20px;width:100%}
 @media (max-width:760px){.board{padding:10px;gap:12px}.board-card{padding:20px 14px 24px;border-radius:24px}}
@@ -754,14 +758,21 @@ function Player({ s, d, p, wide }) {
     <div className="flex items-center"><button className="btn-text" aria-pressed=${!s.sound} aria-label=${s.sound ? 'Mute the voice' : 'Turn the voice on'} onClick=${() => { quiet(); d({ type: 'set', v: { sound: !s.sound } }); }}><${Icon} name=${s.sound ? 'Volume2' : 'VolumeX'} size=${24}/></button>
       <button className="btn-text" aria-label="End session" onClick=${() => d({ type: 'sheet', v: { type: 'end' } })}><${Icon} name="X" size=${24}/></button></div></div>`;
   const [loop, setLoop] = useState(0); useEffect(() => { const id = setInterval(() => setLoop(x => 1 - x), 1500); return () => clearInterval(id); }, []);
+  /* Preview: on the get-ready screen the film shows the move twice, starting as the voice reaches the how-to line, then rests. "Watch again" replays it. With Reduce Motion on, nothing moves until the person asks. */
+  const [pv, setPv] = useState({ k: 'idle', n: 0, on: false }); const [pvGo, setPvGo] = useState({ i: -1, n: 0 }); const [pvOpt, setPvOpt] = useState(false);
+  const calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => { setPv({ k: 'idle', n: 0, on: false }); if (r.phase !== 'prep' || !(s.media === 'photo' && PHOTO_CUE[ex.id] && s.motion) || (calm && !pvOpt)) return;
+    const lead = [r.just && r.i ? exs[r.i - 1].name + ' done. Well done. Next:' : '', ex.name + '.', ex.pos + '.', ex.setup].filter(x => x !== '' && x != null && x !== false).map(String);
+    const again = pvGo.i === r.i && pvGo.n > 0; let t = again ? 0.05 : s.sound ? (RECORDED && lead.every(x => CLIPS[x]) ? lead.reduce((n, x) => n + CLIPS[x][1] + .35, 0) : 4) : 1.2; const T = []; const at = (sec, v) => T.push(setTimeout(() => setPv(v), sec * 1000));
+    for (let j = 0; j < 2; j++) { at(t, { k: 'act', n: j * 3 + 1, on: true }); at(t + PV_MOVE, { k: 'hold', n: j * 3 + 2, on: true }); at(t + PV_MOVE + 0.9, { k: 'ret', n: j * 3 + 3, on: true }); t += PV_MOVE * 2 + 0.9 + 0.9; }
+    at(t - 0.8, { k: 'idle', n: 9, on: false }); return () => T.forEach(clearTimeout); }, [r.i, r.phase, pvGo, pvOpt, s.model, s.motion]);
   const flex = r.paused ? 0 : !run ? loop : (seg.kind === 'act' || seg.kind === 'hold') && !r.gate ? 1 : 0;
   const C = CUE[ex.id] || []; const cue = r.paused ? null : !run ? (s.media === 'photo' && PHOTO_CUE[ex.id] ? C[0] : C[flex > .5 ? 0 : 1]) /* a still picture carries one instruction, the first move; only the moving illustration alternates */ : seg.kind === 'switch' ? 'Switch sides' : seg.kind === 'rest' ? 'Rest' : seg.kind === 'ret' ? C[1] : C[0];
   const photo = s.media === 'photo' && PHOTO_CUE[ex.id] ? photoOf(ex.id, s) : null; const pc = photo && PHOTO_CUE[ex.id][s.model === 'man' ? 'm' : 'w'];
-  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; const clip = photo && s.motion && !still && html`<${Clip} src=${photo.replace('img/', 'vid/').replace('.jpg', '.mp4')} paused=${!!r.paused} peakFirst=${!!PEAK_FIRST[ex.id]} kind=${run && !r.gate ? seg.kind : 'idle'} segKey=${r.i + '-' + (run ? r.k : 'p') + '-' + (r.gate ? 'g' : '')} move=${!ex.hold || LIFT[ex.id] ? seg.dur : seg.kind === 'act' ? Math.min(1.5, seg.dur * 0.4) : Math.min(seg.dur, 1.5)}/>`;
-  const pq = (clip && (!run || r.gate) && PHOTO_CUE[ex.id][(s.model === 'man' ? 'm' : 'w') + 'r']) || pc; /* the film rests on its first frame before a move starts, so the callout sits where that body part is at rest */
-  const cueMark = photo && cue && html`<${CueMark} pos=${pq} text=${cue}/>`;
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; const clip = photo && s.motion && (!still || (pvOpt && !run)) && html`<${Clip} src=${photo.replace('img/', 'vid/').replace('.jpg', '.mp4')} paused=${!!r.paused} peakFirst=${!!PEAK_FIRST[ex.id]} kind=${run ? (!r.gate ? seg.kind : 'idle') : pv.k} segKey=${r.i + '-' + (run ? r.k : 'p' + pv.n + '.' + pvGo.n) + '-' + (r.gate ? 'g' : '')} move=${!run ? PV_MOVE : !ex.hold || LIFT[ex.id] ? seg.dur : seg.kind === 'act' ? Math.min(1.5, seg.dur * 0.4) : Math.min(seg.dur, 1.5)}/>`;
+  const cueMark = photo && cue && html`<${CueMark} pos=${pc} rest=${(clip && PHOTO_CUE[ex.id][(s.model === 'man' ? 'm' : 'w') + 'r']) || pc} text=${cue}/>`;
   const alt = `${s.model === 'man' ? 'A man' : 'A woman'} ${ex.pose === 'seated' ? 'sitting on a chair' : 'lying on a mat'}, showing ${ex.name.toLowerCase()}`;
-  const pic = photo ? html`<div className="photo w-full rounded-3xl" style=${{ maxWidth: wide ? 460 : 'none', position: 'relative', overflow: 'hidden' }}><img src=${photo} alt=${alt} className="w-full block" style=${{ aspectRatio: '4 / 3', objectFit: 'cover' }}/>${clip}${cueMark}</div>` : html`<div className="grid place-items-center"><div className="demo-stage rounded-2xl bg-alt p-3"><${Demo} id=${ex.id} model=${s.model} flex=${flex} size=${wide ? 400 : 300} cue=${cue}/></div></div>`;
+  const pic = photo ? html`<div className="photo w-full rounded-3xl" style=${{ maxWidth: wide ? 460 : 'none', position: 'relative', overflow: 'hidden' }}><img src=${photo} alt=${alt} className="w-full block" style=${{ aspectRatio: '4 / 3', objectFit: 'cover' }}/>${clip}${cueMark}${!run && s.motion && (pv.on ? html`<span className="pvtag" aria-hidden="true">Preview</span>` : html`<button className="pvbtn" onClick=${() => { if (calm) setPvOpt(true); setPvGo(x => ({ i: r.i, n: x.n + 1 })); }}><${Icon} name="Play" size=${16}/>${pv.n === 9 || (pvGo.i === r.i && pvGo.n > 0) ? 'Watch again' : 'Watch the move'}</button>`)}</div>` : html`<div className="grid place-items-center"><div className="demo-stage rounded-2xl bg-alt p-3"><${Demo} id=${ex.id} model=${s.model} flex=${flex} size=${wide ? 400 : 300} cue=${cue}/></div></div>`;
   /* Tapping anywhere between the top bar and the buttons pauses or resumes. In "I'll tap" pacing, a tap while waiting starts the rep instead. Buttons inside the area keep their own job. */
   const zoneTap = (e) => { if (!run || e.target.closest('button')) return; if (!auto && r.gate && !r.paused) p.tap(); else p.pause(); };
   const pausedMark = run && r.paused && html`<div className="absolute inset-0 grid place-items-center" style=${{ background: 'color-mix(in srgb, var(--canvas) 62%, transparent)', pointerEvents: 'none' }} aria-hidden="true"><span className="flex items-center gap-2 font-semibold rounded-full px-4" style=${{ minHeight: 44, background: 'var(--surface)', boxShadow: '0 4px 14px rgba(0,0,0,.14)' }}><${Icon} name="Play" size=${18}/>Paused. Tap to resume</span></div>`;
@@ -818,6 +829,7 @@ const PEAK_FIRST = {} /* every clip now runs rest, working position, rest: the m
 /* Some phones refuse to start a video that the page (not a tap) asks to play: iPhone in Low Power Mode is the common case.
    Two guards: primeClips() starts and stops the clip inside the user's own tap, which is allowed and usually unlocks later plays;
    and if the film still has not moved 0.45 s into a move, Clip steps through the frames itself (no play() needed). */
+const PV_MOVE = 1.7; /* seconds for each half of a preview move */
 let SCRUB = false;
 /* iPhone browsers will not play a video unless the server answers byte-range requests, and they will not play one from a data: address.
    Fetching the file ourselves and handing the player a local blob: address avoids both. If that fails, the plain address is used. */
@@ -833,12 +845,14 @@ try { if ((location.hash || '').toLowerCase().indexOf('diag') >= 0) window.addEv
     else L.push(rm ? 'no film on screen: Reduce Motion shows the still photo instead' : 'no film on this screen'); el.textContent = L.join('\n'); }, 250); }); } catch (e) {}
 function primeClips() { try { document.querySelectorAll('video.clip').forEach(v => { if (v.dataset.kind !== 'idle' || !v.paused || v.dataset.primed) return; v.dataset.primed = '1'; v.muted = true; const p = v.play(); if (p && p.then) p.then(() => { DIAG.primed++; if (v.dataset.kind === 'idle') { v.pause(); try { v.currentTime = 0; } catch (e) {} } }).catch((x) => { DIAG.primeFail = (x && x.name) || 'error'; }); }); } catch (e) {} }
 try { ['touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, primeClips, true)); } catch (e) {}
-/* The callout label normally sits above its ring. On a short screen the top of the picture is cropped and the top bar covers it, so the label drops below the ring whenever it would be hidden or would cover the bar. */
-function CueMark({ pos, text }) {
+/* The callout label normally sits above its ring. On a short screen the top of the picture is cropped and the top bar covers it, so the label moves beside the ring whenever it would be hidden or would cover the bar. */
+function CueMark({ pos, rest, text }) {
   const ref = useRef(null); const [below, setBelow] = useState(false);
-  useEffect(() => { const f = () => { const el = ref.current; if (!el) return; const box = el.closest('.hero') || el.closest('.photo'); if (!box) return; const R = el.getBoundingClientRect(); const B = box.getBoundingClientRect(); const bar = box.querySelector(':scope > .top-0'); const lim = Math.max(B.top, bar ? bar.getBoundingClientRect().bottom : B.top) + 4; setBelow(R.top - 40 < lim); };
-    f(); const id = setTimeout(f, 300); window.addEventListener('resize', f); return () => { clearTimeout(id); window.removeEventListener('resize', f); }; }, [pos[0], pos[1], text]);
-  return html`<div ref=${ref} className=${'cue ' + (pos[2] || '') + (below ? ' b' : '')} style=${{ left: pos[0] + '%', top: pos[1] + '%' }} aria-hidden="true"><span>${text}</span></div>`;
+  /* The ring follows the body part: it slides between the rest point and the working point in step with the film, so it is never left pointing at empty space. */
+  useEffect(() => { let id; const step = () => { const el = ref.current; if (el) { const v = el.parentElement && el.parentElement.querySelector('video.clip'); let k = 1; if (v && v.readyState >= 2 && v.duration) { const H = v.duration / 2; const t = v.currentTime; k = Math.max(0, Math.min(1, t <= H ? t / H : (2 * H - t) / H)); } el.style.left = (rest[0] + (pos[0] - rest[0]) * k) + '%'; el.style.top = (rest[1] + (pos[1] - rest[1]) * k) + '%'; } id = requestAnimationFrame(step); }; step(); return () => cancelAnimationFrame(id); }, [pos[0], pos[1], rest[0], rest[1]]);
+  useEffect(() => { const f = () => { const el = ref.current; if (!el || !el.offsetParent) return; const box = el.closest('.hero') || el.closest('.photo'); if (!box) return; const P = el.offsetParent.getBoundingClientRect(); const B = box.getBoundingClientRect(); const bar = box.querySelector(':scope > .top-0'); const lim = Math.max(B.top, bar ? bar.getBoundingClientRect().bottom : B.top) + 4; setBelow(P.top + P.height * Math.min(pos[1], rest[1]) / 100 - 59 < lim); };
+    f(); const id = setTimeout(f, 300); window.addEventListener('resize', f); return () => { clearTimeout(id); window.removeEventListener('resize', f); }; }, [pos[0], pos[1], rest[0], rest[1], text]);
+  return html`<div ref=${ref} className=${'cue ' + (pos[2] || '') + (below ? (pos[0] >= 50 ? ' sl' : ' sr') : '')} aria-hidden="true"><span>${text}</span></div>`;
 }
 function Clip({ src, paused, kind, segKey, move, peakFirst }) {
   const ref = useRef(null); const st = useRef({ end: null }); const pz = useRef(paused); pz.current = paused;
