@@ -248,9 +248,10 @@ function reducer(s, a) {
       return { ...base, st, cur, done, freeUsed: true, run, best: Math.max(s.best, run), earned: [...s.earned, ...got], celebrate: { n: a.n, total: a.total, pain: null, k: s.cur, got, firstEver, wasEased: s.eased } }; }
     case 'pain': return s.celebrate ? { ...s, pain: [...s.pain, a.v], painToday: true, celebrate: { ...s.celebrate, pain: a.v } } : s;
     case 'gapWhy': { const todo = s.st.map((v, i) => v ? null : i).filter(i => i != null); const short = todo.sort((x, y) => mins(sessionExs(s.plan, x)) - mins(sessionExs(s.plan, y)))[0];
-      const R = { pain: { eased: true, toast: "Eased day is on: do what you can. I've noted it for your PT report." }, time: { cur: short == null ? s.cur : short, toast: `Start small. Your shortest session is about ${mins(sessionExs(s.plan, short == null ? s.cur : short))} minutes.` },
-        forgot: { toast: "Easily done. In the full app I'll remind you at times you choose." }, unsure: { sheet: { type: 'compare' } }, none: {} };
-      return { ...s, gap: false, barriers: a.v === 'none' ? s.barriers : [...s.barriers, a.v], ...(R[a.v] || {}) }; }
+      const R = { pain: { eased: true, toast: "Eased day is on: do what you can. It's noted for your PT report." }, unwell: { eased: true, toast: "Eased day is on: do what you can. It's noted for your PT report." }, tired: { cur: short == null ? s.cur : short, toast: `Start small. Your shortest session is about ${mins(sessionExs(s.plan, short == null ? s.cur : short))} minutes.` }, time: { cur: short == null ? s.cur : short, toast: `Start small. Your shortest session is about ${mins(sessionExs(s.plan, short == null ? s.cur : short))} minutes.` },
+        forgot: { toast: "Easily done. In the full app you can set reminders at times you choose." }, unsure: { sheet: { type: 'compare' } }, none: {} };
+      const vs = a.v === 'none' ? [] : Array.isArray(a.v) ? a.v : [a.v]; const order = ['unsure', 'pain', 'unwell', 'tired', 'time', 'forgot']; const top = order.find(k => vs.includes(k)); /* one follow-up, the one that matters most */
+      return { ...s, gap: false, barriers: [...s.barriers, ...vs], ...(top ? R[top] : {}) }; }
     case 'celebrated': return { ...s, celebrate: null, sheet: s.celebrate && s.celebrate.firstEver && !s.account ? { type: 'account' } : null };
     default: return s;
   }
@@ -294,7 +295,9 @@ function say(on, what, o) { o = o || {}; if (!on) return; const parts = (Array.i
 
 /* ---------- Session engine (shared by phone, tablet and watch) ---------- */
 const READY = 5; /* seconds counted down, aloud, before the first rep of every exercise */
-const newRun = () => ({ i: 0, phase: 'prep', k: 0, t: 0, wait: true, gate: false, paused: false, over: false, settle: false, just: false, sk: [] });
+const newRun = () => ({ i: 0, phase: 'prep', k: 0, t: 0, wait: true, gate: false, paused: false, over: false, settle: false, just: false, quiet: false, sk: [] });
+/* What the voice says on the get-ready screen. Shared by the automatic intro and "Hear it again". */
+const prepLines = (r, exs, ex) => [r.just && r.i ? exs[r.i - 1].name + ' done. Well done. Next:' : '', ex.name + '.', ex.pos + '.', ex.setup, ex.how || "Your sheet doesn't describe this one. Do it the way your P T showed you, or skip it.", `${ex.reps} reps${ex.each ? ' on each side, operated side first' : ''}${ex.hold ? ', holding ' + ex.hold + ' seconds each' : ''}.`, r.i ? 'Rest as long as you need.' : '', "Tap I'm ready when you are set."];
 /* Pace changes only the time the sheet does not prescribe: moving, relaxing, and resting between sets. A prescribed hold is never shortened or stretched. */
 const PACE = { slow: { move: 4, relax: 5, rest: 15 }, normal: { move: 3, relax: 3, rest: 10 }, fast: { move: 2, relax: 2, rest: 5 } };
 /* What the voice says for each half of a rep: (action)(count)(next action)(count). */
@@ -313,7 +316,7 @@ function segsOf(ex, pace) {
 function nextEx(r, exs, skipped) {
   const sk = skipped ? [...new Set([...r.sk, r.i])] : r.sk.filter(x => x !== r.i);
   if (r.i + 1 >= exs.length) return { ...r, over: true, sk };
-  return { ...r, i: r.i + 1, phase: 'prep', k: 0, t: 0, wait: true, gate: false, settle: false, just: !skipped, sk };
+  return { ...r, i: r.i + 1, phase: 'prep', k: 0, t: 0, wait: true, gate: false, settle: false, just: !skipped, quiet: !!skipped, sk };
 }
 function runReducer(r, a) {
   const exs = a.exs || []; const ex = exs[r.i];
@@ -323,7 +326,7 @@ function runReducer(r, a) {
   if (a.type === 'skip') return nextEx(r, exs, true);
   if (a.type === 'go') return r.phase === 'prep' ? { ...r, phase: 'run', k: 0, t: 0, gate: false, paused: false } : r;
   /* Back: from a running exercise to its own preparation screen (to start it again); from a preparation screen to the previous exercise. */
-  if (a.type === 'prev') return r.phase === 'run' ? { ...r, phase: 'prep', k: 0, t: 0, gate: false, settle: false, paused: false } : r.i > 0 ? { ...r, i: r.i - 1, phase: 'prep', k: 0, t: 0, just: false } : r;
+  if (a.type === 'prev') return r.phase === 'run' ? { ...r, phase: 'prep', k: 0, t: 0, gate: false, settle: false, paused: false, quiet: false } : r.i > 0 ? { ...r, i: r.i - 1, phase: 'prep', k: 0, t: 0, just: false, quiet: false } : r;
   if (!ex || r.phase !== 'run') return r;
   const segs = segsOf(ex, a.pace); const k = Math.min(r.k, segs.length - 1);
   if (a.type === 'tap') return r.gate ? { ...r, gate: false } : r;
@@ -439,10 +442,10 @@ function SetupBar({ d, onBack, step }) {
   return html`<div className="flex items-center justify-between pt-10 px-2"><button className="btn-text" onClick=${onBack}><${Icon} name="ChevronLeft" size=${18}/> Back</button>${step && html`<span className="text-soft text-base">${step}</span>`}<button className="btn-text" onClick=${() => d({ type: 'sheet', v: { type: 'cancel' } })}>Cancel</button></div>`;
 }
 function Welcome({ s, d, wide }) {
-  const steps = [['Camera', 'Bring in your plan', 'Photograph the paper sheet, or import a PDF or screenshot.'], ['ListChecks', 'Check it matches', "I ask about anything I can't read. I never guess a number."], ['Volume2', 'Follow along', 'I show each exercise, count your reps and time your holds.']];
+  const steps = [['Camera', 'Bring in your plan', 'Take a photo of the sheet your PT gave you.'], ['ListChecks', 'Check the numbers', "If something on the sheet is unclear, you pick the right number."], ['Volume2', 'Follow along', 'Watch each exercise while a voice counts your reps.']];
   const head = html`<div className="space-y-3"><h1 className="text-2xl font-bold leading-tight">Your PT's exercise plan, turned into guided sessions</h1>
     <ol className="space-y-3">${steps.map(([ic, t, b], i) => html`<li key=${t} className="flex gap-3"><div className="text-accent pt-1"><${Icon} name=${ic} size=${24}/></div><div><p className="font-semibold">${i + 1}. ${t}</p><p className="text-soft text-base">${b}</p></div></li>`)}</ol></div>`;
-  const cta = html`<div className="space-y-2"><button className="btn btn-primary" onClick=${() => d({ type: 'stage', v: s.whoDone ? 'scan' : 'who' })}>Get started</button><p className="text-center text-soft text-base">Your first session is free. No account needed.</p></div>`;
+  const cta = html`<div className="space-y-2"><button className="btn btn-primary" onClick=${() => d({ type: 'stage', v: s.whoDone ? 'scan' : 'who' })}>Get started</button><p className="text-center text-soft text-base">No account needed.</p></div>`;
   if (wide) return html`<div className="h-full grid grid-cols-2"><div className="bg-alt p-12 flex flex-col justify-center">${head}</div><div className="p-12 flex flex-col justify-center gap-8">${cta}</div></div>`;
   if (s.media === 'photo') return html`<div className="h-full flex flex-col fadein"><div className="flex-1 scroll">
       <div className="photo" style=${{ aspectRatio: '16 / 10' }}><img src=${photoOf('heel', s)} alt=${(s.model === 'man' ? 'A man' : 'A woman') + ' lying on a mat at home, doing a knee exercise'} className="w-full h-full block" style=${{ objectFit: 'cover', objectPosition: '50% 88%' }}/><div className="absolute inset-0" style=${{ background: 'linear-gradient(180deg, transparent 62%, var(--canvas) 100%)', pointerEvents: 'none' }}></div></div>
@@ -453,7 +456,7 @@ function Welcome({ s, d, wide }) {
 }
 function Scan({ s, d, wide }) {
   const bar = html`<div className="pt-10 px-2"><button className="btn-text" onClick=${() => s.keep ? d({ type: 'cancelSetup' }) : d({ type: 'stage', v: 'welcome' })}><${Icon} name="ChevronLeft" size=${18}/> ${s.keep ? 'Cancel' : 'Back'}</button></div>`;
-  const copy = html`<div className="space-y-3"><h1 className="text-3xl font-bold leading-tight">${s.keep ? 'Bring in your new plan' : 'Bring in your exercise plan'}</h1><p className="text-soft">On paper or on your phone, I'll read it and set up your sessions. Nothing to type.${s.keep ? ' Your current plan stays until you confirm the new one.' : ''}</p></div>`;
+  const copy = html`<div className="space-y-3"><h1 className="text-3xl font-bold leading-tight">${s.keep ? 'Bring in your new plan' : 'Bring in your exercise plan'}</h1><p className="text-soft">Take a photo of your sheet. The app reads it and sets up your sessions. Nothing to type.${s.keep ? ' Your current plan stays until you confirm the new one.' : ''}</p></div>`;
   const acts = html`<div className="space-y-2"><button className="btn btn-primary" onClick=${() => d({ type: 'stage', v: 'camera' })}><${Icon} name="Camera"/>Take a photo</button>
     <button className="btn btn-secondary" onClick=${() => d({ type: 'stage', v: 'reading' })}><${Icon} name="FileUp"/>Choose a photo or PDF</button>
     <button className="btn-text w-full" onClick=${() => d({ type: 'sheet', v: { type: 'digital' } })}>My PT sent it by email or an app</button></div>`;
@@ -526,7 +529,7 @@ function Confirm({ s, d, wide }) {
     ${nCh + df.added.length + df.removed.length + df.cleared.length === 0 ? html`<p>Nothing. This sheet matches the plan you're using.</p>` : html`<ul className="space-y-1">${Object.keys(df.changed).map(id => html`<li key=${id}><span className="font-semibold">${s.plan.find(e => e.id === id).name}.</span> ${df.changed[id].join(' · ')}</li>`)}
       ${df.added.map(e => html`<li key=${e.id}><span className="font-semibold">New: ${e.name}.</span> ${dose(e)}</li>`)}${df.cleared.map(e => html`<li key=${e.id}><span className="font-semibold">Now clear: ${e.name}.</span> ${dose(e)}. It was waiting on your PT.</li>`)}${df.removed.map(e => html`<li key=${e.id}><span className="font-semibold">No longer on your sheet: ${e.name}.</span></li>`)}</ul>`}
     <p className="text-soft text-base">${df.same} unchanged. Your progress, run and goal carry over.</p></div>`;
-  const list = html`<div><div className="p-5 pt-2 pb-3"><h1 className="text-3xl font-bold">${s.keep ? 'Your updated plan' : 'Is this right?'}</h1><p className="text-soft">${typed(s.plan) ? `${s.plan.length} ${s.plan.length === 1 ? 'exercise' : 'exercises'} you entered` : `${s.plan.length} exercises from ${s.pages || 1} ${(s.pages || 1) === 1 ? 'page' : 'pages'}`}. Check each one against your sheet. Nothing starts yet.</p>${typed(s.plan) && html`<button className="btn-text -ml-3" onClick=${() => d({ type: 'manual' })}><${Icon} name="Plus" size=${18}/> Add another exercise</button>`}${!wide && !typed(s.plan) && html`<button className="btn-text -ml-3" onClick=${() => d({ type: 'sheet', v: { type: 'compare' } })}><${Icon} name="FileText" size=${18}/> See my sheet</button>`}</div>
+  const list = html`<div><div className="p-5 pt-2 pb-3"><h1 className="text-3xl font-bold">${s.keep ? 'Your updated plan' : 'Check the numbers'}</h1><p className="text-soft">${typed(s.plan) ? `${s.plan.length} ${s.plan.length === 1 ? 'exercise' : 'exercises'} you entered` : `${s.plan.length} exercises from ${s.pages || 1} ${(s.pages || 1) === 1 ? 'page' : 'pages'}`}. Compare each one with your sheet. Nothing starts yet.</p>${typed(s.plan) && html`<button className="btn-text -ml-3" onClick=${() => d({ type: 'manual' })}><${Icon} name="Plus" size=${18}/> Add another exercise</button>`}${!wide && !typed(s.plan) && html`<button className="btn-text -ml-3" onClick=${() => d({ type: 'sheet', v: { type: 'compare' } })}><${Icon} name="FileText" size=${18}/> See my sheet</button>`}</div>
     ${diff}${s.plan.map(e => html`<${ExRow} s=${s} key=${e.id} e=${e} d=${d} tag=${df ? (df.changed[e.id] ? 'Changed' : df.added.includes(e) ? 'New' : df.cleared.includes(e) ? 'Now clear' : null) : null} sel=${wide && sel === e.id} onSel=${() => setSel(e.id)}/>`)}</div>`;
   const cta = html`<div className="p-4 border-t border-line bg-surface">${left > 0
     ? html`<button className="btn btn-primary" onClick=${() => d({ type: 'stage', v: 'questions' })}>Answer ${left} question${left > 1 ? 's' : ''} first</button>`
@@ -555,12 +558,12 @@ function Questions({ s, d, wide }) {
 function Day({ s, d, wide }) {
   const freq = {}; s.plan.filter(e => !e.parked).forEach(e => { freq[e.perDay] = (freq[e.perDay] || 0) + 1; });
   const why = Object.keys(freq).sort((a, b) => b - a).map(k => `${freq[k]} exercise${freq[k] > 1 ? 's' : ''} ${k} times a day`);
-  return html`<div className=${'h-full flex flex-col ' + (wide ? 'max-w-2xl mx-auto' : '')}><div className="pt-10 px-2"><button className="btn-text" onClick=${() => d({ type: 'stage', v: 'confirm' })}><${Icon} name="ChevronLeft" size=${18}/> Back</button></div><div className="flex-1 scroll p-5 pt-1 space-y-4"><h1 className="text-3xl font-bold leading-tight">Here's your day</h1>
-    <p>Your sheet asks for ${list(why)}. That works out as <strong>${N} short sessions</strong>:</p>
+  return html`<div className=${'h-full flex flex-col ' + (wide ? 'max-w-2xl mx-auto' : '')}><div className="pt-10 px-2"><button className="btn-text" onClick=${() => d({ type: 'stage', v: 'confirm' })}><${Icon} name="ChevronLeft" size=${18}/> Back</button></div><div className="flex-1 scroll p-5 pt-1 space-y-4"><h1 className="text-3xl font-bold leading-tight">Your day</h1>
+    <p><strong>${N} short sessions</strong>, because your sheet asks for ${list(why)}. Do the ones you can.</p>
     ${s.st[0] === 3 && html`<div className="rounded-xl p-3 flex gap-2 items-start" style=${{ background: 'var(--info-bg)', color: 'var(--info)' }} role="status"><${Icon} name="Clock" size=${22}/><p className="font-semibold">It's ${SLOTS[slotFor(s.hour)].toLowerCase()} now, so today starts at session ${slotFor(s.hour) + 1}. The earlier ones aren't counted against you.</p></div>`}
     <ol className="space-y-2">${SLOTS.map((n, k) => { const x = sessionExs(s.plan, k); const on = k === s.cur; return html`<li key=${n}><button aria-pressed=${on} aria-label=${on ? `Session ${k + 1}, ${n}. You start here. Tap to get ready.` : undefined} onClick=${() => { if (on) { d({ type: 'stage', v: 'main' }); d({ type: 'start' }); } else d({ type: 'sessPick', k }); }} className="card hoverable p-4 space-y-1 w-full text-left block" style=${{ cursor: 'pointer', borderWidth: 2, borderColor: on ? 'var(--accent)' : 'var(--border)', opacity: s.st[k] === 3 && !on ? .6 : 1 }}><span className="flex items-center justify-between gap-3"><span className="font-semibold">Session ${k + 1} · ${n}${s.st[k] === 3 && !on ? ' · earlier today' : ''}</span><span className="text-soft text-base shrink-0">${x.length} exercises · ${mins(x)} min</span></span>
       <span className="block text-soft text-base">${x.map(e => e.name).join(', ')}</span>${on && html`<${Badge} kind="ok" icon="Play">You start here<//>`}</button></li>`; })}</ol>
-    <p className="text-soft text-base">A session is one run through the exercises due at that time of day. Starting later in the day? Tap the session you want to begin with. Tap “You start here” to get ready. The times are a guide. You can set reminders later. Miss one and nothing is marked against you.</p></div>
+    <p className="text-soft text-base">Times are a guide. A missed session isn't counted against you.</p></div>
     <div className="p-4 space-y-1"><button className="btn btn-primary" onClick=${() => { d({ type: 'stage', v: 'main' }); d({ type: 'start' }); }}>Get ready for session ${s.cur + 1}</button>
     <button className="btn-text w-full" onClick=${() => d({ type: 'stage', v: 'main' })}>Not now</button></div></div>`;
 }
@@ -575,7 +578,7 @@ function Intro({ s, d, wide }) {
       <${Row} icon="Timer" title=${`${exs.length} exercises, about ${mins(exs)} minutes`}>${exs.map(e => e.name).join(', ')}.<//>
       <${Row} icon="Armchair" title="Where you'll be">${groups.map((g, i) => `${i ? 'then' : 'First'} ${g.n} ${g.pos.toLowerCase()}`).join(', ')}. A bed or a firm sofa is fine.<//>
       ${needs.length > 0 && html`<${Row} icon="Package" title="Have nearby">${list(needs)}.<//>`}
-      <${Row} icon="Volume2" title="How it works">Before each exercise I'll show you the position and how to do it, in your sheet's own words, and wait until you're ready. Then ${s.pacing === 'auto' ? "I say each move and count it out, so you can put the phone down" : 'you tap for each rep and I time the holds'}. Tap the picture any time to pause.<//>
+      <${Row} icon="Volume2" title="How it works">Each exercise starts with a short video and your sheet's instructions. ${s.pacing === 'auto' ? 'Then a voice counts each rep, so you can put the phone down' : 'Then you tap for each rep and the app times the holds'}. Tap the picture to pause.<//>
       <${Row} icon="Watch" title="With a watch or tablet (optional)">A paired watch shows the count and taps your wrist on each rep. A tablet gives you a bigger screen.<//>
       <${Row} icon="Heart" title="If you can't do them all">Do what you can. Skip any exercise or stop early. Nothing is marked as missed, and it's worth telling your PT which ones were hard.<//></div>
     <div className="p-4"><button className="btn btn-primary" onClick=${() => d({ type: 'begin' })}>Show me the first exercise</button></div></div>`;
@@ -630,7 +633,7 @@ function Celebrate({ s, d, wide }) {
   const c = s.celebrate; const all = c.n >= c.total; const exs = sessionExs(s.plan, c.k); const why = exs.slice(0, Math.max(1, Math.min(2, c.n))).map(e => WHY[e.id]); const next = s.cur < N ? sessionExs(s.plan, s.cur) : null;
   if (c.none) return html`<div className=${'h-full flex flex-col ' + (wide ? 'max-w-2xl mx-auto' : '')}><div className="flex-1 scroll p-6 pt-14 flex flex-col"><div className="space-y-4 text-center my-auto">
       <h1 className="text-3xl font-bold leading-tight" role="status">${c.part ? "You made a start, and that's okay." : "Not today, and that's okay."}</h1><p>${c.part ? `You did ${c.part.reps} ${c.part.reps === 1 ? 'rep' : 'reps'} of ${c.part.name.toLowerCase()} before stopping.` : 'No exercises this time.'} Nothing is marked against you, and your ${s.run > 0 ? s.run + '-day run is safe until tomorrow' : 'plan will be here when you are ready'}.</p>
-      <p className="text-soft">If the exercises keep feeling out of reach, tell your PT. They can adjust the plan.</p><div className="text-left">${painCard}</div></div></div>
+      <p className="text-soft">If the plan feels like too much, tell your PT. They can adjust the reps or the number of sessions.</p><div className="text-left">${painCard}</div></div></div>
     <div className="p-4"><button className="btn btn-primary" onClick=${() => d({ type: 'celebrated' })}>Okay</button></div></div>`;
   const title = !all || c.wasEased ? 'You showed up on a hard day.' : c.firstEver ? 'First session done!' : `Session ${c.k + 1} done!`;
   return html`<div className=${'h-full flex flex-col ' + (wide ? 'max-w-2xl mx-auto' : '')}><div className="flex-1 scroll p-5 pt-14 space-y-5">
@@ -667,10 +670,12 @@ function SessionCard({ s, d, wide, mid }) {
 }
 function Today({ s, d }) {
   const parked = s.plan.filter(e => e.parked);
-  const G = [['pain', 'Pain'], ['time', 'Too tired or no time'], ['forgot', 'Forgot'], ['unsure', 'Not sure I was doing it right']];
-  const gap = s.gap && html`<div className="card p-4 space-y-3" style=${{ borderWidth: 2, borderColor: 'var(--accent)' }}><p className="text-xl font-semibold">Welcome back.</p><p>It's been a few days. No catching up needed: today just starts from here.</p><p className="font-semibold">What got in the way?</p>
-    <div className="flex flex-wrap gap-2">${G.map(([v, l]) => html`<button key=${v} className="chip text-base" onClick=${() => d({ type: 'gapWhy', v })}>${l}</button>`)}</div><button role="switch" aria-checked=${s.shareWhy} className="flex items-center gap-2 text-left min-h-[44px] w-full" onClick=${() => d({ type: 'set', v: { shareWhy: !s.shareWhy } })}><${Icon} name=${s.shareWhy ? 'SquareCheck' : 'Square'} cls=${s.shareWhy ? 'text-accent' : 'text-soft'}/><span className="text-base">Include my answer in the report I share with my PT</span></button>
-    <button className="btn-text -ml-3" onClick=${() => d({ type: 'gapWhy', v: 'none' })}>I'd rather just start</button></div>`;
+  const G = [['pain', 'Pain'], ['tired', 'Tired'], ['unwell', 'Not feeling well'], ['time', 'No time'], ['forgot', 'Forgot'], ['unsure', 'Not sure how to do them']];
+  const [pick, setPick] = useState([]); const tog = v => setPick(x => x.includes(v) ? x.filter(y => y !== v) : [...x, v]);
+  const gap = s.gap && html`<div className="card p-4 space-y-3" style=${{ borderWidth: 2, borderColor: 'var(--accent)' }}><p className="text-xl font-semibold">Welcome back.</p><p>It's been a few days. Pick up with today's sessions; you don't need to make up the ones you missed.</p><p className="font-semibold">What got in the way? Choose all that apply.</p>
+    <div className="flex flex-wrap gap-2" role="group" aria-label="What got in the way">${G.map(([v, l]) => { const on = pick.includes(v); return html`<button key=${v} aria-pressed=${on} className="chip text-base" style=${{ borderColor: on ? 'var(--accent)' : undefined, background: on ? 'var(--accent-subtle)' : undefined, color: on ? 'var(--accent)' : undefined }} onClick=${() => tog(v)}>${on && html`<${Icon} name="Check" size=${16}/> `}${l}</button>`; })}</div><button role="switch" aria-checked=${s.shareWhy} className="flex items-center gap-2 text-left min-h-[44px] w-full" onClick=${() => d({ type: 'set', v: { shareWhy: !s.shareWhy } })}><${Icon} name=${s.shareWhy ? 'SquareCheck' : 'Square'} cls=${s.shareWhy ? 'text-accent' : 'text-soft'}/><span className="text-base">Include my answer in the report I share with my PT</span></button>
+    ${pick.length > 0 && html`<button className="btn btn-primary" onClick=${() => d({ type: 'gapWhy', v: pick })}>Save · ${pick.length} chosen</button>`}
+    <button className="btn-text -ml-3" onClick=${() => d({ type: 'gapWhy', v: 'none' })}>Skip this and start</button></div>`;
   /* Next-morning check: one question on the first visit of the day, in words, for the PT's report. */
   const askMorning = s.freeUsed && s.run > 0 && s.done === 0 && s.morning == null && !s.gap;
   const morning = askMorning ? html`<div className="card p-4 space-y-3"><div className="flex items-start gap-2"><p className="font-semibold flex-1">How's your knee, compared with yesterday?</p>
@@ -685,6 +690,7 @@ function Today({ s, d }) {
     : s.visit && (vd === 0 || vd === 1) && !s.visitSeen ? html`<div className="card p-4 space-y-3" role="status"><div><p className="font-semibold">You see your PT ${vd === 0 ? 'today' : 'tomorrow'}.</p><p className="text-soft text-base">Your report is ready to look over.</p></div>
       <div className="flex gap-2 flex-wrap"><button className="chip text-base" onClick=${() => d({ type: 'set', v: { visitSeen: true, sheet: { type: 'share' } } })}><${Icon} name="Share2" size=${18}/> Review and share</button><button className="btn-text" onClick=${() => d({ type: 'set', v: { visitSeen: true } })}>Not now</button></div></div>` : null;
   return html`<div className="h-full flex flex-col fadein"><div className="flex-1 scroll p-5 space-y-4">${gap}<${SessionCard} s=${s} d=${d} mid=${morning || visitCard}/>
+    ${!s.gap && html`<button className="btn btn-secondary" onClick=${() => d({ type: 'sheet', v: { type: 'share' } })}><${Icon} name="Share2"/>Share progress with my PT</button>`}
     ${!s.gap && s.run > 0 && html`<button className="card hoverable w-full text-left p-4 space-y-2" aria-label="This week, day by day" onClick=${() => d({ type: 'tab', v: 'progress' })}><div className="flex items-center justify-between"><p className="text-sm font-semibold tracking-wide text-soft">THIS WEEK</p><${Icon} name="ChevronRight" size=${18} cls="text-soft"/></div><${WeekRings} days=${weekDays(s)} small/></button>`}
     ${s.freeUsed && !s.remind && !s.remindAsked && !s.gap && !askMorning && !visitCard && html`<div className="card p-4 space-y-2"><p className="font-semibold"><${Icon} name="Bell" size=${18}/> Want a nudge at session times?</p><p className="text-soft text-base">Next would be ${SLOTS[Math.min(s.cur, N - 1)]} at ${TIMES[Math.min(s.cur, N - 1)]}. Quiet, and never for a session you've done or skipped.</p>
       <div className="flex gap-2"><button className="chip" onClick=${() => d({ type: 'set', v: { remind: true, remindAsked: true, toast: 'Reminders on. Change the times in Settings.' } })}>Turn on reminders</button><button className="btn-text" onClick=${() => d({ type: 'set', v: { remindAsked: true } })}>No thanks</button></div></div>`}
@@ -726,7 +732,7 @@ function Report({ s, d, wide }) {
   const miles = html`<div className="card p-5 space-y-3"><p className="text-sm font-semibold tracking-wide text-soft">YOUR RUN AND MILESTONES</p><p className="lead"><strong>${s.run} ${s.run === 1 ? 'day' : 'days'} in a row</strong> · best ${Math.max(s.best, s.run)}</p>
     <ul className="milerow">${Object.keys(MILE).map(k => { const on = s.earned.includes(k); return html`<li key=${k} className=${on ? 'on' : ''} aria-label=${MILE[k][1] + ': ' + (on ? 'reached' : 'not yet')}><i><${Icon} name=${on ? 'Check' : MILE[k][0]} size=${20}/></i><span className=${'text-sm ' + (on ? 'font-semibold' : 'text-soft')}>${SHORT[k]}</span></li>`; })}</ul>
     <p className="text-soft text-base">${s.earned.length} of ${Object.keys(MILE).length} reached. One missed day a week won't break your run.</p></div>`;
-  const BW = { pain: 'Pain', time: 'Too tired or no time', forgot: 'Forgot', unsure: 'Not sure I was doing it right' }; const bc = {}; s.barriers.forEach(b => { bc[b] = (bc[b] || 0) + 1; });
+  const BW = { pain: 'Pain', tired: 'Tired', unwell: 'Not feeling well', time: 'No time', forgot: 'Forgot', unsure: 'Not sure how to do them' }; const bc = {}; s.barriers.forEach(b => { bc[b] = (bc[b] || 0) + 1; });
   const why = s.barriers.length > 0 && html`<div className="card p-5 space-y-2"><p className="text-sm font-semibold tracking-wide text-soft">WHAT GOT IN THE WAY</p><ul>${Object.keys(bc).map(k => html`<li key=${k}>${BW[k]}${bc[k] > 1 ? ' · ' + bc[k] + ' times' : ''}</li>`)}</ul>
     <${Badge} kind=${s.shareWhy ? 'ok' : 'info'} icon=${s.shareWhy ? 'Eye' : 'EyeOff'}>${s.shareWhy ? 'Included in the report your PT sees' : 'Only you see this'}<//>
     <button className="btn-text -ml-3" onClick=${() => d({ type: 'set', v: { shareWhy: !s.shareWhy } })}>${s.shareWhy ? 'Stop sharing this with my PT' : 'Share this with my PT'}</button></div>`;
@@ -759,7 +765,7 @@ function usePlayer(s, d) {
   useEffect(() => { if (!s.playing) return; const p = ref.current; const key = [r.i, r.phase, r.k, r.t, r.gate, r.settle].join();
     if (r.over) { say(s.sound, ['Session complete.', r.sk.length ? 'Well done for what you did today.' : 'Every exercise done. Well done.'], { gap: .3 }); d({ type: 'finish', n: exs.length - r.sk.length, total: exs.length }); }
     else if (key !== p.key) {
-      if (r.phase === 'prep') say(s.sound, [r.just && r.i ? exs[r.i - 1].name + ' done. Well done. Next:' : '', ex.name + '.', ex.pos + '.', ex.setup, ex.how || "Your sheet doesn't describe this one. Do it the way your P T showed you, or skip it.", `${ex.reps} reps${ex.each ? ' on each side, operated side first' : ''}${ex.hold ? ', holding ' + ex.hold + ' seconds each' : ''}.`, r.i ? 'Rest as long as you need.' : '', "Tap I'm ready when you are set."], { gap: .35 }); /* the prototype cannot hear, so the voice never asks to be told */
+      if (r.phase === 'prep') { if (r.quiet) hush(); else say(s.sound, prepLines(r, exs, ex), { gap: .35 }); } /* after Skip, the next exercise waits quietly: the voice starts only on "Hear it again" */ /* the prototype cannot hear, so the voice never asks to be told */
       else if (r.settle) hush();
       else if (r.gate) say(s.sound, 'Tap when you are ready.');
       else { tick(s.sound, r.t === 0 && seg.kind !== 'ready');
@@ -785,7 +791,7 @@ function Player({ s, d, p, wide }) {
   const calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => { setPv({ k: 'idle', n: 0, on: false }); if (r.phase !== 'prep' || !(s.media === 'photo' && PHOTO_CUE[ex.id] && s.motion) || (calm && !pvOpt)) return;
     const lead = [r.just && r.i ? exs[r.i - 1].name + ' done. Well done. Next:' : '', ex.name + '.', ex.pos + '.', ex.setup].filter(x => x !== '' && x != null && x !== false).map(String);
-    const again = pvGo.i === r.i && pvGo.n > 0; let t = again ? 0.05 : s.sound ? (RECORDED && lead.every(x => CLIPS[x]) ? lead.reduce((n, x) => n + CLIPS[x][1] + .35, 0) : 4) : 1.2; const T = []; const at = (sec, v) => T.push(setTimeout(() => setPv(v), sec * 1000));
+    const again = pvGo.i === r.i && pvGo.n > 0; let t = again ? 0.05 : s.sound && !r.quiet ? (RECORDED && lead.every(x => CLIPS[x]) ? lead.reduce((n, x) => n + CLIPS[x][1] + .35, 0) : 4) : 1.2; const T = []; const at = (sec, v) => T.push(setTimeout(() => setPv(v), sec * 1000));
     /* A held exercise is shown once with its real hold from the sheet and a countdown, so the hold itself is demonstrated; others are shown twice with a short pause at the top. */
     const held = ex.hold && !LIFT[ex.id]; const reps = held ? 1 : 2; const hd = held ? ex.hold : 0.9;
     for (let j = 0; j < reps; j++) { at(t, { k: 'act', n: j * 3 + 1, on: true }); for (let q = 0; q < (held ? hd : 1); q++) at(t + PV_MOVE + q, { k: 'hold', n: j * 3 + 2, on: true, left: held ? hd - q : 0 }); at(t + PV_MOVE + hd, { k: 'ret', n: j * 3 + 3, on: true }); t += PV_MOVE * 2 + hd + 0.9; }
@@ -813,7 +819,8 @@ function Player({ s, d, p, wide }) {
     ${ex.hold && !short ? html`<p className="text-center text-soft text-sm">Holds stay at the ${ex.hold} seconds on your sheet. Pace changes the time in between.</p>` : null}</div>`;
   if (r.phase === 'prep') {
     const head = html`<div className="space-y-3">${r.just && r.i > 0 ? html`<div className="rounded-xl p-3 flex gap-3 items-center pop" style=${{ background: 'var(--ok-bg)', color: 'var(--ok)' }} role="status"><${Icon} name="CircleCheck" size=${32}/><div><p className="font-bold text-xl">${exs[r.i - 1].name} done. Well done!</p><p className="text-base">${r.i} of ${exs.length} finished. Rest as long as you need.</p></div></div>`
-      : r.i > 0 && html`<div className="rounded-xl p-3 flex gap-2 items-start" style=${{ background: 'var(--info-bg)', color: 'var(--info)' }} role="status"><${Icon} name="Coffee" size=${22}/><p className="font-semibold">Rest as long as you need. This one starts only when you say so.</p></div>`}<div><p className="text-soft font-semibold">${r.i === 0 ? 'First' : 'Next'} · exercise ${r.i + 1} of ${exs.length}</p><h2 className="text-3xl font-bold leading-tight">${ex.name}</h2></div></div>`;
+      : r.i > 0 && html`<div className="rounded-xl p-3 flex gap-2 items-start" style=${{ background: 'var(--info-bg)', color: 'var(--info)' }} role="status"><${Icon} name="Coffee" size=${22}/><p className="font-semibold">Rest as long as you need. This one starts only when you say so.</p></div>`}<div className="flex items-end justify-between gap-3"><div className="min-w-0"><p className="text-soft font-semibold">${r.i === 0 ? 'First' : 'Next'} · exercise ${r.i + 1} of ${exs.length}</p><h2 className="text-3xl font-bold leading-tight">${ex.name}</h2></div>
+      <button className="chip text-base shrink-0" style=${{ minHeight: 48, padding: '0 14px' }} onClick=${() => { hush(); if (!s.sound) d({ type: 'set', v: { sound: true } }); say(true, prepLines({ ...r, just: false }, exs, ex), { gap: .35 }); }}><${Icon} name="Volume2" size=${18}/> ${r.quiet ? 'Hear it' : 'Hear again'}</button></div></div>`;
     const info = html`<div className="space-y-4">
       <div><p className="text-sm font-semibold tracking-wide text-soft">GET IN POSITION</p><p><strong>${ex.pos}.</strong> ${ex.setup}</p></div>
       ${ex.how ? html`<div><p className="text-sm font-semibold tracking-wide text-soft">HOW · FROM YOUR SHEET</p><p>${ex.how}</p></div>`
