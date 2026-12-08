@@ -1143,6 +1143,8 @@ function Board({ s }) {
 const Seg = ({ label, value, set, opts }) => html`<div role="group" aria-label=${label} className="grp">${opts.map(([v, l, ic]) => html`<button key=${v} aria-pressed=${value === v} onClick=${() => set(v)}>${ic && html`<${Icon} name=${ic} size=${16}/>`}<span>${l}</span></button>`)}</div>`;
 /* Participant build for user testing. The link's #name picks the starting situation; the moderator chooses the link, the participant never sees a control for it. */
 const SCEN = (location.hash || '').replace('#', '').toLowerCase();
+/* Moderators switch tasks by pasting a new #link into the same tab, which does not reload the page: reload so the new situation starts cleanly and any voice or film from the old screen stops. */
+window.addEventListener('hashchange', () => location.reload());
 const scenInit = () => ({ ...init, badShot: SCEN === 'blurry-photo', paper: SCEN === 'handwritten-sheet' ? 'b' : 'a' });
 function BeforeYouStart({ onStart }) {
   return html`<div className="fixed inset-0 z-50 grid place-items-center p-5" style=${{ background: '#F3F2ED', color: '#1B1F23', overflowY: 'auto' }}><div className="space-y-5" style=${{ maxWidth: 460 }}>
