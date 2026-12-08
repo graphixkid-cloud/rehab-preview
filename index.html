@@ -91,6 +91,7 @@ h1,h2,h3{text-wrap:balance}
 .pvtag{position:absolute;left:10px;top:10px;background:rgba(27,31,35,.72);color:#fff;font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px}
 .pvbtn{position:absolute;left:10px;top:10px;min-height:44px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.94);color:#1B1F23;font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .pvbtn:focus-visible{outline:3px solid #1B1F23;outline-offset:2px}
+.sheetmark{position:absolute;border:3px solid var(--accent);border-radius:999px;box-shadow:0 0 0 3px rgba(255,255,255,.75);pointer-events:none}
 .cue.on{border-style:solid;border-width:3px;background:rgba(255,255,255,.3);animation:cuepulse 1.1s ease-in-out infinite}
 @keyframes cuepulse{0%,100%{box-shadow:0 0 0 1.5px rgba(0,0,0,.35),0 0 0 0 rgba(255,255,255,.75)}50%{box-shadow:0 0 0 1.5px rgba(0,0,0,.35),0 0 0 12px rgba(255,255,255,0)}}
 @media (prefers-reduced-motion:reduce){.cue.on{animation:none}}
@@ -162,10 +163,10 @@ const BASE_PLAN = [
     setup: 'Operated leg straight, other knee bent.', how: 'Tighten your thigh, keep the leg completely straight and raise it about 12 inches. Hold, then lower slowly.', goal: 'Keep the knee fully straight during the lift.' },
   { id: 'saq', name: 'Short arc quad', reps: 10, sets: 3, hold: null, perDay: 3, pose: 'raise', pos: 'Lying on your back', needs: 'a rolled towel',
     setup: 'Towel roll under the knee.', how: 'Raise your heel off the bed until the knee is straight. Hold, then lower slowly.',
-    flag: { field: 'hold', unit: ' s', options: [5, 10], q: 'Your sheet says hold 5 seconds in one place and 10 in another. Which did your PT mean?' } },
+    flag: { field: 'hold', unit: ' s', options: [5, 10], q: 'Your sheet gives two different hold times: 5 seconds and 10 seconds. Which did your PT mean?', look: 'Circled: the two hold times.' } },
   { id: 'bend', name: 'Seated knee bend', reps: null, sets: 1, hold: 10, perDay: 3, pose: 'seated', pos: 'Sitting in a chair', needs: 'a sturdy chair',
     setup: 'Sit with the operated knee bent as far as is comfortable.', how: 'Put your other foot in front and gently push the operated leg back to bend the knee further. Hold, then release.',
-    flag: { field: 'reps', unit: '', options: [10, 15, 20], hand: true, q: "The number of reps is handwritten and I'm not sure I read it right. What did your PT write?" } },
+    flag: { field: 'reps', unit: '', options: [10, 15, 20], hand: true, q: 'The number of reps is written by hand and is hard to read. Which number did your PT write?', look: 'Circled: the handwritten number.' } },
 ];
 /* Sample follow-up sheet: longer quad hold, more heel slides, fewer leg-raise sets, ankle pumps dropped. Printed clearly, so no questions. */
 const newSheet = (old) => BASE_PLAN.filter(b => b.id !== 'ankle').map(b => { const e = old.find(x => x.id === b.id) || b; return { ...e, typed: false, v2: true, parked: false, answered: !!e.flag, ...({ quad: { hold: 10 }, heel: { reps: 15 }, slr: { sets: 2 }, saq: { hold: 10 }, bend: { reps: 15 } }[b.id]) }; });
@@ -337,7 +338,9 @@ function Pose({ pose, size = 120 }) {
 let PAPER = 'a';
 const SHEET_BOX = {"a": {"quad": [10.73, 20.17, 78.4, 12.43], "heel": [10.47, 31.3, 78.92, 11.74], "ankle": [10.2, 41.72, 79.45, 11.91], "slr": [9.91, 52.28, 80.03, 12.98], "saq": [9.64, 63.88, 80.57, 12.26], "bend": [9.32, 74.74, 81.21, 14.25]}, "b": {"quad": [10.37, 25.25, 78.52, 10.16], "heel": [10.46, 34.11, 78.26, 10.12], "ankle": [10.55, 42.9, 78.0, 10.08], "slr": [10.65, 51.63, 77.73, 10.04], "saq": [10.74, 60.3, 77.47, 10.01], "bend": [10.83, 68.92, 77.22, 9.97]}, "a2": {"quad": [10.27, 20.87, 79.02, 12.1], "heel": [10.17, 32.18, 79.23, 11.28], "slr": [10.07, 42.68, 79.46, 12.22], "saq": [9.97, 54.12, 79.68, 11.4], "bend": [9.86, 64.74, 79.91, 12.35]}, "b2": {"quad": [10.55, 23.88, 78.58, 10.6], "heel": [10.41, 33.21, 78.89, 10.65], "slr": [10.26, 42.61, 79.2, 10.7], "saq": [10.11, 52.09, 79.51, 10.75], "bend": [9.96, 61.64, 79.83, 10.81]}};
 /* For a question, zoom to the part the question is about: [x0, x1, y0, y1] as fractions of the exercise's box. */
-const SHEET_FOCUS = { a: { saq: [.375, 1, .3, 1], bend: [.21, .8, .5, 1.02] }, b: { saq: [.35, 1, 0, 1], bend: [0, .64, 0, 1] } };
+const SHEET_FOCUS = { a: { saq: [.375, 1.04, .22, 1], bend: [.21, .8, .5, 1.02] }, b: { saq: [.35, 1, 0, 1], bend: [0, .64, 0, 1] } };
+/* Rings drawn on the zoomed crop around the numbers a question is about: [x, y, w, h] as percent of the crop. Measured on gridded crops of each sheet photo. */
+const SHEET_MARKS = { a: { saq: [[1.2, 52, 21.5, 25], [62.5, 8, 31, 38]], bend: [[13, 24, 10, 40]] }, b: { saq: [[22, 38, 10, 28], [57, 56, 17, 24]], bend: [[59, 28, 12, 36]] } };
 const typed = (plan) => plan.some(e => e.typed);
 const sheetKey = (plan) => PAPER + (plan.some(e => e.v2) ? '2' : '');
 function PaperSheet({ plan, hi, focus }) {
@@ -346,7 +349,7 @@ function PaperSheet({ plan, hi, focus }) {
   if (focus && B[focus]) { const [bx, by, bw, bh] = B[focus]; const f = (SHEET_FOCUS[k] || {})[focus] || [0, 1, 0, 1];
     const x = bx + bw * f[0], y = by + bh * f[2], w = bw * (f[1] - f[0]), h = bh * (f[3] - f[2]);
     return html`<div role="img" aria-label=${'Photo of your exercise sheet, zoomed in on ' + (plan.find(e => e.id === focus) || {}).name} className="rounded-xl overflow-hidden border border-line relative" style=${{ aspectRatio: `${w * 1200} / ${h * 1560}`, background: '#ddd' }}>
-      <img src=${src} alt="" className="block absolute top-0 left-0 max-w-none" style=${{ width: (10000 / w) + '%', transform: `translate(${-x}%, ${-y}%)` }}/></div>`; }
+      <img src=${src} alt="" className="block absolute top-0 left-0 max-w-none" style=${{ width: (10000 / w) + '%', transform: `translate(${-x}%, ${-y}%)` }}/>${((SHEET_MARKS[k] || {})[focus] || []).map((m, i) => html`<span key=${i} aria-hidden="true" className="sheetmark" style=${{ left: m[0] + '%', top: m[1] + '%', width: m[2] + '%', height: m[3] + '%' }}></span>`)}</div>`; }
   const b = hi && B[hi];
   return html`<div role="img" aria-label="Photo of your exercise sheet" className="relative rounded-lg overflow-hidden" style=${{ boxShadow: '0 2px 10px rgba(0,0,0,.25)', aspectRatio: '1200 / 1560', background: '#8a6a4a' }}>
     <img src=${src} alt="" className="block w-full h-full"/>${b && html`<div style=${{ position: 'absolute', left: b[0] - 1 + '%', top: b[1] + '%', width: b[2] + 2 + '%', height: b[3] + '%', border: '3px solid var(--accent)', borderRadius: 8, background: 'color-mix(in srgb, var(--accent) 14%, transparent)' }}></div>`}</div>`;
@@ -527,12 +530,14 @@ function Confirm({ s, d, wide }) {
 function Questions({ s, d, wide }) {
   const all = s.plan.filter(e => e.flag); const todo = s.plan.filter(open); const e = todo[0]; if (!e) return null; const n = all.length - todo.length + 1;
   const sheet = wide ? html`<div className="space-y-3"><${PaperSheet} plan=${s.plan} focus=${e.id}/><${PaperSheet} plan=${s.plan} hi=${e.id}/></div>` : html`<div className="space-y-1"><${PaperSheet} plan=${s.plan} focus=${e.id}/><button className="btn-text -ml-3" onClick=${() => d({ type: 'sheet', v: { type: 'compare', id: e.id } })}><${Icon} name="Maximize2" size=${18}/> See the whole sheet</button></div>`;
-  const body = html`<div className="space-y-4"><p className="text-soft font-semibold">Question ${n} of ${all.length} · before anything starts</p><h1 className="text-3xl font-bold leading-tight">${e.name}</h1>
-    <p className="text-xl">${e.flag.q}</p><div className="flex flex-wrap gap-3">${e.flag.options.map(o => html`<button key=${o} className="chip text-xl" style=${{ minHeight: 56, minWidth: 84 }} onClick=${() => d({ type: 'answer', id: e.id, v: o })}>${o}${e.flag.unit}</button>`)}</div>
-    <button className="btn-text -ml-3" onClick=${() => d({ type: 'park', id: e.id })}>I'm not sure: I'll ask my PT</button>
-    <p className="text-soft text-base">I never guess a number. If you choose to ask your PT, I'll leave this exercise out until you have the answer.</p></div>`;
-  if (wide) return html`<div className="h-full grid grid-cols-[2fr_3fr]"><div className="bg-alt p-6 scroll"><p className="text-sm font-semibold tracking-wide text-soft mb-3">THIS PART OF YOUR SHEET</p><div className="max-w-xs mx-auto">${sheet}</div></div><div className="flex flex-col"><${SetupBar} d=${d} onBack=${() => d({ type: 'back' })}/><div className="flex-1 p-12 pt-4 flex flex-col justify-center">${body}</div></div></div>`;
-  return html`<div className="h-full flex flex-col"><${SetupBar} d=${d} onBack=${() => d({ type: 'back' })}/><div className="flex-1 flex flex-col p-5 pt-2 gap-5 scroll"><div><p className="text-sm font-semibold tracking-wide text-soft mb-2">THIS PART OF YOUR SHEET</p>${sheet}</div>${body}</div></div>`;
+  const head = html`<div className="space-y-4"><p className="text-soft font-semibold">Question ${n} of ${all.length} · before anything starts</p><h1 className="text-3xl font-bold leading-tight">${e.name}</h1>
+    <p className="text-xl">${e.flag.q}</p></div>`;
+  const answer = html`<div className="space-y-4"><p className="font-semibold">Tap the number your PT meant:</p><div className="flex flex-wrap gap-3">${e.flag.options.map(o => html`<button key=${o} className="chip text-xl" style=${{ minHeight: 56, minWidth: 84 }} onClick=${() => d({ type: 'answer', id: e.id, v: o })}>${o}${e.flag.unit}</button>`)}</div>
+    <button className="btn-text -ml-3 underline underline-offset-4" onClick=${() => d({ type: 'park', id: e.id })}>I'm not sure: I'll ask my PT</button>
+    <p className="text-soft text-base">The app never guesses a number. If you ask your PT, this exercise waits until you have the answer.</p></div>`;
+  const body = html`<div className="space-y-4">${head}${answer}</div>`;
+  if (wide) return html`<div className="h-full grid grid-cols-[2fr_3fr]"><div className="bg-alt p-6 scroll"><p className="text-sm font-semibold tracking-wide text-soft mb-3">THIS PART OF YOUR SHEET</p><div className="max-w-xs mx-auto">${sheet}${e.flag.look && html`<p className="text-base font-semibold mt-2" style=${{ color: 'var(--accent)' }}>${e.flag.look}</p>`}</div></div><div className="flex flex-col"><${SetupBar} d=${d} onBack=${() => d({ type: 'back' })}/><div className="flex-1 p-12 pt-4 flex flex-col justify-center">${body}</div></div></div>`;
+  return html`<div className="h-full flex flex-col"><${SetupBar} d=${d} onBack=${() => d({ type: 'back' })}/><div className="flex-1 flex flex-col p-5 pt-2 gap-5 scroll">${head}<div><p className="text-sm font-semibold tracking-wide text-soft mb-2">THIS PART OF YOUR SHEET</p>${sheet}${e.flag.look && html`<p className="text-base font-semibold" style=${{ color: 'var(--accent)' }}>${e.flag.look}</p>`}</div>${answer}</div></div>`;
 }
 function Day({ s, d, wide }) {
   const freq = {}; s.plan.filter(e => !e.parked).forEach(e => { freq[e.perDay] = (freq[e.perDay] || 0) + 1; });
