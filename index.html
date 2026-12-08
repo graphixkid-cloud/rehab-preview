@@ -163,10 +163,10 @@ const BASE_PLAN = [
     setup: 'Operated leg straight, other knee bent.', how: 'Tighten your thigh, keep the leg completely straight and raise it about 12 inches. Hold, then lower slowly.', goal: 'Keep the knee fully straight during the lift.' },
   { id: 'saq', name: 'Short arc quad', reps: 10, sets: 3, hold: null, perDay: 3, pose: 'raise', pos: 'Lying on your back', needs: 'a rolled towel',
     setup: 'Towel roll under the knee.', how: 'Raise your heel off the bed until the knee is straight. Hold, then lower slowly.',
-    flag: { field: 'hold', unit: ' s', options: [5, 10], q: 'Your sheet gives two different hold times: 5 seconds and 10 seconds. Which did your PT mean?', look: 'Circled: the two hold times.' } },
+    flag: { field: 'hold', unit: ' s', options: [5, 10], q: 'Your sheet shows two hold times, circled: 5 seconds and 10 seconds. Which did your PT mean?', look: 'The two hold times are circled.' } },
   { id: 'bend', name: 'Seated knee bend', reps: null, sets: 1, hold: 10, perDay: 3, pose: 'seated', pos: 'Sitting in a chair', needs: 'a sturdy chair',
     setup: 'Sit with the operated knee bent as far as is comfortable.', how: 'Put your other foot in front and gently push the operated leg back to bend the knee further. Hold, then release.',
-    flag: { field: 'reps', unit: '', options: [10, 15, 20], hand: true, q: 'The number of reps is written by hand and is hard to read. Which number did your PT write?', look: 'Circled: the handwritten number.' } },
+    flag: { field: 'reps', unit: '', options: [10, 15, 20], hand: true, q: 'The number of reps, circled, is handwritten and hard to read. Which number did your PT write?', look: 'The handwritten number of reps is circled.' } },
 ];
 /* Sample follow-up sheet: longer quad hold, more heel slides, fewer leg-raise sets, ankle pumps dropped. Printed clearly, so no questions. */
 const newSheet = (old) => BASE_PLAN.filter(b => b.id !== 'ankle').map(b => { const e = old.find(x => x.id === b.id) || b; return { ...e, typed: false, v2: true, parked: false, answered: !!e.flag, ...({ quad: { hold: 10 }, heel: { reps: 15 }, slr: { sets: 2 }, saq: { hold: 10 }, bend: { reps: 15 } }[b.id]) }; });
@@ -348,7 +348,7 @@ function PaperSheet({ plan, hi, focus }) {
   const k = sheetKey(plan); const B = SHEET_BOX[k]; const src = 'img/sheet-' + k + '.jpg';
   if (focus && B[focus]) { const [bx, by, bw, bh] = B[focus]; const f = (SHEET_FOCUS[k] || {})[focus] || [0, 1, 0, 1];
     const x = bx + bw * f[0], y = by + bh * f[2], w = bw * (f[1] - f[0]), h = bh * (f[3] - f[2]);
-    return html`<div role="img" aria-label=${'Photo of your exercise sheet, zoomed in on ' + (plan.find(e => e.id === focus) || {}).name} className="rounded-xl overflow-hidden border border-line relative" style=${{ aspectRatio: `${w * 1200} / ${h * 1560}`, background: '#ddd' }}>
+    return html`<div role="img" aria-label=${'Photo of your exercise sheet, zoomed in on ' + (plan.find(e => e.id === focus) || {}).name + '. ' + (((plan.find(e => e.id === focus) || {}).flag || {}).look || '')} className="rounded-xl overflow-hidden border border-line relative" style=${{ aspectRatio: `${w * 1200} / ${h * 1560}`, background: '#ddd' }}>
       <img src=${src} alt="" className="block absolute top-0 left-0 max-w-none" style=${{ width: (10000 / w) + '%', transform: `translate(${-x}%, ${-y}%)` }}/>${((SHEET_MARKS[k] || {})[focus] || []).map((m, i) => html`<span key=${i} aria-hidden="true" className="sheetmark" style=${{ left: `max(2px, calc(${m[0]}% - 7px))`, right: `max(2px, calc(${100 - m[0] - m[2]}% - 7px))`, top: `max(2px, calc(${m[1]}% - 7px))`, bottom: `max(2px, calc(${100 - m[1] - m[3]}% - 7px))` }}></span>`)}</div>`; }
   const b = hi && B[hi];
   return html`<div role="img" aria-label="Photo of your exercise sheet" className="relative rounded-lg overflow-hidden" style=${{ boxShadow: '0 2px 10px rgba(0,0,0,.25)', aspectRatio: '1200 / 1560', background: '#8a6a4a' }}>
@@ -536,8 +536,8 @@ function Questions({ s, d, wide }) {
     <button className="btn-text -ml-3 underline underline-offset-4" onClick=${() => d({ type: 'park', id: e.id })}>I'm not sure: I'll ask my PT</button>
     <p className="text-soft text-base">The app never guesses a number. If you ask your PT, this exercise waits until you have the answer.</p></div>`;
   const body = html`<div className="space-y-4">${head}${answer}</div>`;
-  if (wide) return html`<div className="h-full grid grid-cols-[2fr_3fr]"><div className="bg-alt p-6 scroll"><p className="text-sm font-semibold tracking-wide text-soft mb-3">THIS PART OF YOUR SHEET</p><div className="max-w-xs mx-auto">${sheet}${e.flag.look && html`<p className="text-base font-semibold mt-2" style=${{ color: 'var(--accent)' }}>${e.flag.look}</p>`}</div></div><div className="flex flex-col"><${SetupBar} d=${d} onBack=${() => d({ type: 'back' })}/><div className="flex-1 p-12 pt-4 flex flex-col justify-center">${body}</div></div></div>`;
-  return html`<div className="h-full flex flex-col"><${SetupBar} d=${d} onBack=${() => d({ type: 'back' })}/><div className="flex-1 flex flex-col p-5 pt-2 gap-5 scroll">${head}<div><p className="text-sm font-semibold tracking-wide text-soft mb-2">THIS PART OF YOUR SHEET</p>${sheet}${e.flag.look && html`<p className="text-base font-semibold" style=${{ color: 'var(--accent)' }}>${e.flag.look}</p>`}</div>${answer}</div></div>`;
+  if (wide) return html`<div className="h-full grid grid-cols-[2fr_3fr]"><div className="bg-alt p-6 scroll"><div className="max-w-xs mx-auto">${sheet}</div></div><div className="flex flex-col"><${SetupBar} d=${d} onBack=${() => d({ type: 'back' })}/><div className="flex-1 p-12 pt-4 flex flex-col justify-center">${body}</div></div></div>`;
+  return html`<div className="h-full flex flex-col"><${SetupBar} d=${d} onBack=${() => d({ type: 'back' })}/><div className="flex-1 flex flex-col p-5 pt-2 gap-5 scroll">${head}<div>${sheet}</div>${answer}</div></div>`;
 }
 function Day({ s, d, wide }) {
   const freq = {}; s.plan.filter(e => !e.parked).forEach(e => { freq[e.perDay] = (freq[e.perDay] || 0) + 1; });
