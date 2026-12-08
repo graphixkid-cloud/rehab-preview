@@ -791,7 +791,7 @@ function Player({ s, d, p, wide }) {
   const calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => { setPv({ k: 'idle', n: 0, on: false }); if (r.phase !== 'prep' || !(s.media === 'photo' && PHOTO_CUE[ex.id] && s.motion) || (calm && !pvOpt)) return;
     const lead = [r.just && r.i ? exs[r.i - 1].name + ' done. Well done. Next:' : '', ex.name + '.', ex.pos + '.', ex.setup].filter(x => x !== '' && x != null && x !== false).map(String);
-    const again = pvGo.i === r.i && pvGo.n > 0; const leadA = again ? lead.slice(lead[0] === ex.name + '.' ? 0 : 1) : lead; /* a replay always speaks (Watch again turns the voice on), without the 'done, next' line */
+    const again = pvGo.i === r.i && pvGo.n > 0; if (r.quiet && !again) return; /* after Skip nothing plays on its own, film or voice; Watch the move gives both together */ const leadA = again ? lead.slice(lead[0] === ex.name + '.' ? 0 : 1) : lead; /* a replay always speaks (Watch again turns the voice on), without the 'done, next' line */
     let t = (again || (s.sound && !r.quiet)) ? (RECORDED && leadA.every(x => CLIPS[x]) ? leadA.reduce((n, x) => n + CLIPS[x][1] + .35, 0) : 4) : 1.2; const T = []; const at = (sec, v) => T.push(setTimeout(() => setPv(v), sec * 1000));
     /* A held exercise is shown once with its real hold from the sheet and a countdown, so the hold itself is demonstrated; others are shown twice with a short pause at the top. */
     const held = ex.hold && !LIFT[ex.id]; const reps = held ? 1 : 2; const hd = held ? ex.hold : 0.9;
