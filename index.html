@@ -285,6 +285,8 @@ function speak(text) { try { if (!VOICE) loadVoice(); const u = new SpeechSynthe
 /* what: one line, or a list of lines said one after another. soft: a count that must not talk over a cue still being spoken. gap: pause between lines. */
 function say(on, what, o) { o = o || {}; if (!on) return; const parts = (Array.isArray(what) ? what : [what]).filter(p => p !== '' && p != null && p !== false).map(String); if (!parts.length) return;
   const text = parts.map((p, i) => i < parts.length - 1 && !/[.!?:,]$/.test(p) ? p + '.' : p).join(' ');
+  /* Chrome can pause the page's audio (for example when a call or a headset changes the output). A paused context can be resumed without a new tap once the page has had one, so resume and then speak, rather than falling back to the browser voice, which Chrome blocks without a fresh tap. */
+  if (RECORDED && actx && (actx.state === 'suspended' || actx.state === 'interrupted') && parts.every(p => CLIPS[p])) { const tk = SAYTOK; try { actx.resume().then(() => { if (tk === SAYTOK && actx.state === 'running') say(on, what, o); }).catch(() => {}); } catch (e) {} return; }
   if (RECORDED && actx && actx.state === 'running' && parts.every(p => CLIPS[p])) {
     if (o.soft && actx.currentTime < PLAYEND - 0.45) return; /* each clip ends with up to 0.3 s of silence, which a count may talk over */
     hush(); const tok = SAYTOK; const gap = o.gap == null ? 0.12 : o.gap; PLAYEND = actx.currentTime + parts.reduce((n, p) => n + CLIPS[p][1] + gap, 0) - gap;
