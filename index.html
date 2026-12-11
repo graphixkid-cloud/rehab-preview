@@ -865,6 +865,11 @@ const PEAK_FIRST = {} /* every clip now runs rest, working position, rest: the m
    and if the film still has not moved 0.45 s into a move, Clip steps through the frames itself (no play() needed). */
 const PV_MOVE = 1.7; /* seconds for each half of a preview move */
 let SCRUB = false;
+/* The time of the frame that is actually on screen. requestVideoFrameCallback reports each frame as it is shown; without it, currentTime is only trusted when no jump is in progress.
+   Before any frame has been shown it returns null, and the ring stays on the resting body. */
+const RVFC = typeof HTMLVideoElement !== 'undefined' && 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+function watchFrames(v) { if (!RVFC || v.__watch) return; v.__watch = true; const cb = (now, m) => { v.__shown = m.mediaTime; v.requestVideoFrameCallback(cb); }; v.requestVideoFrameCallback(cb); }
+function shownT(v) { if (RVFC && v.__watch) return v.__shown == null ? null : v.__shown; if (v.readyState < 2 || v.seeking) return v.__last == null ? null : v.__last; v.__last = v.currentTime; return v.__last; }
 /* iPhone browsers will not play a video unless the server answers byte-range requests, and they will not play one from a data: address.
    Fetching the file ourselves and handing the player a local blob: address avoids both. If that fails, the plain address is used. */
 const VBLOB = {};
@@ -884,8 +889,9 @@ try { document.addEventListener('error', (e) => { const im = e.target; if (!im |
 /* The callout label normally sits above its ring. On a short screen the top of the picture is cropped and the top bar covers it, so the label moves beside the ring whenever it would be hidden or would cover the bar. */
 function CueMark({ pos, rest, text, on }) {
   const ref = useRef(null); const [below, setBelow] = useState(false);
-  /* The ring follows the body part: it slides between the rest point and the working point in step with the film, so it is never left pointing at empty space. */
-  useEffect(() => { let id; const step = () => { const el = ref.current; if (el) { const v = el.parentElement && el.parentElement.querySelector('video.clip'); let k = v ? 0 : 1; if (v && v.readyState >= 2 && v.duration) { const H = v.duration / 2; const t = v.currentTime; k = Math.max(0, Math.min(1, t <= H ? t / H : (2 * H - t) / H)); } el.style.left = (rest[0] + (pos[0] - rest[0]) * k) + '%'; el.style.top = (rest[1] + (pos[1] - rest[1]) * k) + '%'; } id = requestAnimationFrame(step); }; step(); return () => cancelAnimationFrame(id); }, [pos[0], pos[1], rest[0], rest[1]]);
+  /* The ring follows the body part: it slides between the rest point and the working point in step with the film, so it is never left pointing at empty space.
+     It reads the frame actually on screen (shownT), not currentTime: while the film is jumping, currentTime already reports where it was told to go, so the ring ran ahead of the body. */
+  useEffect(() => { let id; const step = () => { const el = ref.current; if (el) { const v = el.parentElement && el.parentElement.querySelector('video.clip'); let k = v ? 0 : 1; if (v && v.duration) { const H = v.duration / 2; const t = shownT(v); if (t != null) k = Math.max(0, Math.min(1, t <= H ? t / H : (2 * H - t) / H)); } el.style.left = (rest[0] + (pos[0] - rest[0]) * k) + '%'; el.style.top = (rest[1] + (pos[1] - rest[1]) * k) + '%'; } id = requestAnimationFrame(step); }; step(); return () => cancelAnimationFrame(id); }, [pos[0], pos[1], rest[0], rest[1]]);
   useEffect(() => { const f = () => { const el = ref.current; if (!el || !el.offsetParent) return; const box = el.closest('.hero') || el.closest('.photo'); if (!box) return; const P = el.offsetParent.getBoundingClientRect(); const B = box.getBoundingClientRect(); const bar = box.querySelector(':scope > .top-0'); const lim = Math.max(B.top, bar ? bar.getBoundingClientRect().bottom : B.top) + 4; setBelow(P.top + P.height * Math.min(pos[1], rest[1]) / 100 - 59 < lim); };
     f(); const id = setTimeout(f, 300); window.addEventListener('resize', f); return () => { clearTimeout(id); window.removeEventListener('resize', f); }; }, [pos[0], pos[1], rest[0], rest[1], text]);
   return html`<div ref=${ref} className=${'cue ' + (pos[2] || '') + (below ? (pos[0] >= 50 ? ' sl' : ' sr') : '') + (on ? ' on' : '')} aria-hidden="true"><span>${text}</span></div>`;
@@ -894,7 +900,7 @@ function Clip({ src, paused, kind, segKey, move, peakFirst }) {
   const ref = useRef(null); const st = useRef({ end: null }); const pz = useRef(paused); pz.current = paused;
   const [u, setU] = useState(null); useEffect(() => { let live = true; setU(null); vurl(src).then(x => { if (live) setU(x); }); return () => { live = false; }; }, [src]);
   const play = (v) => { if (SCRUB) return; const p = v.play(); DIAG.calls++; if (p && p.then) p.then(() => { DIAG.ok++; }).catch((e) => { DIAG.fail++; DIAG.err = (e && e.name) || 'error'; }); };
-  useEffect(() => { const v = ref.current; if (!v) return; v.muted = true;
+  useEffect(() => { const v = ref.current; if (!v) return; v.muted = true; watchFrames(v);
     const go = () => { const H = (v.duration || 0) / 2; if (!H) return; const S = st.current;
       if (kind === 'act' || kind === 'ret') { const toPeak = kind === 'act'; const s0 = toPeak ? (peakFirst ? H : 0) : (peakFirst ? 0 : H);
         v.currentTime = s0 + 0.001; v.playbackRate = Math.min(4, Math.max(0.25, H / Math.max(0.4, move))); S.end = s0 + H - 0.05; S.s0 = s0; S.rate = v.playbackRate; S.el = 0; S.last = performance.now(); if (!paused) play(v); }
