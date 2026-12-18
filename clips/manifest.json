@@ -1,0 +1,4069 @@
+{
+ "version": 1,
+ "library": "MendPace exercise demos",
+ "note": "Every clip is pending review by a licensed physical therapist. Do not present them as clinically approved until review.status is \"approved\".",
+ "demonstrators": {
+  "w": "woman",
+  "m": "man"
+ },
+ "tones": {
+  "sage": "day",
+  "night": "evening"
+ },
+ "size": {
+  "width": 960,
+  "height": 720
+ },
+ "bytes": 62793750,
+ "exercises": [
+  {
+   "id": "p-quad",
+   "name": "Quad set",
+   "area": "Knee",
+   "kind": "loop",
+   "position": "Lying on your back",
+   "setup": "Legs straight, rolled towel under the operated knee.",
+   "steps": [
+    "Tighten the muscle on top of your thigh.",
+    "Press the back of your knee down into the towel.",
+    "Hold, then relax."
+   ],
+   "dose": "10 reps, hold 6 seconds",
+   "script": "Quad set. Lying on your back. Legs straight, rolled towel under the operated knee. Tighten the muscle on top of your thigh. Press the back of your knee down into the towel. Hold, then relax. 10 reps, hold 6 seconds.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": "quad",
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/p-quad-w-sage.c93a9fb8eb.mp4",
+      "bytes": 246505,
+      "sha256": "c93a9fb8ebf7b1b8a32f44d62d1ac86007ee03e38cbfca9fe47d289280c9a725"
+     },
+     "poster": {
+      "file": "media/p-quad-w-sage.21f9c77915.jpg",
+      "bytes": 76067,
+      "sha256": "21f9c779152cd5cdc59f4f5f76d30b19945cffe094ff6d3cc1435cd6ad9cdfd0"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/p-quad-w-night.440e47496f.mp4",
+      "bytes": 247340,
+      "sha256": "440e47496f3a40e3bafcb18e95cbb31705584e92c8ccddda15702dafd6a6d660"
+     },
+     "poster": {
+      "file": "media/p-quad-w-night.f87e338027.jpg",
+      "bytes": 62622,
+      "sha256": "f87e3380272ff3dfceeb1eaf97f0c927dd96bbc95d08b2f2a747d1cc0098a05b"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/p-quad-m-sage.e477074d1c.mp4",
+      "bytes": 443395,
+      "sha256": "e477074d1cd4ece70e9633f1cb730330e9abf3eca3bbbb4406b01d617a4d60cd"
+     },
+     "poster": {
+      "file": "media/p-quad-m-sage.4365d204c1.jpg",
+      "bytes": 41061,
+      "sha256": "4365d204c16b453bf522cd4c286a8c2edc9386f26dcaf340d2b4f77bbb9fe6ed"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/p-quad-m-night.5e30fdcfba.mp4",
+      "bytes": 310335,
+      "sha256": "5e30fdcfba0038e00ea8162e1cf20ce049050b54fba71fbb398608dcd4816a35"
+     },
+     "poster": {
+      "file": "media/p-quad-m-night.51de0dab6e.jpg",
+      "bytes": 30171,
+      "sha256": "51de0dab6e8f544f7b36e907a9f6da7f82c262f19f178db283bb4d7476389048"
+     }
+    }
+   }
+  },
+  {
+   "id": "p-heel",
+   "name": "Heel slides",
+   "area": "Knee",
+   "kind": "loop",
+   "position": "Lying on your back",
+   "setup": "Legs straight.",
+   "steps": [
+    "Slowly bend your knee, sliding your heel toward your buttock.",
+    "Keep the heel on the bed.",
+    "Slide back until the leg is straight."
+   ],
+   "dose": "10 reps",
+   "script": "Heel slides. Lying on your back. Legs straight. Slowly bend your knee, sliding your heel toward your buttock. Keep the heel on the bed. Slide back until the leg is straight. 10 reps.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": "heel",
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/p-heel-w-sage.0ab5be2a16.mp4",
+      "bytes": 377943,
+      "sha256": "0ab5be2a1695652260eda4b257eb6d3eef58c677d4259923681ec22abd1c02ba"
+     },
+     "poster": {
+      "file": "media/p-heel-w-sage.a4e7060b39.jpg",
+      "bytes": 60708,
+      "sha256": "a4e7060b39ac1372472a10cfa06c74819c14332100e1d64c8988583a77a3db43"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/p-heel-w-night.14c910c933.mp4",
+      "bytes": 309127,
+      "sha256": "14c910c9330c73640bd64072eb690a403a55095f2ba2f9f18af576057ed93503"
+     },
+     "poster": {
+      "file": "media/p-heel-w-night.da5834156f.jpg",
+      "bytes": 52370,
+      "sha256": "da5834156fc0c2a852318023e12734fa5d23db72e82f0673d10b73fd57441768"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/p-heel-m-sage.0b48abca08.mp4",
+      "bytes": 413739,
+      "sha256": "0b48abca08eb0694de6e981d52e01e5d6efcbdf469cd54a1881baf7544276207"
+     },
+     "poster": {
+      "file": "media/p-heel-m-sage.e6b3ebdc38.jpg",
+      "bytes": 63593,
+      "sha256": "e6b3ebdc38a541e2c100360c9dfa943fae77a2d2c8ffbfe2ff8a82aa3c12dbbb"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/p-heel-m-night.a87f72df51.mp4",
+      "bytes": 326421,
+      "sha256": "a87f72df51be285945b63268d2133fced72d92c4a1e7743f235a78d29e9ddfaa"
+     },
+     "poster": {
+      "file": "media/p-heel-m-night.00b2d2b54a.jpg",
+      "bytes": 54652,
+      "sha256": "00b2d2b54a738f2d07e016402f394fb034c38ba1d8a17f90b9d7863633fd25c1"
+     }
+    }
+   }
+  },
+  {
+   "id": "p-slr",
+   "name": "Straight leg raise",
+   "area": "Knee",
+   "kind": "loop",
+   "position": "Lying on your back",
+   "setup": "Operated leg straight, other knee bent with the foot flat.",
+   "steps": [
+    "Tighten your thigh.",
+    "Keep the leg completely straight and raise it about 12 inches.",
+    "Hold, then lower slowly."
+   ],
+   "dose": "10 reps, hold 3 seconds",
+   "script": "Straight leg raise. Lying on your back. Operated leg straight, other knee bent with the foot flat. Tighten your thigh. Keep the leg completely straight and raise it about 12 inches. Hold, then lower slowly. 10 reps, hold 3 seconds.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": "slr",
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/p-slr-w-sage.654b7a8d9c.mp4",
+      "bytes": 365822,
+      "sha256": "654b7a8d9caeaf21699a871460d39789702780309a2d34a8827090d85fe18f10"
+     },
+     "poster": {
+      "file": "media/p-slr-w-sage.0eb96ad559.jpg",
+      "bytes": 35206,
+      "sha256": "0eb96ad559ce2d9ea742a76b0ff4c44a7e4c8c297c2f2b4884288e2eea342c15"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/p-slr-w-night.01eaf66004.mp4",
+      "bytes": 300019,
+      "sha256": "01eaf660045e1c773a7fd679ce688927b5c2123eee9715c8b02bc9bdf9365bb2"
+     },
+     "poster": {
+      "file": "media/p-slr-w-night.284b856ff4.jpg",
+      "bytes": 32507,
+      "sha256": "284b856ff43e5ebf7af907681446c0eec96d603605095cd22a513b6f3b1163b2"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/p-slr-m-sage.63c2b3f56f.mp4",
+      "bytes": 382019,
+      "sha256": "63c2b3f56f89e9bab6fde3f17b810b098d09d063bd7da7b36c1d855f700f2268"
+     },
+     "poster": {
+      "file": "media/p-slr-m-sage.e9c50279bc.jpg",
+      "bytes": 63179,
+      "sha256": "e9c50279bc0be97aaa836d64413e7fd61d8b9fad0a6e97031479592814c43348"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/p-slr-m-night.39a9412876.mp4",
+      "bytes": 299261,
+      "sha256": "39a94128763e8d4bb8c2ff5779047cc09f8aba5aeac14031a79e4b8ef0bf5d7d"
+     },
+     "poster": {
+      "file": "media/p-slr-m-night.38f5612d1f.jpg",
+      "bytes": 54398,
+      "sha256": "38f5612d1f40b03b398750e788dd72652accbb104d275985fe4c43c1f2da3890"
+     }
+    }
+   }
+  },
+  {
+   "id": "p-saq",
+   "name": "Short arc quad",
+   "area": "Knee",
+   "kind": "loop",
+   "position": "Lying on your back",
+   "setup": "Towel roll under the operated knee.",
+   "steps": [
+    "Raise your heel off the bed until the knee is straight.",
+    "Hold, then lower slowly."
+   ],
+   "dose": "10 reps, hold 3 seconds",
+   "script": "Short arc quad. Lying on your back. Towel roll under the operated knee. Raise your heel off the bed until the knee is straight. Hold, then lower slowly. 10 reps, hold 3 seconds.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": "saq",
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/p-saq-w-sage.4e4456687e.mp4",
+      "bytes": 468156,
+      "sha256": "4e4456687eeff4bd37e178d59ce8e22554c38d1d2ba5ca1f8b8cc0c2cec804d2"
+     },
+     "poster": {
+      "file": "media/p-saq-w-sage.cbdc547239.jpg",
+      "bytes": 40271,
+      "sha256": "cbdc5472392cacea4687ffd3fefb8de9e69f8be9bd30ff57a1ace5c25bb445b0"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/p-saq-w-night.6229628ec6.mp4",
+      "bytes": 353167,
+      "sha256": "6229628ec6170a2f389b6e890f6d6dc4214b1367ffe13d42f9500d86ac7af988"
+     },
+     "poster": {
+      "file": "media/p-saq-w-night.344bc12b65.jpg",
+      "bytes": 31821,
+      "sha256": "344bc12b657fdd5d66f93333d2a4d9b789430d2625ae43675750e5fd07549d41"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/p-saq-m-sage.00bff7a7c1.mp4",
+      "bytes": 467552,
+      "sha256": "00bff7a7c1836feeb287f6a58e7d8eb03d2303db3f92d4907c6d6d4bde688d5d"
+     },
+     "poster": {
+      "file": "media/p-saq-m-sage.b83ae4ded8.jpg",
+      "bytes": 39068,
+      "sha256": "b83ae4ded8dab4aa730c9285bdbfa44d3003e758d04898bdfaa4531176046d8e"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/p-saq-m-night.8270fe70f2.mp4",
+      "bytes": 349020,
+      "sha256": "8270fe70f25b2a1cd4f043b95f8638cb2b9aadc82850d468163b5a35554dc35a"
+     },
+     "poster": {
+      "file": "media/p-saq-m-night.f05f87c366.jpg",
+      "bytes": 30895,
+      "sha256": "f05f87c366d44d2a46c5a1ff9bc825cdfdce1f3e747208a115455ea95fa852ea"
+     }
+    }
+   }
+  },
+  {
+   "id": "p-bend",
+   "name": "Seated knee bend",
+   "area": "Knee",
+   "kind": "loop",
+   "position": "Sitting in a chair",
+   "setup": "Sit with the operated knee bent as far as is comfortable.",
+   "steps": [
+    "Put your other foot in front of the operated ankle.",
+    "Gently push the operated leg back to bend the knee further.",
+    "Hold, then release."
+   ],
+   "dose": "10 reps, hold 5 seconds",
+   "script": "Seated knee bend. Sitting in a chair. Sit with the operated knee bent as far as is comfortable. Put your other foot in front of the operated ankle. Gently push the operated leg back to bend the knee further. Hold, then release. 10 reps, hold 5 seconds.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": "bend",
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/p-bend-w-sage.fec3b6912b.mp4",
+      "bytes": 254882,
+      "sha256": "fec3b6912b7a2bd6320cc4b76d4eefed405680be04e6a981fcf50eed3a812db8"
+     },
+     "poster": {
+      "file": "media/p-bend-w-sage.0fbe19c9df.jpg",
+      "bytes": 59547,
+      "sha256": "0fbe19c9dfad2fb55d78af3c517198956c3ffd99fc931be5bd1ddad4ac53bef8"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/p-bend-w-night.bd75f434be.mp4",
+      "bytes": 255849,
+      "sha256": "bd75f434be9157d48df67a3d249f00ee2144620fd9f4de044a5bcee9ee049ffb"
+     },
+     "poster": {
+      "file": "media/p-bend-w-night.f996821996.jpg",
+      "bytes": 53458,
+      "sha256": "f996821996f385ea585737907132287cebd2b6a1c35a2912454ca563a21f9c81"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/p-bend-m-sage.a159f31889.mp4",
+      "bytes": 260950,
+      "sha256": "a159f3188912ed6cda5a42090733715ccbd72697fac4578b6cb4a5bcecd1fef3"
+     },
+     "poster": {
+      "file": "media/p-bend-m-sage.b7baa57e42.jpg",
+      "bytes": 59214,
+      "sha256": "b7baa57e427c2e5b5494ede0de6487bead31dca0c3e359fd1513c58a2f12c36d"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/p-bend-m-night.208832d53f.mp4",
+      "bytes": 263173,
+      "sha256": "208832d53fed4a6d379dc440edc203f08baf07d89133cc1768727d155bd5b928"
+     },
+     "poster": {
+      "file": "media/p-bend-m-night.c06f455d22.jpg",
+      "bytes": 53110,
+      "sha256": "c06f455d22c6056f10876452a4b67f4122c850ed58968fe8a3720d3fdee8ae6c"
+     }
+    }
+   }
+  },
+  {
+   "id": "laq",
+   "name": "Long arc quad",
+   "area": "Knee",
+   "kind": "loop",
+   "position": "Sitting in a chair",
+   "setup": "Sit tall, feet flat, back against the chair.",
+   "steps": [
+    "Straighten the operated knee until the leg is level.",
+    "Hold, then lower slowly."
+   ],
+   "dose": "10 reps, hold 3 seconds",
+   "script": "Long arc quad. Sitting in a chair. Sit tall, feet flat, back against the chair. Straighten the operated knee until the leg is level. Hold, then lower slowly. 10 reps, hold 3 seconds.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/laq-w-sage.a42846d435.mp4",
+      "bytes": 338516,
+      "sha256": "a42846d435753fdf61b9e0f8555bb4e36ba9ab716ebff0b696eec43c45fb111c"
+     },
+     "poster": {
+      "file": "media/laq-w-sage.ed9fede40c.jpg",
+      "bytes": 51177,
+      "sha256": "ed9fede40c1d9931161df1f45b6760091647dad810cfa90f4d1e760a95e18abb"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/laq-w-night.78447fb694.mp4",
+      "bytes": 315651,
+      "sha256": "78447fb69440b47bfa7b7568bae066c05318100c0c9edf1bdc64fcd0573a351d"
+     },
+     "poster": {
+      "file": "media/laq-w-night.77bfa136a4.jpg",
+      "bytes": 47759,
+      "sha256": "77bfa136a462dcc29b365d8b1cea19a9ae7af2acf05a4220dbb80fe4e41afd9c"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/laq-m-sage.4dd50f4b3b.mp4",
+      "bytes": 329371,
+      "sha256": "4dd50f4b3b68aaf18a9bec0c5ba9cff95075f60a2efd52c4c83c6f1471b792a8"
+     },
+     "poster": {
+      "file": "media/laq-m-sage.ad4a00e175.jpg",
+      "bytes": 47309,
+      "sha256": "ad4a00e175cdee9246d582030a1e11054a34733f775af65dbc762b9d7574cf8f"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/laq-m-night.a8d8549529.mp4",
+      "bytes": 307223,
+      "sha256": "a8d85495298fb149741c6b06cbddc4df710250ffd9ca8adc85726d7bd2b7c953"
+     },
+     "poster": {
+      "file": "media/laq-m-night.697cd08071.jpg",
+      "bytes": 45332,
+      "sha256": "697cd080713d6cd7b72998500415f371e3a1024da78817214d4c5c4ed83278df"
+     }
+    }
+   }
+  },
+  {
+   "id": "tke",
+   "name": "Terminal knee extension",
+   "area": "Knee",
+   "kind": "loop",
+   "position": "Standing",
+   "setup": "Band looped behind the operated knee and anchored in front of you. Step back until the band is snug.",
+   "steps": [
+    "Let the knee bend slightly.",
+    "Push the knee back to straighten it against the band.",
+    "Keep both feet planted. Hold, then relax."
+   ],
+   "dose": "10 reps, hold 3 seconds",
+   "script": "Terminal knee extension. Standing. Band looped behind the operated knee and anchored in front of you. Step back until the band is snug. Let the knee bend slightly. Push the knee back to straighten it against the band. Keep both feet planted. Hold, then relax. 10 reps, hold 3 seconds.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/tke-w-sage.62fe49495f.mp4",
+      "bytes": 247531,
+      "sha256": "62fe49495fde8ad84790cf755989b83a6b4db2f4b9a7a7d1e31dcc953f6bde57"
+     },
+     "poster": {
+      "file": "media/tke-w-sage.67e6f1ebe8.jpg",
+      "bytes": 59436,
+      "sha256": "67e6f1ebe88e743452f43b1dfb868fde7c5b1568ed70d54e8105f34894f175b3"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/tke-w-night.d28f3f820b.mp4",
+      "bytes": 256616,
+      "sha256": "d28f3f820b6be54fda1a448fa47a2fd6f91a3be5b2ce10f9a2afc13aa80e6faf"
+     },
+     "poster": {
+      "file": "media/tke-w-night.b87357a3eb.jpg",
+      "bytes": 52812,
+      "sha256": "b87357a3ebc50c35bc92bcd4490a01e81878cf8352f5cc6ada4e563e3667d3fa"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/tke-m-sage.f9cc5d0e6f.mp4",
+      "bytes": 261144,
+      "sha256": "f9cc5d0e6f5b63cbd048eeba969af008aceeed4d5da4c0c5c404068c233dfc92"
+     },
+     "poster": {
+      "file": "media/tke-m-sage.0cfcc3f4a7.jpg",
+      "bytes": 52144,
+      "sha256": "0cfcc3f4a70624daffd551af0f9c8789c5f3cdd92c4fcf3eeb503d3020fedbd3"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/tke-m-night.71029ed73e.mp4",
+      "bytes": 262304,
+      "sha256": "71029ed73e4f1c56a69c58307770f272f2602e4760ce0bcfb702f1b9a564f56a"
+     },
+     "poster": {
+      "file": "media/tke-m-night.bbfb55821e.jpg",
+      "bytes": 46981,
+      "sha256": "bbfb55821ecca4450134ddb972cf519e14e7f8adb16038746595471e1e5826f4"
+     }
+    }
+   }
+  },
+  {
+   "id": "hcurl",
+   "name": "Standing hamstring curls",
+   "area": "Knee",
+   "kind": "loop",
+   "position": "Standing at a chair",
+   "setup": "Hold the chair back with both hands.",
+   "steps": [
+    "Bend the operated knee, bringing the heel toward your buttock.",
+    "Keep your thighs side by side.",
+    "Lower slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Standing hamstring curls. Standing at a chair. Hold the chair back with both hands. Bend the operated knee, bringing the heel toward your buttock. Keep your thighs side by side. Lower slowly. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/hcurl-w-sage.1148c28c48.mp4",
+      "bytes": 322313,
+      "sha256": "1148c28c48b0b4533d6575c2a5ca452a9fb7940371374203e1ce3472e210f6ee"
+     },
+     "poster": {
+      "file": "media/hcurl-w-sage.862ff662b8.jpg",
+      "bytes": 63513,
+      "sha256": "862ff662b8b2e56b5fc94dc09c9a885655c6f280255a0b8e675f455c4f471346"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/hcurl-w-night.5bed796ad7.mp4",
+      "bytes": 297206,
+      "sha256": "5bed796ad7d8e72dab1af35862ece8d422a474cbdd354b9a6e1fcde75e848d59"
+     },
+     "poster": {
+      "file": "media/hcurl-w-night.55fcecf7e7.jpg",
+      "bytes": 55310,
+      "sha256": "55fcecf7e7551a8badf1429d25f59af7feb2de4fa7f37b1a35ae805b63cd5bcb"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/hcurl-m-sage.e1e70c527e.mp4",
+      "bytes": 328737,
+      "sha256": "e1e70c527e13c68b87f5838ebe39e512b701ee5bdb4e89072944bf1eacebcf06"
+     },
+     "poster": {
+      "file": "media/hcurl-m-sage.582ddfa5c8.jpg",
+      "bytes": 47831,
+      "sha256": "582ddfa5c8b091c708dbb2eaeafba4735f5797ae664ced7975a75d91b9e20dd4"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/hcurl-m-night.f3711c0fee.mp4",
+      "bytes": 308627,
+      "sha256": "f3711c0fee365bf6f7fe801925eb190ab061c4d0046fa7dfef83fcc0fdbcc8ce"
+     },
+     "poster": {
+      "file": "media/hcurl-m-night.e8ff49dd25.jpg",
+      "bytes": 46388,
+      "sha256": "e8ff49dd253ddc13278f83fd582e4892d9ee78a104460a479a9b925512b74f8b"
+     }
+    }
+   }
+  },
+  {
+   "id": "prone",
+   "name": "Prone knee bends",
+   "area": "Knee",
+   "kind": "loop",
+   "position": "Lying on your stomach",
+   "setup": "Legs straight, forehead resting on your hands.",
+   "steps": [
+    "Bend the operated knee, bringing the heel toward your buttock.",
+    "Keep your hips down on the bed.",
+    "Lower slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Prone knee bends. Lying on your stomach. Legs straight, forehead resting on your hands. Bend the operated knee, bringing the heel toward your buttock. Keep your hips down on the bed. Lower slowly. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/prone-w-sage.1f3a6cdc17.mp4",
+      "bytes": 453880,
+      "sha256": "1f3a6cdc179a64d613780993241223673b815c2e63fad8bd3940665b74ce2fcd"
+     },
+     "poster": {
+      "file": "media/prone-w-sage.8c6f94db2a.jpg",
+      "bytes": 71993,
+      "sha256": "8c6f94db2a1b95f41b1af5dba644f0626ef1c58558b07bbb14f2d23fdff8c55c"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/prone-w-night.2d599f381d.mp4",
+      "bytes": 361796,
+      "sha256": "2d599f381d2d11552d42453297c8491fc9e27963a203b2adc4ad5604fd9c16e1"
+     },
+     "poster": {
+      "file": "media/prone-w-night.2c0e678c0d.jpg",
+      "bytes": 59522,
+      "sha256": "2c0e678c0d5e332854af4a9abfbe5a7565b6bac1c56417317ab089ad5c09a06f"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/prone-m-sage.c7573f0c6a.mp4",
+      "bytes": 372259,
+      "sha256": "c7573f0c6aae0e24819c4d1060e7b8a764f600821040ee60861e67385dc2311e"
+     },
+     "poster": {
+      "file": "media/prone-m-sage.82148ebb1f.jpg",
+      "bytes": 56649,
+      "sha256": "82148ebb1f85fd55b98358ddfd9b87dc9d4e13930953a115dd63885f8ff982a8"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/prone-m-night.2dba3d2959.mp4",
+      "bytes": 323599,
+      "sha256": "2dba3d2959a69de4c03bf0b3290ed8d07e66a994e3456040da871b99c47a7175"
+     },
+     "poster": {
+      "file": "media/prone-m-night.1373e64887.jpg",
+      "bytes": 50805,
+      "sha256": "1373e6488723d68416c879d82d0a132133b5d493920f3898817f952808646b4b"
+     }
+    }
+   }
+  },
+  {
+   "id": "hams",
+   "name": "Seated hamstring stretch",
+   "area": "Knee",
+   "kind": "loop",
+   "position": "Sitting on the edge of a chair",
+   "setup": "Operated leg straight out in front, heel on the floor.",
+   "steps": [
+    "Sit tall and lean forward from your hips.",
+    "Stop when you feel a stretch behind the thigh.",
+    "Hold, then sit back up."
+   ],
+   "dose": "3 reps, hold 30 seconds",
+   "script": "Seated hamstring stretch. Sitting on the edge of a chair. Operated leg straight out in front, heel on the floor. Sit tall and lean forward from your hips. Stop when you feel a stretch behind the thigh. Hold, then sit back up. 3 reps, hold 30 seconds.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/hams-w-sage.8a80c2a8a3.mp4",
+      "bytes": 347445,
+      "sha256": "8a80c2a8a34026faa816dd0d858144a513a3ec2f5b7a153b110352f72b6a3d31"
+     },
+     "poster": {
+      "file": "media/hams-w-sage.f881a5f04b.jpg",
+      "bytes": 62188,
+      "sha256": "f881a5f04b5f06080b7dec7172d581e068bc0fb8d5ce36bf074621cb4bce9e22"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/hams-w-night.dc517d6558.mp4",
+      "bytes": 315769,
+      "sha256": "dc517d65580578f2e4e4bdc2bb5057b1cad95fddd14aaabf8bd8072ac48a63d5"
+     },
+     "poster": {
+      "file": "media/hams-w-night.aa6562dc23.jpg",
+      "bytes": 54524,
+      "sha256": "aa6562dc23d5f7afea1ef4e42cb1514a3f651b742e9bcdf5807d53dca65f1393"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/hams-m-sage.5471da46fa.mp4",
+      "bytes": 352261,
+      "sha256": "5471da46fad4368443c2999e10c2be31bfd2c631899cb05c2e3ac08307ea9e2a"
+     },
+     "poster": {
+      "file": "media/hams-m-sage.c05056db4d.jpg",
+      "bytes": 51521,
+      "sha256": "c05056db4dc59efef534e1a3c3c27217a4451389365e6e19b922d71fd0597279"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/hams-m-night.6672faba88.mp4",
+      "bytes": 320660,
+      "sha256": "6672faba88b6cd1847796224c416e76abaeafeaa7071bef60ebddb71d14b996f"
+     },
+     "poster": {
+      "file": "media/hams-m-night.497de8f5b0.jpg",
+      "bytes": 48758,
+      "sha256": "497de8f5b02b8f6ecc23bcd85bf958b5c9aaae5dd582c1d917aeaf3bf92093b1"
+     }
+    }
+   }
+  },
+  {
+   "id": "bike",
+   "name": "Stationary bike, rocking",
+   "area": "Knee",
+   "kind": "loop",
+   "position": "On a stationary bike",
+   "setup": "Seat high enough that the knee is only slightly bent at the bottom.",
+   "steps": [
+    "Pedal forward as far as is comfortable.",
+    "Rock back the other way.",
+    "Rock back and forth until a full turn is easy."
+   ],
+   "dose": "5 minutes",
+   "script": "Stationary bike, rocking. On a stationary bike. Seat high enough that the knee is only slightly bent at the bottom. Pedal forward as far as is comfortable. Rock back the other way. Rock back and forth until a full turn is easy. 5 minutes.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": "Small rocking move; check it reads on a phone."
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/bike-w-sage.3ef973e430.mp4",
+      "bytes": 269200,
+      "sha256": "3ef973e4301e431fde7375474d13bb6aa8d3148658d52784ea9f34897454d555"
+     },
+     "poster": {
+      "file": "media/bike-w-sage.0bb1fe07e6.jpg",
+      "bytes": 52570,
+      "sha256": "0bb1fe07e63d7e68d072e69269800fd55133d6ed99d01c80207646ff376b2305"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/bike-w-night.e0d0eb6fb4.mp4",
+      "bytes": 267863,
+      "sha256": "e0d0eb6fb4045551a6596324cfa4a6f80d7462ef78502ecf117cf1119d8f0583"
+     },
+     "poster": {
+      "file": "media/bike-w-night.6537625f36.jpg",
+      "bytes": 48922,
+      "sha256": "6537625f366eb5b29d7b4272dbe23fa4a65922063ae6f9bdb56c0d9d69ade8f3"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/bike-m-sage.11fef453e5.mp4",
+      "bytes": 270118,
+      "sha256": "11fef453e5ae371ef158773e40dad101ba8b3cdae2d4ee2d789203e6e4ef4407"
+     },
+     "poster": {
+      "file": "media/bike-m-sage.1db0aa71e5.jpg",
+      "bytes": 52144,
+      "sha256": "1db0aa71e5cdc07577bd2c1a39898811f67b5799ed8a608de9628c733d86b4dc"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/bike-m-night.7aad497203.mp4",
+      "bytes": 267020,
+      "sha256": "7aad497203a3b5b23c6dee1533f09e370d30ab9e45033dec2765e0382800c605"
+     },
+     "poster": {
+      "file": "media/bike-m-night.16d25628d3.jpg",
+      "bytes": 48372,
+      "sha256": "16d25628d342184452eed258541265e30bbea0003a4ccfcb7aa6194f7db86637"
+     }
+    }
+   }
+  },
+  {
+   "id": "step",
+   "name": "Step-ups",
+   "area": "Knee",
+   "kind": "loop",
+   "position": "Standing at a step",
+   "setup": "Hold a rail or counter. Operated foot on the step.",
+   "steps": [
+    "Step up, straightening the operated knee.",
+    "Bring the other foot up.",
+    "Step down with the other foot first."
+   ],
+   "dose": "10 reps",
+   "script": "Step-ups. Standing at a step. Hold a rail or counter. Operated foot on the step. Step up, straightening the operated knee. Bring the other foot up. Step down with the other foot first. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/step-w-sage.cead103821.mp4",
+      "bytes": 280928,
+      "sha256": "cead10382119c66669c800353f91a8e707e652cc3d4af1813b0dd992b38c199d"
+     },
+     "poster": {
+      "file": "media/step-w-sage.09a9830fa0.jpg",
+      "bytes": 54878,
+      "sha256": "09a9830fa0ab03cc117445a852ce0facac2458978c5ea158f58eb656785c1604"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/step-w-night.11f8e4018f.mp4",
+      "bytes": 278013,
+      "sha256": "11f8e4018f967923e4828191ad8d8cffe5a0b9be01c6fadea003f41f9a08a532"
+     },
+     "poster": {
+      "file": "media/step-w-night.be1f800dea.jpg",
+      "bytes": 49396,
+      "sha256": "be1f800dea176844182f4d43f2100ab47a490b844e780fb998ba47a99b9b2f9d"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/step-m-sage.089ea80860.mp4",
+      "bytes": 275253,
+      "sha256": "089ea80860c2c72a3d2d8607a8f45540115b8a6b0fb3983aa395ecc699dfe17e"
+     },
+     "poster": {
+      "file": "media/step-m-sage.657fc946e9.jpg",
+      "bytes": 49476,
+      "sha256": "657fc946e96c0508bfac3b6ef49a064190bfbb53bcc1c1f4a6a1cb8f23fbe290"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/step-m-night.7ef8817b10.mp4",
+      "bytes": 272819,
+      "sha256": "7ef8817b10d39cfe5d8c0dfc3ea7fd44415f05b969a9092f724a2132d1768e2c"
+     },
+     "poster": {
+      "file": "media/step-m-night.e5e973da55.jpg",
+      "bytes": 45757,
+      "sha256": "e5e973da55071db999beff54bc2b55158f37696c83d8ef8cf92454ac2feeb338"
+     }
+    }
+   }
+  },
+  {
+   "id": "kstretch",
+   "name": "Knee extension stretch",
+   "area": "Knee",
+   "kind": "still",
+   "position": "Sitting",
+   "setup": "Operated heel resting on a chair or stool in front of you, nothing under the knee.",
+   "steps": [
+    "Relax the leg and let the knee sink straight.",
+    "You can rest a hand gently on top of the thigh."
+   ],
+   "dose": "Hold 2 to 5 minutes",
+   "script": "Knee extension stretch. Sitting. Operated heel resting on a chair or stool in front of you, nothing under the knee. Relax the leg and let the knee sink straight. You can rest a hand gently on top of the thigh. Hold 2 to 5 minutes.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/kstretch-w-sage.dc71bf0d9b.jpg",
+      "bytes": 93169,
+      "sha256": "dc71bf0d9b6d3b7c90a3db57de591f14fe8d83e1de6ba594120e288c15d97630"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/kstretch-w-night.19ac9d9f5f.jpg",
+      "bytes": 87941,
+      "sha256": "19ac9d9f5fd4a6d31c5db0c20d808d96bf7ab87b0e81090b0f514d4d168dee0f"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/kstretch-m-sage.9c3e3364a6.jpg",
+      "bytes": 91940,
+      "sha256": "9c3e3364a64fa2091c7a9c7c1497f50872ebcd9fd5fee5feded9d6c4971319e9"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/kstretch-m-night.ce036049e5.jpg",
+      "bytes": 86620,
+      "sha256": "ce036049e53ae262521a4b025ff12a4144066da62d4eee59660093bd847e801c"
+     }
+    }
+   }
+  },
+  {
+   "id": "squat",
+   "name": "Mini squats at the counter",
+   "area": "Knee",
+   "kind": "loop",
+   "position": "Standing at a counter",
+   "setup": "Hands on the counter, feet hip-width apart.",
+   "steps": [
+    "Bend both knees a little, as if starting to sit.",
+    "Keep your heels down and knees over your toes.",
+    "Straighten back up."
+   ],
+   "dose": "10 reps",
+   "script": "Mini squats at the counter. Standing at a counter. Hands on the counter, feet hip-width apart. Bend both knees a little, as if starting to sit. Keep your heels down and knees over your toes. Straighten back up. 10 reps.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/squat-w-sage.39b5d578a2.mp4",
+      "bytes": 286188,
+      "sha256": "39b5d578a2ed29527e82bee60c2ba5cf5ec7fc24e81435bafa30388d064aed3f"
+     },
+     "poster": {
+      "file": "media/squat-w-sage.bd55ee0df1.jpg",
+      "bytes": 49310,
+      "sha256": "bd55ee0df1c93f5ba90ec39e2abd504b3d8435314676fc871d4eb17ef8a53dab"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/squat-w-night.d6a78aba2e.mp4",
+      "bytes": 287925,
+      "sha256": "d6a78aba2ebf29121cff4854a5b06e4ace41d0ec1b9ef842c68296d05bde76e3"
+     },
+     "poster": {
+      "file": "media/squat-w-night.584a5e82fc.jpg",
+      "bytes": 45089,
+      "sha256": "584a5e82fc1cf4cfee4e570ea8d1be76bd44355acbefc5a5edee0d96f2cc1296"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/squat-m-sage.aac0cba37b.mp4",
+      "bytes": 280379,
+      "sha256": "aac0cba37b24414fc0eeff57e888a3b6ae25fa49faf8a4ef4864d08176336f71"
+     },
+     "poster": {
+      "file": "media/squat-m-sage.f147cb7753.jpg",
+      "bytes": 44914,
+      "sha256": "f147cb775305c084987482fe08f4c8deb7990f2c578c94946486ed720f09a2aa"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/squat-m-night.c25abb031f.mp4",
+      "bytes": 283937,
+      "sha256": "c25abb031f067de578f843f83368929bf32ce057ca5832ad8f8ce6fafa10219a"
+     },
+     "poster": {
+      "file": "media/squat-m-night.120c43c35e.jpg",
+      "bytes": 41624,
+      "sha256": "120c43c35e6a7f0bf5b7c9420bec2c421c9f5c509f22ab132f36ce1a91918b79"
+     }
+    }
+   }
+  },
+  {
+   "id": "sts",
+   "name": "Sit to stand",
+   "area": "Knee",
+   "kind": "loop",
+   "position": "Sitting in a firm chair",
+   "setup": "Scoot forward, feet flat and slightly back.",
+   "steps": [
+    "Lean forward, nose over toes.",
+    "Push through both legs to stand up.",
+    "Sit back down slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Sit to stand. Sitting in a firm chair. Scoot forward, feet flat and slightly back. Lean forward, nose over toes. Push through both legs to stand up. Sit back down slowly. 10 reps.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/sts-w-sage.256ab202bf.mp4",
+      "bytes": 362749,
+      "sha256": "256ab202bf4728fb8606112ed0a478ee1c691b07058beb2a5fc352fbb451fb22"
+     },
+     "poster": {
+      "file": "media/sts-w-sage.36f423782e.jpg",
+      "bytes": 24276,
+      "sha256": "36f423782ec26108e932670c6cd67f55e52d379160e99ffd65a8e1ec11934902"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/sts-w-night.0848163f12.mp4",
+      "bytes": 325172,
+      "sha256": "0848163f120769da93549a0fd6e111461a0a34a75297b02f318cc2f4fef5d133"
+     },
+     "poster": {
+      "file": "media/sts-w-night.24e17b486e.jpg",
+      "bytes": 20641,
+      "sha256": "24e17b486ebbebfc5e91c8a42e7eb23496c2d8b01e8a110bdecc9cd505b58284"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/sts-m-sage.ccbada8f0b.mp4",
+      "bytes": 351046,
+      "sha256": "ccbada8f0b10d01f89b77bd27021adbf8a26c6980eea635170706a3b819389a0"
+     },
+     "poster": {
+      "file": "media/sts-m-sage.56c530b2f7.jpg",
+      "bytes": 23813,
+      "sha256": "56c530b2f721ea4738957ae105109cf8cd9014a0424f7c2aa2494285d5d321a1"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/sts-m-night.bb5e1f2bd8.mp4",
+      "bytes": 318002,
+      "sha256": "bb5e1f2bd8c8871a702fe4108503097204a4648e0e955913f4f4042e9751485a"
+     },
+     "poster": {
+      "file": "media/sts-m-night.99b679792b.jpg",
+      "bytes": 20365,
+      "sha256": "99b679792bc43e542b820d4d529a201b33f73db8521e67f0bd81ce2da14c92bf"
+     }
+    }
+   }
+  },
+  {
+   "id": "wall",
+   "name": "Wall sits",
+   "area": "Knee",
+   "kind": "still",
+   "position": "Standing against a wall",
+   "setup": "Back flat against the wall, feet about a foot in front of you.",
+   "steps": [
+    "Slide down until your knees are slightly bent.",
+    "Keep your knees over your ankles.",
+    "Hold, then slide back up."
+   ],
+   "dose": "5 reps, hold 10 seconds",
+   "script": "Wall sits. Standing against a wall. Back flat against the wall, feet about a foot in front of you. Slide down until your knees are slightly bent. Keep your knees over your ankles. Hold, then slide back up. 5 reps, hold 10 seconds.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/wall-w-sage.8ab1f68594.jpg",
+      "bytes": 66981,
+      "sha256": "8ab1f685943b9cd451ae5192f4aafca5fe47c5c5e07462573bda0ab429d73c15"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/wall-w-night.fd4bc0b92c.jpg",
+      "bytes": 64504,
+      "sha256": "fd4bc0b92cb71d58ecc3819d0a35b32c8c93a20f858c3e55fd2b370e1fcc230d"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/wall-m-sage.584f7505d9.jpg",
+      "bytes": 72189,
+      "sha256": "584f7505d991a255d85ee37b677320d696b54ce5f0dfae4275edd4a89a367121"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/wall-m-night.8d93e38b98.jpg",
+      "bytes": 68700,
+      "sha256": "8d93e38b986b393b7be3eb9a3cfc895943c2f72a70d8bb28323f51826d18b7af"
+     }
+    }
+   }
+  },
+  {
+   "id": "bridge",
+   "name": "Bridges",
+   "area": "Hip",
+   "kind": "loop",
+   "position": "Lying on your back",
+   "setup": "Knees bent, feet flat, arms at your sides.",
+   "steps": [
+    "Tighten your buttocks.",
+    "Lift your hips off the bed until your body is in a straight line.",
+    "Hold, then lower slowly."
+   ],
+   "dose": "10 reps, hold 3 seconds",
+   "script": "Bridges. Lying on your back. Knees bent, feet flat, arms at your sides. Tighten your buttocks. Lift your hips off the bed until your body is in a straight line. Hold, then lower slowly. 10 reps, hold 3 seconds.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/bridge-w-sage.a417d9e8d7.mp4",
+      "bytes": 381613,
+      "sha256": "a417d9e8d77e568b488fdffb369a868edb55a01f4d43c384eeadfe1bfc8f7a94"
+     },
+     "poster": {
+      "file": "media/bridge-w-sage.4fafff6a7d.jpg",
+      "bytes": 30486,
+      "sha256": "4fafff6a7de4ff5a7087149578f73a87baf53b979beeeea71d4dc1278a655a9c"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/bridge-w-night.a7887b8c17.mp4",
+      "bytes": 338688,
+      "sha256": "a7887b8c170f9eb7d384ff37dc2e32fbf0d15ea6417c7dcd9cdd948ef21cc010"
+     },
+     "poster": {
+      "file": "media/bridge-w-night.556415ad51.jpg",
+      "bytes": 24690,
+      "sha256": "556415ad51e460400c2c25068a7a7553b6d5f3ffedd260ef55a26f486ae08054"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/bridge-m-sage.9c146acb14.mp4",
+      "bytes": 351858,
+      "sha256": "9c146acb146aa20bc061b2f496615bbfedea707222ca97310ee560bc5c674004"
+     },
+     "poster": {
+      "file": "media/bridge-m-sage.d7cfbae438.jpg",
+      "bytes": 26756,
+      "sha256": "d7cfbae4385d6ebffa695245ceebd537cfaf42488469534d49d3074da9a2596e"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/bridge-m-night.9b0b7fcd6a.mp4",
+      "bytes": 320663,
+      "sha256": "9b0b7fcd6a165014d1049604e0572a1d89e87177652ad0ae0f3e1a7c98eeaf55"
+     },
+     "poster": {
+      "file": "media/bridge-m-night.64ded1faa0.jpg",
+      "bytes": 22340,
+      "sha256": "64ded1faa005154c73743718f30100bbfc61fb3b89e7deb65d7c552464a02a86"
+     }
+    }
+   }
+  },
+  {
+   "id": "abd",
+   "name": "Standing hip abduction",
+   "area": "Hip",
+   "kind": "loop",
+   "position": "Standing at a chair",
+   "setup": "Hold the chair back, stand tall.",
+   "steps": [
+    "Lift the operated leg out to the side.",
+    "Keep your toes pointing forward and your trunk upright.",
+    "Lower slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Standing hip abduction. Standing at a chair. Hold the chair back, stand tall. Lift the operated leg out to the side. Keep your toes pointing forward and your trunk upright. Lower slowly. 10 reps.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/abd-w-sage.4e2c543747.mp4",
+      "bytes": 101498,
+      "sha256": "4e2c5437475513ae431fb05b2a130ddc5411124ae05e0deb8bfc16ba097578ea"
+     },
+     "poster": {
+      "file": "media/abd-w-sage.bc09f4e7d8.jpg",
+      "bytes": 73392,
+      "sha256": "bc09f4e7d872463c1132eb05af5f18b1371b1aeae1f2e74eb9b6b7f6f0bd20b8"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/abd-w-night.a6050f0adf.mp4",
+      "bytes": 97669,
+      "sha256": "a6050f0adf471c828ba0ffe5726e62ecacd1b9eb1959c3b4959fb375dbd0bea9"
+     },
+     "poster": {
+      "file": "media/abd-w-night.4eb4f6d359.jpg",
+      "bytes": 54381,
+      "sha256": "4eb4f6d35998c4ef9761f3cf45d3a1f50321d935a3a9473c7469b6ade5bd5e73"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/abd-m-sage.5e11b29e15.mp4",
+      "bytes": 121221,
+      "sha256": "5e11b29e15c02a238d0b260169103431162426d3e1c17766e4044f8734c1b241"
+     },
+     "poster": {
+      "file": "media/abd-m-sage.de69b00fdd.jpg",
+      "bytes": 92294,
+      "sha256": "de69b00fdd4b1baf29e64ea0490cb1dcac04534af96a858cefa0c57a3d741b1a"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/abd-m-night.4cfb3037e9.mp4",
+      "bytes": 117995,
+      "sha256": "4cfb3037e99d94860418cf7965c011a92582b4bce6bcf86331f3de24ec7b2a16"
+     },
+     "poster": {
+      "file": "media/abd-m-night.fbd7557244.jpg",
+      "bytes": 82122,
+      "sha256": "fbd75572445f59c4cdcb018c57ef50232df469cc6213db51866c99d3ac0cee00"
+     }
+    }
+   }
+  },
+  {
+   "id": "clam",
+   "name": "Clamshells",
+   "area": "Hip",
+   "kind": "loop",
+   "position": "Lying on your side",
+   "setup": "Operated side up, knees bent, heels together.",
+   "steps": [
+    "Keep your feet together.",
+    "Lift the top knee.",
+    "Lower slowly. Don't roll your hips back."
+   ],
+   "dose": "10 reps",
+   "script": "Clamshells. Lying on your side. Operated side up, knees bent, heels together. Keep your feet together. Lift the top knee. Lower slowly. Don't roll your hips back. 10 reps.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": "The man's eyes are closed."
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/clam-w-sage.1d28ba7316.mp4",
+      "bytes": 430719,
+      "sha256": "1d28ba73168f22368cbee8abeecf0f549d815905b9b05ad7c34d55dde1253d4f"
+     },
+     "poster": {
+      "file": "media/clam-w-sage.a47f99965b.jpg",
+      "bytes": 33668,
+      "sha256": "a47f99965b1ed7eec75871e9b335deda153e263e79d6048de55092f5af855951"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/clam-w-night.633a19b295.mp4",
+      "bytes": 375464,
+      "sha256": "633a19b295c7ac770708ebefabc690cb5dad2ca58f49e421eadbfd3bc4c23552"
+     },
+     "poster": {
+      "file": "media/clam-w-night.22848ea0c3.jpg",
+      "bytes": 26540,
+      "sha256": "22848ea0c3cf5b52f7a065672f5305c72eeef8b25ddf2ec4e421be4a3e5a2732"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/clam-m-sage.86aa983635.mp4",
+      "bytes": 394685,
+      "sha256": "86aa983635c4799e456694acac0cd3d6322d2ef404708d2dcf5ea298d5723cd5"
+     },
+     "poster": {
+      "file": "media/clam-m-sage.4de92ceb85.jpg",
+      "bytes": 29671,
+      "sha256": "4de92ceb85ba4d4301b8d3a6f570466773d7611420f96c8619e8e716d15edf90"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/clam-m-night.1acb1ab6c5.mp4",
+      "bytes": 350514,
+      "sha256": "1acb1ab6c58affe42de2f2d9edab42e0e14c39615e2ae2e2ecf1b788507e4788"
+     },
+     "poster": {
+      "file": "media/clam-m-night.d578b8326f.jpg",
+      "bytes": 24048,
+      "sha256": "d578b8326f1b63d5aef37b293b8e73e765f995c9cd93e30df55f620194d606bc"
+     }
+    }
+   }
+  },
+  {
+   "id": "habd",
+   "name": "Lying hip abduction",
+   "area": "Hip",
+   "kind": "loop",
+   "position": "Lying on your back",
+   "setup": "Legs straight.",
+   "steps": [
+    "Slide the operated leg out to the side.",
+    "Keep the toes pointing up.",
+    "Slide it back to the middle."
+   ],
+   "dose": "10 reps",
+   "script": "Lying hip abduction. Lying on your back. Legs straight. Slide the operated leg out to the side. Keep the toes pointing up. Slide it back to the middle. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/habd-w-sage.6f498c80fe.mp4",
+      "bytes": 462303,
+      "sha256": "6f498c80fe4c9cc5e02cbfe6cf80105bd93c1c924eacfa7bbb087d60470285aa"
+     },
+     "poster": {
+      "file": "media/habd-w-sage.de12264bec.jpg",
+      "bytes": 76394,
+      "sha256": "de12264bec55d87bb5fdf47fbd3b1b50ca750b45b134974be03ae84ff0509c63"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/habd-w-night.c570836b08.mp4",
+      "bytes": 389639,
+      "sha256": "c570836b083f60cb374770582784532ab4d8fa92d97113ea3bc604e813596fa4"
+     },
+     "poster": {
+      "file": "media/habd-w-night.b65e6249b4.jpg",
+      "bytes": 65622,
+      "sha256": "b65e6249b4366fff3ad7aa4c839ed8fceaccce331853be7a6f12ae27a7503263"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/habd-m-sage.863dab8aa1.mp4",
+      "bytes": 414753,
+      "sha256": "863dab8aa1a687250721876fdfd93810338d33028088cce951e8a0f0854b384c"
+     },
+     "poster": {
+      "file": "media/habd-m-sage.1e7b7fe180.jpg",
+      "bytes": 61072,
+      "sha256": "1e7b7fe1809da7a4e21ead0b912b4626ffcfad325492487162efd78a6fe2ab63"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/habd-m-night.614d1b7081.mp4",
+      "bytes": 358455,
+      "sha256": "614d1b7081c2442023772d875931516bb869051d6b6d63c65a11705b89c04f76"
+     },
+     "poster": {
+      "file": "media/habd-m-night.8570764431.jpg",
+      "bytes": 54830,
+      "sha256": "857076443109cc2a9e0ab567530f211b9178efd92744384aee1066ff762e157c"
+     }
+    }
+   }
+  },
+  {
+   "id": "slabd",
+   "name": "Side-lying hip abduction",
+   "area": "Hip",
+   "kind": "loop",
+   "position": "Lying on your side",
+   "setup": "Operated side up, bottom knee bent, top leg straight.",
+   "steps": [
+    "Lift the top leg toward the ceiling.",
+    "Keep it in line with your body, toes forward.",
+    "Lower slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Side-lying hip abduction. Lying on your side. Operated side up, bottom knee bent, top leg straight. Lift the top leg toward the ceiling. Keep it in line with your body, toes forward. Lower slowly. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": "Lift is high (about 40 degrees); check range."
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/slabd-w-sage.0190076c51.mp4",
+      "bytes": 353587,
+      "sha256": "0190076c51231087dd72af90f93eb437c1b3932415fcca804ca28971956fec74"
+     },
+     "poster": {
+      "file": "media/slabd-w-sage.c92001b8bb.jpg",
+      "bytes": 65144,
+      "sha256": "c92001b8bb2fe3bec0fa9b958d70191c659c7fdd9fc6f56738b65e582c620a85"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/slabd-w-night.60ac754840.mp4",
+      "bytes": 341863,
+      "sha256": "60ac75484099a738ecd6f86e2198a5e6fe04083346619dcd43804f123e062cf2"
+     },
+     "poster": {
+      "file": "media/slabd-w-night.87b5f942c0.jpg",
+      "bytes": 56796,
+      "sha256": "87b5f942c0b210e1b7172269826ad42ab0fc2814c589946c64662e991789ed7b"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/slabd-m-sage.4beac2e9fc.mp4",
+      "bytes": 341996,
+      "sha256": "4beac2e9fc61b6702a1e904a17788bc0d798c8616928ebf7ac0d16643482af4c"
+     },
+     "poster": {
+      "file": "media/slabd-m-sage.b094ef39e9.jpg",
+      "bytes": 60312,
+      "sha256": "b094ef39e9420597f437acc76c52e26403441d6632984e7df41ae57965a851e2"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/slabd-m-night.e4f4dc06ff.mp4",
+      "bytes": 334981,
+      "sha256": "e4f4dc06ff61dc841079436edeec65bcacebe3a0a25e3c6de7e9a08759e15ca7"
+     },
+     "poster": {
+      "file": "media/slabd-m-night.12461a0b6b.jpg",
+      "bytes": 54569,
+      "sha256": "12461a0b6b18fe375841dd8fbe37159ca186968d6e58df3cfbbee221fb13f842"
+     }
+    }
+   }
+  },
+  {
+   "id": "hext",
+   "name": "Standing hip extension",
+   "area": "Hip",
+   "kind": "loop",
+   "position": "Standing at a chair",
+   "setup": "Hold the chair back, stand tall.",
+   "steps": [
+    "Move the operated leg straight back.",
+    "Keep the knee straight and don't lean forward.",
+    "Bring it back slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Standing hip extension. Standing at a chair. Hold the chair back, stand tall. Move the operated leg straight back. Keep the knee straight and don't lean forward. Bring it back slowly. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/hext-w-sage.454600b2ce.mp4",
+      "bytes": 247204,
+      "sha256": "454600b2cef0701b7a16bc535f67cf7cc36e8006d581dfe96c4e2717afd20229"
+     },
+     "poster": {
+      "file": "media/hext-w-sage.abac6ee899.jpg",
+      "bytes": 54061,
+      "sha256": "abac6ee8993108e10d1561db767a4a1e5497ac208d8afce4a1fabdcd40ac9cfe"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/hext-w-night.459c415c10.mp4",
+      "bytes": 225979,
+      "sha256": "459c415c109fa73f50da834a7fed9ef500627ae9d3e99487c72252d97cfb9830"
+     },
+     "poster": {
+      "file": "media/hext-w-night.dc345158c8.jpg",
+      "bytes": 49863,
+      "sha256": "dc345158c86d356eeb0b096f0d0d420b5759f5a6b944b5494e61d555f89a3727"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/hext-m-sage.1af37abda5.mp4",
+      "bytes": 253940,
+      "sha256": "1af37abda5ff5d229b757856074f11cb7a758b36ada3159b88062c50b582a911"
+     },
+     "poster": {
+      "file": "media/hext-m-sage.a41c36358f.jpg",
+      "bytes": 48304,
+      "sha256": "a41c36358fd3d03915c0b62ceb716e1d2df6785b4d2b045472fb7e039c9cb15a"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/hext-m-night.4a60050912.mp4",
+      "bytes": 232630,
+      "sha256": "4a60050912e19834ca74cccf598cf05743ef7fe51c96fe39dc7a22421704a5b4"
+     },
+     "poster": {
+      "file": "media/hext-m-night.a835e25e73.jpg",
+      "bytes": 46384,
+      "sha256": "a835e25e738d18ba2251afa9da1b50dc1d8cc3deab00b2a3192d08037347332e"
+     }
+    }
+   }
+  },
+  {
+   "id": "smarch",
+   "name": "Standing marching",
+   "area": "Hip",
+   "kind": "loop",
+   "position": "Standing at a counter",
+   "setup": "Hold the counter, stand tall.",
+   "steps": [
+    "Lift one knee toward your chest.",
+    "Lower it, then lift the other.",
+    "Keep your trunk upright."
+   ],
+   "dose": "10 reps each side",
+   "script": "Standing marching. Standing at a counter. Hold the counter, stand tall. Lift one knee toward your chest. Lower it, then lift the other. Keep your trunk upright. 10 reps each side.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/smarch-w-sage.2070e4046f.mp4",
+      "bytes": 176788,
+      "sha256": "2070e4046f3b341f78257d8f7e87770fe8b6862ca26e3a578489788f6272cf51"
+     },
+     "poster": {
+      "file": "media/smarch-w-sage.408894c31d.jpg",
+      "bytes": 85859,
+      "sha256": "408894c31d787f963b57facc11eaeb0c650d224489d36a6a8bc912a6b2b87ead"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/smarch-w-night.7151b394f2.mp4",
+      "bytes": 177210,
+      "sha256": "7151b394f28121e2c44264b5a6217450b71c6583a752c1ac469c3bc624652a83"
+     },
+     "poster": {
+      "file": "media/smarch-w-night.4fd21fe4a8.jpg",
+      "bytes": 77766,
+      "sha256": "4fd21fe4a859c1671c76c5c01c43a2e436d1f750f7912bbddbc5fa220566c133"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/smarch-m-sage.25726abd44.mp4",
+      "bytes": 180876,
+      "sha256": "25726abd441fd4e815f57d84e2f1d87da20e9a09a0827dea8f4f1a57af06df18"
+     },
+     "poster": {
+      "file": "media/smarch-m-sage.5012ada425.jpg",
+      "bytes": 93871,
+      "sha256": "5012ada4258760d04449c89110b0e7fc6c8fd5d903ca149b739e00a5dc21ae93"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/smarch-m-night.e6506e4d09.mp4",
+      "bytes": 182958,
+      "sha256": "e6506e4d09fe16438a07eb83434d4e2aa5df518b46b56042df580cf80f96923b"
+     },
+     "poster": {
+      "file": "media/smarch-m-night.2da3922b7d.jpg",
+      "bytes": 83392,
+      "sha256": "2da3922b7d2801d37e124fe9b99a9bec2997b5adfc3842891c8126d76d9c27dc"
+     }
+    }
+   }
+  },
+  {
+   "id": "march",
+   "name": "Seated marching",
+   "area": "Hip",
+   "kind": "loop",
+   "position": "Sitting in a chair",
+   "setup": "Sit tall, feet flat.",
+   "steps": [
+    "Lift one knee a few inches off the chair.",
+    "Lower it, then lift the other."
+   ],
+   "dose": "10 reps each side",
+   "script": "Seated marching. Sitting in a chair. Sit tall, feet flat. Lift one knee a few inches off the chair. Lower it, then lift the other. 10 reps each side.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/march-w-sage.82f198edde.mp4",
+      "bytes": 173292,
+      "sha256": "82f198edde3c986943ac1b789e1dc296fa642068b8969b83a77d433e416976aa"
+     },
+     "poster": {
+      "file": "media/march-w-sage.af629ccb14.jpg",
+      "bytes": 75126,
+      "sha256": "af629ccb1443d27ab2028e8e86f12575279845642c1e655383a3183c2d543cc8"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/march-w-night.a2cedefa21.mp4",
+      "bytes": 178038,
+      "sha256": "a2cedefa21a7e638c0d165d16c4559d7c2b4236161f41a4bdef8c4634a5fe001"
+     },
+     "poster": {
+      "file": "media/march-w-night.8118ccc139.jpg",
+      "bytes": 68398,
+      "sha256": "8118ccc1390527a4748e9c8e70b6ae841899434041546731d54b02d8d7e66838"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/march-m-sage.05ecb229fe.mp4",
+      "bytes": 185554,
+      "sha256": "05ecb229fe2cf26c4bd7b0d4463713e9b7dd14dc291d8cdafd237c7e08277af3"
+     },
+     "poster": {
+      "file": "media/march-m-sage.7ae4e78b07.jpg",
+      "bytes": 85741,
+      "sha256": "7ae4e78b0725f6b90c2bd7deeeaa74f17215ba42d4a647d8f07e75c4ae7523e6"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/march-m-night.4631f2dbab.mp4",
+      "bytes": 186240,
+      "sha256": "4631f2dbabbcfd34607ca4ce690b694ce91f9a9a82d6c71ee300bc0f350b0573"
+     },
+     "poster": {
+      "file": "media/march-m-night.838538df06.jpg",
+      "bytes": 76481,
+      "sha256": "838538df066dc7361384a5a1201d4ee49ad62fb5cba450aa40f14017755c9b62"
+     }
+    }
+   }
+  },
+  {
+   "id": "hflex",
+   "name": "Half-kneeling hip flexor stretch",
+   "area": "Hip",
+   "kind": "still",
+   "position": "Half kneeling",
+   "setup": "Operated knee down on a mat, with a cushion under it if the knee is sore. Other foot forward.",
+   "steps": [
+    "Tighten your buttocks.",
+    "Shift your weight gently forward.",
+    "Stop when you feel a stretch at the front of the hip and hold."
+   ],
+   "dose": "3 reps, hold 30 seconds",
+   "script": "Half-kneeling hip flexor stretch. Half kneeling. Operated knee down on a mat, with a cushion under it if the knee is sore. Other foot forward. Tighten your buttocks. Shift your weight gently forward. Stop when you feel a stretch at the front of the hip and hold. 3 reps, hold 30 seconds.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/hflex-w-sage.e77d0063af.jpg",
+      "bytes": 93916,
+      "sha256": "e77d0063af34d8f70d014098130fd49d3f8087b1b4882140212d42e68ce5944a"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/hflex-w-night.985a8c6639.jpg",
+      "bytes": 88289,
+      "sha256": "985a8c6639ba32cc496086ed838ae261a8e98f16f7b87edcae6e20f8898cecc9"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/hflex-m-sage.fb7a8fa350.jpg",
+      "bytes": 89650,
+      "sha256": "fb7a8fa3504c090f76fbe875d43f833211ff980150bec023de3be708751296e9"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/hflex-m-night.cb5593e5d8.jpg",
+      "bytes": 83459,
+      "sha256": "cb5593e5d84927e64701a530742e32731d570cc05f89e1e0570bc085a23825c5"
+     }
+    }
+   }
+  },
+  {
+   "id": "glute",
+   "name": "Glute sets",
+   "area": "Hip",
+   "kind": "still",
+   "position": "Lying on your back",
+   "setup": "Legs straight.",
+   "steps": [
+    "Squeeze your buttocks together.",
+    "Hold, then relax."
+   ],
+   "dose": "10 reps, hold 5 seconds",
+   "script": "Glute sets. Lying on your back. Legs straight. Squeeze your buttocks together. Hold, then relax. 10 reps, hold 5 seconds.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/glute-w-sage.ad500f2ca4.jpg",
+      "bytes": 85314,
+      "sha256": "ad500f2ca4b6fdf11932c27c361430bdf10e6013b69c8402fbd1ce198e41c590"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/glute-w-night.4e26824066.jpg",
+      "bytes": 79559,
+      "sha256": "4e268240661bce444d30f3e2fc1542fafdac48f5b67e822b366c9af3b01b6843"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/glute-m-sage.d4c149b683.jpg",
+      "bytes": 60456,
+      "sha256": "d4c149b6831e1a5f5d335b9ae80dd5a980796ee37bad6acdc2a64382a9a6ba91"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/glute-m-night.b7c51e87aa.jpg",
+      "bytes": 59352,
+      "sha256": "b7c51e87aa466e97066f80088511c9935f4a8a48c4ea3d178a8ea088b279c5c1"
+     }
+    }
+   }
+  },
+  {
+   "id": "quad",
+   "name": "Standing quad stretch",
+   "area": "Hip",
+   "kind": "still",
+   "position": "Standing at a wall",
+   "setup": "One hand on the wall for balance.",
+   "steps": [
+    "Bend the operated knee and hold the ankle, or use a strap.",
+    "Keep your knees side by side.",
+    "Hold the stretch at the front of the thigh."
+   ],
+   "dose": "3 reps, hold 30 seconds",
+   "script": "Standing quad stretch. Standing at a wall. One hand on the wall for balance. Bend the operated knee and hold the ankle, or use a strap. Keep your knees side by side. Hold the stretch at the front of the thigh. 3 reps, hold 30 seconds.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/quad-w-sage.556fece0dd.jpg",
+      "bytes": 77279,
+      "sha256": "556fece0dd69f6ef6f496264e785b09e6e9c66f4b66ad3089e545ed4bb4556ed"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/quad-w-night.77c1d7ed26.jpg",
+      "bytes": 73721,
+      "sha256": "77c1d7ed268c291430ed97d6cec669bd691adc050798abd0d8bd3d3b02bde798"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/quad-m-sage.90fdc92f83.jpg",
+      "bytes": 91284,
+      "sha256": "90fdc92f83a626ba33d6b67f8d53cbe2002830b7d69f0327f2722ef98da3102b"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/quad-m-night.83d12ac7c9.jpg",
+      "bytes": 86166,
+      "sha256": "83d12ac7c9f37b90b471096f26b40378a29f4fa78c458a3205fa6f1ea3043992"
+     }
+    }
+   }
+  },
+  {
+   "id": "p-ankle",
+   "name": "Ankle pumps",
+   "area": "Ankle and calf",
+   "kind": "loop",
+   "position": "Lying on your back",
+   "setup": "Legs straight and relaxed.",
+   "steps": [
+    "Point your foot down.",
+    "Pull it up toward you.",
+    "Keep it moving at a steady pace."
+   ],
+   "dose": "20 reps",
+   "script": "Ankle pumps. Lying on your back. Legs straight and relaxed. Point your foot down. Pull it up toward you. Keep it moving at a steady pace. 20 reps.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": "ankle",
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/p-ankle-w-sage.789fd353ce.mp4",
+      "bytes": 361934,
+      "sha256": "789fd353ce97bf0294403df06eabcaace1a43fef40afb950c10cbf21d7f63f90"
+     },
+     "poster": {
+      "file": "media/p-ankle-w-sage.9741432389.jpg",
+      "bytes": 33031,
+      "sha256": "97414323896da2b42e85b75f978a5139ea24298c01c8ab297648f7c8ebd9ed70"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/p-ankle-w-night.d8f9cb9fc4.mp4",
+      "bytes": 300447,
+      "sha256": "d8f9cb9fc4b02b7d7fc62081b29a0e64e5ea3301e2b1db32f565ee662749fddf"
+     },
+     "poster": {
+      "file": "media/p-ankle-w-night.6e66c44544.jpg",
+      "bytes": 27718,
+      "sha256": "6e66c445443423b53ba96200528629a47a6b80e33a3b442c02e4f50e293bc3a6"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/p-ankle-m-sage.99ddb571a7.mp4",
+      "bytes": 365382,
+      "sha256": "99ddb571a7a9ccc3a87d30e3e30ab1cb1b72d69523f065aff7ce6cad37337b01"
+     },
+     "poster": {
+      "file": "media/p-ankle-m-sage.f476211ff3.jpg",
+      "bytes": 33281,
+      "sha256": "f476211ff3b9357c0cdea103f2e01a0c6baaacadc26638044110ca94f66bfb23"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/p-ankle-m-night.28d1626047.mp4",
+      "bytes": 300497,
+      "sha256": "28d16260476474112e728d04dbae85771a2a62bba7c2437e5d2a019db99149e9"
+     },
+     "poster": {
+      "file": "media/p-ankle-m-night.b9f5475a7f.jpg",
+      "bytes": 27722,
+      "sha256": "b9f5475a7fa93a613bcff6cf322178969e05cdca46b332b710828a3e6d6c5a1c"
+     }
+    }
+   }
+  },
+  {
+   "id": "ankle",
+   "name": "Ankle circles",
+   "area": "Ankle and calf",
+   "kind": "still",
+   "position": "Sitting in a chair",
+   "setup": "Straighten the operated leg out in front of you.",
+   "steps": [
+    "Draw slow circles with your foot.",
+    "Move only at the ankle.",
+    "Change direction halfway."
+   ],
+   "dose": "10 circles each way",
+   "script": "Ankle circles. Sitting in a chair. Straighten the operated leg out in front of you. Draw slow circles with your foot. Move only at the ankle. Change direction halfway. 10 circles each way.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/ankle-w-sage.31b91ce8d8.jpg",
+      "bytes": 73376,
+      "sha256": "31b91ce8d8ba436558c940b2b375a20a3d7a383956f484b84b247e1dddbc0002"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/ankle-w-night.f28d93f458.jpg",
+      "bytes": 66758,
+      "sha256": "f28d93f458277884d0ce498cbf64c36d2907baa194be71947a3585e66faa1eff"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/ankle-m-sage.5eebb3d26c.jpg",
+      "bytes": 76948,
+      "sha256": "5eebb3d26ce233b09b1440630a35bfd47b3ebf0d3ebd0e7e8bc4b8bc9fa28dd8"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/ankle-m-night.66c2a1dbed.jpg",
+      "bytes": 69582,
+      "sha256": "66c2a1dbed39c9543d345677c9ea47fc329aa4918958b13d03b2349c988a252e"
+     }
+    }
+   }
+  },
+  {
+   "id": "press",
+   "name": "Band ankle presses",
+   "area": "Ankle and calf",
+   "kind": "loop",
+   "position": "Sitting with the leg out",
+   "setup": "Band around the ball of the foot, ends held in your hands.",
+   "steps": [
+    "Point your foot down against the band.",
+    "Return slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Band ankle presses. Sitting with the leg out. Band around the ball of the foot, ends held in your hands. Point your foot down against the band. Return slowly. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/press-w-sage.0375e65d45.mp4",
+      "bytes": 392438,
+      "sha256": "0375e65d4584fecdbb0a6ba7c93a25e4f3359e3f8dca2222ecd79ce3625d27f0"
+     },
+     "poster": {
+      "file": "media/press-w-sage.e35037abb6.jpg",
+      "bytes": 61162,
+      "sha256": "e35037abb6ba4dabdaffd678561e1140394f4944e6cf0f66b6db6dd5684ae24e"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/press-w-night.6c814c111e.mp4",
+      "bytes": 342432,
+      "sha256": "6c814c111e2e067a050a17779c262215dc96a1f0cb2e585058bb0773f139ff2f"
+     },
+     "poster": {
+      "file": "media/press-w-night.c580e104bf.jpg",
+      "bytes": 54826,
+      "sha256": "c580e104bfc61d750c42957fb81c503a972c07bf1d38917273bc480d23981fa5"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/press-m-sage.fa6cd51b98.mp4",
+      "bytes": 383050,
+      "sha256": "fa6cd51b98401b4337eb5293ef4a02a04c20714fa15047f3513ab5269c8e4e34"
+     },
+     "poster": {
+      "file": "media/press-m-sage.431aa67014.jpg",
+      "bytes": 58762,
+      "sha256": "431aa670147c7662be0a459cfbfcea9f4900e943306167a55992b7c02ed2152f"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/press-m-night.9a4a702b75.mp4",
+      "bytes": 343977,
+      "sha256": "9a4a702b75c8206ac43b5226541b22c6f04391c27bdb72371d7e207d745ef2ac"
+     },
+     "poster": {
+      "file": "media/press-m-night.0f17591480.jpg",
+      "bytes": 52905,
+      "sha256": "0f175914809bef43101eb78cbb9e0ae93aab6be7ac53ee15b188dc56079bf27c"
+     }
+    }
+   }
+  },
+  {
+   "id": "strap",
+   "name": "Calf stretch with a strap",
+   "area": "Ankle and calf",
+   "kind": "loop",
+   "position": "Sitting with the leg out",
+   "setup": "Strap or towel around the ball of the foot.",
+   "steps": [
+    "Keep the knee straight.",
+    "Gently pull the strap to bring your toes toward you.",
+    "Hold the stretch in your calf."
+   ],
+   "dose": "3 reps, hold 30 seconds",
+   "script": "Calf stretch with a strap. Sitting with the leg out. Strap or towel around the ball of the foot. Keep the knee straight. Gently pull the strap to bring your toes toward you. Hold the stretch in your calf. 3 reps, hold 30 seconds.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": "Trunk leans back a little."
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/strap-w-sage.6f9cc54db7.mp4",
+      "bytes": 434180,
+      "sha256": "6f9cc54db7154ce8cb9461e0500a5fa39feb6c8b245a320c1a215de90baf2a14"
+     },
+     "poster": {
+      "file": "media/strap-w-sage.31185fae16.jpg",
+      "bytes": 77926,
+      "sha256": "31185fae16d3d4fe1338c3b7aee9b2a1de4a33a2948f59c4ad252cb55cb10743"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/strap-w-night.19b8af2398.mp4",
+      "bytes": 374761,
+      "sha256": "19b8af2398c05f330e8704c6f07aaaaa5be624005096946c5cbb9c22790a2073"
+     },
+     "poster": {
+      "file": "media/strap-w-night.4282547928.jpg",
+      "bytes": 65486,
+      "sha256": "4282547928420066d0045f2d651300c42975f0d1453b06f45939141933ea84a0"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/strap-m-sage.19f35c625e.mp4",
+      "bytes": 416587,
+      "sha256": "19f35c625efbd74d44e2a7c235447c34c2f2e09ed34ff6ea2dcec6bd39df4127"
+     },
+     "poster": {
+      "file": "media/strap-m-sage.a76f42202b.jpg",
+      "bytes": 67497,
+      "sha256": "a76f42202beed29b60664c7926954f800114553b59256e566a3019599f1847e4"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/strap-m-night.e8ab64d652.mp4",
+      "bytes": 353506,
+      "sha256": "e8ab64d6525b5d3e879b5f9d8df814e34e031b95e21c537db1e47acc78b51c98"
+     },
+     "poster": {
+      "file": "media/strap-m-night.0a7205428e.jpg",
+      "bytes": 58770,
+      "sha256": "0a7205428e34d526502aa09fdfed2188f9831f9359e8a5ea8d29b60d51e5c258"
+     }
+    }
+   }
+  },
+  {
+   "id": "calf",
+   "name": "Standing calf stretch at the wall",
+   "area": "Ankle and calf",
+   "kind": "still",
+   "position": "Standing facing a wall",
+   "setup": "Hands on the wall, operated leg back.",
+   "steps": [
+    "Keep the back heel down and the knee straight.",
+    "Bend the front knee and lean toward the wall.",
+    "Hold the stretch in your calf."
+   ],
+   "dose": "3 reps, hold 30 seconds",
+   "script": "Standing calf stretch at the wall. Standing facing a wall. Hands on the wall, operated leg back. Keep the back heel down and the knee straight. Bend the front knee and lean toward the wall. Hold the stretch in your calf. 3 reps, hold 30 seconds.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/calf-w-sage.1d42801d4c.jpg",
+      "bytes": 69442,
+      "sha256": "1d42801d4ca29693f1793444523220c51d9727c1adbb06d197f1324b2fe19682"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/calf-w-night.bfa5250a53.jpg",
+      "bytes": 57282,
+      "sha256": "bfa5250a53e43ef9f6273fc28b97dc821c2e38d389235d280396251e7528d59d"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/calf-m-sage.7f3675ac28.jpg",
+      "bytes": 88887,
+      "sha256": "7f3675ac28be95a589af047045ee4dff66b832462bdc40e47827bbfc179467dd"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/calf-m-night.78fd321d8d.jpg",
+      "bytes": 71307,
+      "sha256": "78fd321d8da9b6b3aba5640b2ea6e14734056af700048415f326935e74df6801"
+     }
+    }
+   }
+  },
+  {
+   "id": "heelr",
+   "name": "Seated heel raises",
+   "area": "Ankle and calf",
+   "kind": "loop",
+   "position": "Sitting in a chair",
+   "setup": "Feet flat on the floor.",
+   "steps": [
+    "Lift both heels, keeping the toes down.",
+    "Lower slowly."
+   ],
+   "dose": "15 reps",
+   "script": "Seated heel raises. Sitting in a chair. Feet flat on the floor. Lift both heels, keeping the toes down. Lower slowly. 15 reps.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": "Small move; check it reads on a phone."
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/heelr-w-sage.a71323b036.mp4",
+      "bytes": 261902,
+      "sha256": "a71323b03695113a661c7bbf4f0e21f5bf5b9ec10ec800a2fa2160112a878924"
+     },
+     "poster": {
+      "file": "media/heelr-w-sage.606ea4ae4e.jpg",
+      "bytes": 51273,
+      "sha256": "606ea4ae4e115fec5e35aed51d85e975785767eb8f5e7a0634df2154b2f603db"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/heelr-w-night.1ee327c2bf.mp4",
+      "bytes": 261982,
+      "sha256": "1ee327c2bf90c4bf5bc8147d9fa097d700af6c2d3043014e3430300448edc6f8"
+     },
+     "poster": {
+      "file": "media/heelr-w-night.32dba1c392.jpg",
+      "bytes": 46751,
+      "sha256": "32dba1c39248e0b98e97b7659f454a75bca63af330d42c7a94f1014c1dab1f03"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/heelr-m-sage.d23d3a0b3c.mp4",
+      "bytes": 258246,
+      "sha256": "d23d3a0b3ca0606473e7bb449dd07e92a7aed677898ca647f647d13a982a6929"
+     },
+     "poster": {
+      "file": "media/heelr-m-sage.8dd74b6bc0.jpg",
+      "bytes": 48868,
+      "sha256": "8dd74b6bc02a9ab875e8e76cf9c92098ad875ec01fca368675e9335072f13d74"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/heelr-m-night.8f7428c0a8.mp4",
+      "bytes": 258886,
+      "sha256": "8f7428c0a8d012a6490e5418c9efd20f8f1b0c6e5430881d80b0d624876b5574"
+     },
+     "poster": {
+      "file": "media/heelr-m-night.0d33729526.jpg",
+      "bytes": 45146,
+      "sha256": "0d337295264646d7d47aa7522b191386eed8bffa5cadb9267bc3f3ebc5262b22"
+     }
+    }
+   }
+  },
+  {
+   "id": "sheel",
+   "name": "Standing heel raises",
+   "area": "Ankle and calf",
+   "kind": "loop",
+   "position": "Standing at a chair",
+   "setup": "Hold the chair back, feet hip-width apart.",
+   "steps": [
+    "Rise up onto your toes.",
+    "Lower slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Standing heel raises. Standing at a chair. Hold the chair back, feet hip-width apart. Rise up onto your toes. Lower slowly. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": "Rise is small; check it reads on a phone."
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/sheel-w-sage.2c4c98acd3.mp4",
+      "bytes": 265396,
+      "sha256": "2c4c98acd38caf67e9d6fa1e31864528536ac2fe443b61dfbaca386aa1744778"
+     },
+     "poster": {
+      "file": "media/sheel-w-sage.c5a2f34529.jpg",
+      "bytes": 50284,
+      "sha256": "c5a2f34529e855d90b0ebac79e51425457fb8947b0b5e9eda8f340769abff49a"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/sheel-w-night.c92046a724.mp4",
+      "bytes": 266390,
+      "sha256": "c92046a724d1a69be909ddd468be8336be9a14a97d7b2de1abf36d83f8843e11"
+     },
+     "poster": {
+      "file": "media/sheel-w-night.012070ccf4.jpg",
+      "bytes": 46120,
+      "sha256": "012070ccf4110bd253a66662c2f156abca6a5cf7d28893e4be9247f9a02d6ba2"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/sheel-m-sage.2345ddacb0.mp4",
+      "bytes": 262936,
+      "sha256": "2345ddacb043c71bf2de26fd05fda34bf75b9d09560e679b574c5c5e865ea5e6"
+     },
+     "poster": {
+      "file": "media/sheel-m-sage.9167b5b945.jpg",
+      "bytes": 49723,
+      "sha256": "9167b5b945f6053dd5ee4126f554e9f9ba0d80a79b6f22b3c61083095fc272ba"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/sheel-m-night.7532dc14b0.mp4",
+      "bytes": 263790,
+      "sha256": "7532dc14b05c0d531a9eb897e5d13bcbacf3fdbe45ffae5cec68b61df8277dae"
+     },
+     "poster": {
+      "file": "media/sheel-m-night.2249e6bd33.jpg",
+      "bytes": 45793,
+      "sha256": "2249e6bd33b39f4502dffcd1cf01b75195ecf6192b9ee08d6a20fcf8bb234187"
+     }
+    }
+   }
+  },
+  {
+   "id": "pend",
+   "name": "Pendulums",
+   "area": "Shoulder and arm",
+   "kind": "loop",
+   "position": "Standing, leaning on a table",
+   "setup": "Lean on your good arm, let the operated arm hang.",
+   "steps": [
+    "Let the arm swing gently in small circles.",
+    "Use your body to start the swing, not the shoulder muscles.",
+    "Change direction."
+   ],
+   "dose": "30 seconds each way",
+   "script": "Pendulums. Standing, leaning on a table. Lean on your good arm, let the operated arm hang. Let the arm swing gently in small circles. Use your body to start the swing, not the shoulder muscles. Change direction. 30 seconds each way.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/pend-w-sage.a80b7d3588.mp4",
+      "bytes": 257623,
+      "sha256": "a80b7d35881c2c85b88aa339ef6bae7de7734a233d7000322e09887beec8bdaa"
+     },
+     "poster": {
+      "file": "media/pend-w-sage.97b9dad63b.jpg",
+      "bytes": 29169,
+      "sha256": "97b9dad63b1603cb162822e6f7bf76639d45434e3fe75f5a178d237a014d8963"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/pend-w-night.a0ff17fc63.mp4",
+      "bytes": 257290,
+      "sha256": "a0ff17fc632132a3c285fb5886759edae0e0648da019d70fecc2282a4d776c2e"
+     },
+     "poster": {
+      "file": "media/pend-w-night.ae07df0c35.jpg",
+      "bytes": 25195,
+      "sha256": "ae07df0c359c8817f4b40add6ce7553fd4f8c7ce14f0dae08b3483878b64de75"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/pend-m-sage.757a2dbc3d.mp4",
+      "bytes": 274744,
+      "sha256": "757a2dbc3db620a50613c77e74da7daaa03ece80b041c6a80145674091006ee1"
+     },
+     "poster": {
+      "file": "media/pend-m-sage.cb4501a03b.jpg",
+      "bytes": 30268,
+      "sha256": "cb4501a03ba42ff4fc4b74ad1ecd31ed75b06bb6d7e37b3bd66210aa2ce44b7b"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/pend-m-night.4db48c04c9.mp4",
+      "bytes": 278149,
+      "sha256": "4db48c04c9b06e3914a8428de2fed0f6f011205d65462ead2ca4ae5c44e935cf"
+     },
+     "poster": {
+      "file": "media/pend-m-night.1671db8055.jpg",
+      "bytes": 27809,
+      "sha256": "1671db8055631c0996565805201ab7c491a044a73cd91341dfd16c5ff6f83dfd"
+     }
+    }
+   }
+  },
+  {
+   "id": "slide",
+   "name": "Table slides",
+   "area": "Shoulder and arm",
+   "kind": "loop",
+   "position": "Sitting at a table",
+   "setup": "Operated hand on a towel on the table.",
+   "steps": [
+    "Slide your hand forward along the table.",
+    "Lean forward with it as far as is comfortable.",
+    "Slide back."
+   ],
+   "dose": "10 reps",
+   "script": "Table slides. Sitting at a table. Operated hand on a towel on the table. Slide your hand forward along the table. Lean forward with it as far as is comfortable. Slide back. 10 reps.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/slide-w-sage.04bb250b56.mp4",
+      "bytes": 365720,
+      "sha256": "04bb250b56ad1b9e92433eebb899cdc868679a55f5723f707e1cff778c6f49d2"
+     },
+     "poster": {
+      "file": "media/slide-w-sage.bd01e6e111.jpg",
+      "bytes": 30533,
+      "sha256": "bd01e6e111214a7e9757b02e5738ac0dc33ee6893b1c4789409dbc6d9039f1d1"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/slide-w-night.1fe62ebc74.mp4",
+      "bytes": 334158,
+      "sha256": "1fe62ebc7469b16488d4d9da912850bdcd0e2a2d1404cdddbdc6ba356ee46d03"
+     },
+     "poster": {
+      "file": "media/slide-w-night.8c5042042e.jpg",
+      "bytes": 25850,
+      "sha256": "8c5042042ec55e7ce9e3d6d9c57c350cd43c998349de47c4d12247af2ed59c16"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/slide-m-sage.c3a08a5239.mp4",
+      "bytes": 352775,
+      "sha256": "c3a08a5239f2b4221e29612e3d52dc5cefc3b25b3bec74cc1d30839d00143077"
+     },
+     "poster": {
+      "file": "media/slide-m-sage.7bd4fdd6ae.jpg",
+      "bytes": 29592,
+      "sha256": "7bd4fdd6aea8ac5bdafa74f9556043a40fa3dab71edea2024c1fb408b9015b68"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/slide-m-night.79065cb877.mp4",
+      "bytes": 327588,
+      "sha256": "79065cb87758ec446a6acd0b595b2a3821643ee5d653ba809ebabd3617b61d1d"
+     },
+     "poster": {
+      "file": "media/slide-m-night.8712125f96.jpg",
+      "bytes": 25439,
+      "sha256": "8712125f9664a51130efe0c59fd910c1771a922644ffc543eac855e85bcd0a2c"
+     }
+    }
+   }
+  },
+  {
+   "id": "cane",
+   "name": "Cane-assisted shoulder flexion, lying",
+   "area": "Shoulder and arm",
+   "kind": "loop",
+   "position": "Lying on your back",
+   "setup": "Hold a cane with both hands, shoulder-width apart.",
+   "steps": [
+    "Use your good arm to lift the cane overhead.",
+    "Go as far as is comfortable.",
+    "Lower slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Cane-assisted shoulder flexion, lying. Lying on your back. Hold a cane with both hands, shoulder-width apart. Use your good arm to lift the cane overhead. Go as far as is comfortable. Lower slowly. 10 reps.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/cane-w-sage.cd9aa1d0f3.mp4",
+      "bytes": 228469,
+      "sha256": "cd9aa1d0f3ab08a11970428088c9ca80b1569b50bf53bad0190c5bdfa67732db"
+     },
+     "poster": {
+      "file": "media/cane-w-sage.5fa696ee92.jpg",
+      "bytes": 70007,
+      "sha256": "5fa696ee924f003dcc2d0242d7c88f16f73bc2959b890b4b34d49b6e38c7fe8c"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/cane-w-night.8e12817a82.mp4",
+      "bytes": 235492,
+      "sha256": "8e12817a822fd42d90e0ef6507953026125f15fb07a8f2b4b42483d20759de6e"
+     },
+     "poster": {
+      "file": "media/cane-w-night.d363a328a7.jpg",
+      "bytes": 60575,
+      "sha256": "d363a328a724d39736cb67231c24e3a5137ebffea0dcfc606e5f7c2acbff85d6"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/cane-m-sage.af08c66137.mp4",
+      "bytes": 236025,
+      "sha256": "af08c661374ac796e5a78d18a8c8586796fed66086e906097295f15af9807b7d"
+     },
+     "poster": {
+      "file": "media/cane-m-sage.82f3a13ec2.jpg",
+      "bytes": 77620,
+      "sha256": "82f3a13ec28b0ecc8be506126169274dde0ba1adb768ba3469875a79471277bb"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/cane-m-night.d0c359f1dc.mp4",
+      "bytes": 246103,
+      "sha256": "d0c359f1dc497f79ceb6db295a54479c4173f76531886f02ace33ece917c1e46"
+     },
+     "poster": {
+      "file": "media/cane-m-night.aff6b47f82.jpg",
+      "bytes": 66623,
+      "sha256": "aff6b47f82501e27486c9cc0ffa5bac1897f3899a90423a34e702a5dd928f8d1"
+     }
+    }
+   }
+  },
+  {
+   "id": "wand",
+   "name": "Shoulder flexion with a cane",
+   "area": "Shoulder and arm",
+   "kind": "loop",
+   "position": "Standing",
+   "setup": "Hold a cane with both hands.",
+   "steps": [
+    "Use your good arm to raise the cane forward and up.",
+    "Go as far as is comfortable.",
+    "Lower slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Shoulder flexion with a cane. Standing. Hold a cane with both hands. Use your good arm to raise the cane forward and up. Go as far as is comfortable. Lower slowly. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/wand-w-sage.05ba0bf330.mp4",
+      "bytes": 277296,
+      "sha256": "05ba0bf330ce7f5fc407860ae667aa3d17f021a0254aeb386b60679fc5fe9a06"
+     },
+     "poster": {
+      "file": "media/wand-w-sage.bf024fa913.jpg",
+      "bytes": 38657,
+      "sha256": "bf024fa913fb07ab78dbec3ccaacad9980b217f87000c83867589a2fadd3a1a6"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/wand-w-night.95254c6696.mp4",
+      "bytes": 269804,
+      "sha256": "95254c6696c6cc60ec5b00eaad03ba9c35b1f30481390e7c8ed1aa9d915f4f22"
+     },
+     "poster": {
+      "file": "media/wand-w-night.c74f210930.jpg",
+      "bytes": 37087,
+      "sha256": "c74f21093048978824c3c78987416f2a03348210d6ea24503705d143da7b0a54"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/wand-m-sage.b1cf7a45b0.mp4",
+      "bytes": 278916,
+      "sha256": "b1cf7a45b0bfb5631448243b4527ae0d8d88cd58bee9c4bebea1500927fddea6"
+     },
+     "poster": {
+      "file": "media/wand-m-sage.b9c07bb603.jpg",
+      "bytes": 36180,
+      "sha256": "b9c07bb60373b30cef97305d2fb5b5599d06866fe622d7d97b87f8618f872825"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/wand-m-night.7010f5dc85.mp4",
+      "bytes": 276456,
+      "sha256": "7010f5dc8581872a41ba3e2d6941d8ef0ef3d3adde527f1d5837c37f85b4d018"
+     },
+     "poster": {
+      "file": "media/wand-m-night.6e8b76f420.jpg",
+      "bytes": 35258,
+      "sha256": "6e8b76f4209578de551b5a11fc4f6ca1bad500205a15fd737300a9084c990bfc"
+     }
+    }
+   }
+  },
+  {
+   "id": "pulley",
+   "name": "Overhead pulley",
+   "area": "Shoulder and arm",
+   "kind": "loop",
+   "position": "Sitting under a door pulley",
+   "setup": "Hold a handle in each hand.",
+   "steps": [
+    "Pull down with your good arm.",
+    "Let the operated arm rise.",
+    "Lower slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Overhead pulley. Sitting under a door pulley. Hold a handle in each hand. Pull down with your good arm. Let the operated arm rise. Lower slowly. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/pulley-w-sage.91f8ea1aa2.mp4",
+      "bytes": 377009,
+      "sha256": "91f8ea1aa2f3369d468c99bfc0c950487042d1dfa08793ce1f30cfbbad535073"
+     },
+     "poster": {
+      "file": "media/pulley-w-sage.62e5cf648d.jpg",
+      "bytes": 66748,
+      "sha256": "62e5cf648d1fdb6dfe05f6ef4fad5c8155cfa30c4a9e0cf8da204bf00b1f1485"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/pulley-w-night.1fd82f39df.mp4",
+      "bytes": 338253,
+      "sha256": "1fd82f39dfbdb190cd76382c3438eb9fdfa51adfd460e7df7d635635bc8e0969"
+     },
+     "poster": {
+      "file": "media/pulley-w-night.07db6d6f27.jpg",
+      "bytes": 59414,
+      "sha256": "07db6d6f2704994757248926d94661a310257b0dd929fdf1d28959189173e797"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/pulley-m-sage.df81b54985.mp4",
+      "bytes": 357516,
+      "sha256": "df81b54985cdd59f618af09645de707423fbeeb1b074e25ce771483d9b4a15e4"
+     },
+     "poster": {
+      "file": "media/pulley-m-sage.ae8baff96a.jpg",
+      "bytes": 55498,
+      "sha256": "ae8baff96ad5124ffc44767eb41153e6a4d0c528e279c5468b3719f14a4d9cce"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/pulley-m-night.ad2604349b.mp4",
+      "bytes": 334174,
+      "sha256": "ad2604349b043feca3f7a82c52d47d5d4cbf0af99414faa5b95b1fad2159d34f"
+     },
+     "poster": {
+      "file": "media/pulley-m-night.20b6b05aec.jpg",
+      "bytes": 52088,
+      "sha256": "20b6b05aec11581bcb8d8e27aeb0218e5349388a533a40772ef5573cdc329b83"
+     }
+    }
+   }
+  },
+  {
+   "id": "wwalk",
+   "name": "Wall walks",
+   "area": "Shoulder and arm",
+   "kind": "loop",
+   "position": "Standing facing a wall",
+   "setup": "Fingertips of the operated hand on the wall.",
+   "steps": [
+    "Walk your fingers up the wall.",
+    "Go as high as is comfortable.",
+    "Walk them back down."
+   ],
+   "dose": "10 reps",
+   "script": "Wall walks. Standing facing a wall. Fingertips of the operated hand on the wall. Walk your fingers up the wall. Go as high as is comfortable. Walk them back down. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": "Check fingers stay on the wall."
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/wwalk-w-sage.acf9d7964d.mp4",
+      "bytes": 282341,
+      "sha256": "acf9d7964df5243135d1b5c3f819dbee06b5e1ae31ce7d3d1ee420efa9387e4d"
+     },
+     "poster": {
+      "file": "media/wwalk-w-sage.c0aa5ad142.jpg",
+      "bytes": 44673,
+      "sha256": "c0aa5ad142ec4291ad5d1748c413b6e972e98b9a7cf87bc3a23dfd69b0cc6906"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/wwalk-w-night.51a3f3e14a.mp4",
+      "bytes": 278736,
+      "sha256": "51a3f3e14af097a6eedef7eb855b6b7a795619c3f317855762e4b297e526574c"
+     },
+     "poster": {
+      "file": "media/wwalk-w-night.5ff1f77b4f.jpg",
+      "bytes": 40658,
+      "sha256": "5ff1f77b4f2d1c55781622576e7e2f9e0c78fb59ac322078acab9d90000cfbec"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/wwalk-m-sage.58fe36a0aa.mp4",
+      "bytes": 276531,
+      "sha256": "58fe36a0aa836d8665a94a67636ffc888ec90ebd0b3bc224467c8881df9e8e7e"
+     },
+     "poster": {
+      "file": "media/wwalk-m-sage.afb88204aa.jpg",
+      "bytes": 35788,
+      "sha256": "afb88204aa30d90f3cf78a9f6b2ac97c91912e02db2d75b1ca2a11938ae95990"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/wwalk-m-night.6a8a19617c.mp4",
+      "bytes": 268398,
+      "sha256": "6a8a19617c1e34fd8a2c9a3e7ae084b25257f971578eebe99fe8c493577c3bbd"
+     },
+     "poster": {
+      "file": "media/wwalk-m-night.23faaf60e6.jpg",
+      "bytes": 35014,
+      "sha256": "23faaf60e605da6c2f13d40b7d44ae78891ae4c8c02a79d9b05cea3844c73ab6"
+     }
+    }
+   }
+  },
+  {
+   "id": "er",
+   "name": "Band external rotation",
+   "area": "Shoulder and arm",
+   "kind": "loop",
+   "position": "Standing beside a closed door",
+   "setup": "Hold a band in both hands, elbows bent at your sides, with a rolled towel under each elbow.",
+   "steps": [
+    "Keep both elbows at your sides.",
+    "Turn both forearms out against the band.",
+    "Return slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Band external rotation. Standing beside a closed door. Hold a band in both hands, elbows bent at your sides, with a rolled towel under each elbow. Keep both elbows at your sides. Turn both forearms out against the band. Return slowly. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": "Script changed 18 Dec to match the new pictures (two hands, no door anchor). A PT should confirm."
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/er-w-sage.f3a3e86bbe.mp4",
+      "bytes": 106467,
+      "sha256": "f3a3e86bbe5a445c6c028264abd7b91ec684c4fddc740377dbefeaf0a263b00a"
+     },
+     "poster": {
+      "file": "media/er-w-sage.3e56c6436a.jpg",
+      "bytes": 70254,
+      "sha256": "3e56c6436ab4f71d8fed86626f929f8d6f061d166dd028273a3d8c20e76935f7"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/er-w-night.17d35433e0.mp4",
+      "bytes": 102954,
+      "sha256": "17d35433e049f90aaabf0cbadebbe3a843d7504999974b1860ab3f1896a68f33"
+     },
+     "poster": {
+      "file": "media/er-w-night.044636259c.jpg",
+      "bytes": 51456,
+      "sha256": "044636259cbc5ea190be27c6cedaeefa979a4ed7a00d53eb73874704ac1ab0f0"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/er-m-sage.ccd1c059eb.mp4",
+      "bytes": 116497,
+      "sha256": "ccd1c059eb300e11a0e31deef0fe97be4407718bf2e1ed6a91876198550d01c3"
+     },
+     "poster": {
+      "file": "media/er-m-sage.46b84de118.jpg",
+      "bytes": 75742,
+      "sha256": "46b84de11849d571a7eafba71cdfa1e91cd95d59c05111cd5db292f8efe73f2a"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/er-m-night.01bcbd866a.mp4",
+      "bytes": 115191,
+      "sha256": "01bcbd866a9a936cc06cd3925c5a40c079d65734a67458ee061fe0b950bdfe08"
+     },
+     "poster": {
+      "file": "media/er-m-night.92a93cbf04.jpg",
+      "bytes": 55162,
+      "sha256": "92a93cbf048c9b83ba110d8197b8e3709f1eb54a9d7c51438ed35c4144d4d513"
+     }
+    }
+   }
+  },
+  {
+   "id": "bir",
+   "name": "Band internal rotation",
+   "area": "Shoulder and arm",
+   "kind": "loop",
+   "position": "Standing",
+   "setup": "Band anchored to the side, elbow bent at your side.",
+   "steps": [
+    "Keep the elbow at your side.",
+    "Pull the hand in toward your stomach.",
+    "Return slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Band internal rotation. Standing. Band anchored to the side, elbow bent at your side. Keep the elbow at your side. Pull the hand in toward your stomach. Return slowly. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/bir-w-sage.1b36238e82.mp4",
+      "bytes": 513545,
+      "sha256": "1b36238e82519b860f43a367a6b75c17a70fa0c23fa9f925ae9c2044c3fa2e05"
+     },
+     "poster": {
+      "file": "media/bir-w-sage.5c083a8979.jpg",
+      "bytes": 77299,
+      "sha256": "5c083a8979d3651bf64c2ca12344b5d5cc309651002febf904d7c956bf3b8997"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/bir-w-night.070f271e39.mp4",
+      "bytes": 426237,
+      "sha256": "070f271e399da76453daf351a331f50c10f42902f9de6a5f0dd87a4886945f45"
+     },
+     "poster": {
+      "file": "media/bir-w-night.19cb6bb0fa.jpg",
+      "bytes": 66974,
+      "sha256": "19cb6bb0fa6ea8e77e4cd5648418644c867f8e1d6f8e4b8ea9c67504cd10a874"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/bir-m-sage.5b91f06b35.mp4",
+      "bytes": 344006,
+      "sha256": "5b91f06b35a7a18ea73f3ebae37021ac8d7f3d403365237f322b2c6135530262"
+     },
+     "poster": {
+      "file": "media/bir-m-sage.6dd3561767.jpg",
+      "bytes": 55195,
+      "sha256": "6dd3561767bc7d10378ec6ffd549ba94e8b036b040ee2171a24db73939755fff"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/bir-m-night.0a17ff8aa6.mp4",
+      "bytes": 329960,
+      "sha256": "0a17ff8aa6cf46bf1c5f5a5da4d229bfc24479316edee0af74e79929fd36c55b"
+     },
+     "poster": {
+      "file": "media/bir-m-night.a6fda1f9e1.jpg",
+      "bytes": 52256,
+      "sha256": "a6fda1f9e11274579b5bd2ed652311461b02d8bc0631db7d787d2ee3aa163420"
+     }
+    }
+   }
+  },
+  {
+   "id": "rows",
+   "name": "Band rows",
+   "area": "Shoulder and arm",
+   "kind": "loop",
+   "position": "Standing or sitting",
+   "setup": "Band anchored in front, an end in each hand.",
+   "steps": [
+    "Pull your elbows back.",
+    "Squeeze your shoulder blades together.",
+    "Return slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Band rows. Standing or sitting. Band anchored in front, an end in each hand. Pull your elbows back. Squeeze your shoulder blades together. Return slowly. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/rows-w-sage.044386c781.mp4",
+      "bytes": 357335,
+      "sha256": "044386c781776386d819760d57c6d05a0b12e47281823cf24120dc7d22beb815"
+     },
+     "poster": {
+      "file": "media/rows-w-sage.0f4038014d.jpg",
+      "bytes": 68842,
+      "sha256": "0f4038014d56aef89c2333a1856ed6a19379d3215f3f0aaaea94bd25470d1412"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/rows-w-night.4ba2da67de.mp4",
+      "bytes": 334290,
+      "sha256": "4ba2da67de4a4c5212a9ad46655bb8e16f5a0deea0c9593028b7d6dab00826be"
+     },
+     "poster": {
+      "file": "media/rows-w-night.d32a0ead31.jpg",
+      "bytes": 59382,
+      "sha256": "d32a0ead31be6cf39dd8ad8ae6c3808ffe3008de0af18e30d83d362b327be973"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/rows-m-sage.b03ab78bd9.mp4",
+      "bytes": 352725,
+      "sha256": "b03ab78bd966265cbcb7c078adc33cd473e07ad05c0ae8e34c3bb029b6e2d7a1"
+     },
+     "poster": {
+      "file": "media/rows-m-sage.c131334ce1.jpg",
+      "bytes": 54518,
+      "sha256": "c131334ce159e05d9946992b3487269f7bfa8d70fffca0c594505c59d538872e"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/rows-m-night.f82db23768.mp4",
+      "bytes": 330596,
+      "sha256": "f82db2376873ac9cbcde42ba3d27e38f580099abd5bd28618649f9c9a0cc07a8"
+     },
+     "poster": {
+      "file": "media/rows-m-night.4de1f11132.jpg",
+      "bytes": 51170,
+      "sha256": "4de1f11132c0634e0616be43be956b1e966f2415e974429b6483a91f37140269"
+     }
+    }
+   }
+  },
+  {
+   "id": "towel",
+   "name": "Towel stretch behind the back",
+   "area": "Shoulder and arm",
+   "kind": "loop",
+   "position": "Standing",
+   "setup": "Towel over the good shoulder, operated hand holding the bottom end behind your back.",
+   "steps": [
+    "Pull the towel up with your good hand.",
+    "Let the operated hand slide up your back.",
+    "Lower slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Towel stretch behind the back. Standing. Towel over the good shoulder, operated hand holding the bottom end behind your back. Pull the towel up with your good hand. Let the operated hand slide up your back. Lower slowly. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/towel-w-sage.223a4bfe79.mp4",
+      "bytes": 363049,
+      "sha256": "223a4bfe79e11de0c35d4d918ed7d561dc508761c197ae8794b98fd897554f73"
+     },
+     "poster": {
+      "file": "media/towel-w-sage.e51e650e56.jpg",
+      "bytes": 61772,
+      "sha256": "e51e650e561a0b357fc04ba4b5c2452eff2e35f7e95d50002c1b579df10effad"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/towel-w-night.6883caf928.mp4",
+      "bytes": 327720,
+      "sha256": "6883caf928b0ad4008fd507bb0b2b4ded26a16e1bfb3427eb816918ffe9d64e1"
+     },
+     "poster": {
+      "file": "media/towel-w-night.f1aef64c14.jpg",
+      "bytes": 55018,
+      "sha256": "f1aef64c140f389de24dac9e4f3483f4fed50ed7daac4db215abc057722dd4f5"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/towel-m-sage.8e29bb9662.mp4",
+      "bytes": 330610,
+      "sha256": "8e29bb966245fa98b4ad4cddeedc4f9541a871fdd17b2e614d33a959eb30ccac"
+     },
+     "poster": {
+      "file": "media/towel-m-sage.f615eb908d.jpg",
+      "bytes": 47343,
+      "sha256": "f615eb908d6b91541c3f0c93977f06ddda849a386a5494f8640217ebe9a22bce"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/towel-m-night.fe70e82b93.mp4",
+      "bytes": 310209,
+      "sha256": "fe70e82b933b38cf0e786798a6b634e9d0a753caeb72ada7b5011405e48e180f"
+     },
+     "poster": {
+      "file": "media/towel-m-night.27bcd060e5.jpg",
+      "bytes": 45605,
+      "sha256": "27bcd060e530f60cdfc6266936f91efb122e648a274e9c5c7582691e33b8a45d"
+     }
+    }
+   }
+  },
+  {
+   "id": "elbow",
+   "name": "Seated elbow bends",
+   "area": "Shoulder and arm",
+   "kind": "loop",
+   "position": "Sitting in a chair",
+   "setup": "Operated arm at your side.",
+   "steps": [
+    "Bend the elbow, bringing the hand toward the shoulder.",
+    "Straighten it slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Seated elbow bends. Sitting in a chair. Operated arm at your side. Bend the elbow, bringing the hand toward the shoulder. Straighten it slowly. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": "Shown without a sling; confirm acceptable."
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/elbow-w-sage.e0a41ecfd6.mp4",
+      "bytes": 372042,
+      "sha256": "e0a41ecfd6125364e78926a9c07182a2a1a3f230d451b4824bfdf54548f7a50c"
+     },
+     "poster": {
+      "file": "media/elbow-w-sage.cf1e23b673.jpg",
+      "bytes": 60312,
+      "sha256": "cf1e23b673063683ba437c26a54f372e3fcd12a06795005c89be0d9bd4251926"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/elbow-w-night.fae4873078.mp4",
+      "bytes": 332552,
+      "sha256": "fae4873078dec44c9ba66d03e24418a211aaa5e930367b335b0533945f8c5f5f"
+     },
+     "poster": {
+      "file": "media/elbow-w-night.63139fa9c8.jpg",
+      "bytes": 54241,
+      "sha256": "63139fa9c899a4afb605167181e9e395e37cd8c2451a1141136e5967e199576f"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/elbow-m-sage.93c0a217f2.mp4",
+      "bytes": 355733,
+      "sha256": "93c0a217f2626a80b2d9f01aed4542c29adc0e3c22e5280db895e252fd7b0621"
+     },
+     "poster": {
+      "file": "media/elbow-m-sage.3e93eea90f.jpg",
+      "bytes": 48627,
+      "sha256": "3e93eea90fbc99fc021c2b4433845d7c7088507b2dcd897eea072407411ca660"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/elbow-m-night.18810fdae9.mp4",
+      "bytes": 326750,
+      "sha256": "18810fdae90331483d1387b623dba8f431defd64fcf4afaa0759c40264030a45"
+     },
+     "poster": {
+      "file": "media/elbow-m-night.db95f5184a.jpg",
+      "bytes": 46503,
+      "sha256": "db95f5184a51d6a42271601f1c92019aa3e7e8415e397d19aa65ccc133945b23"
+     }
+    }
+   }
+  },
+  {
+   "id": "isoflex",
+   "name": "Isometric shoulder flexion",
+   "area": "Shoulder and arm",
+   "kind": "still",
+   "position": "Standing facing a wall",
+   "setup": "Fist on a folded towel against the wall, elbow bent.",
+   "steps": [
+    "Press your fist forward into the wall.",
+    "Don't let the arm move.",
+    "Hold, then relax."
+   ],
+   "dose": "10 reps, hold 5 seconds",
+   "script": "Isometric shoulder flexion. Standing facing a wall. Fist on a folded towel against the wall, elbow bent. Press your fist forward into the wall. Don't let the arm move. Hold, then relax. 10 reps, hold 5 seconds.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/isoflex-w-sage.1eaca84547.jpg",
+      "bytes": 67657,
+      "sha256": "1eaca8454711489d704d853be38786af4dc7b84bc9cd455729c91f34f4ce988f"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/isoflex-w-night.0b162dbf3a.jpg",
+      "bytes": 65480,
+      "sha256": "0b162dbf3a985fd9e60ad4f334a8580af58ef281c565b2966bc6cecba819a273"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/isoflex-m-sage.86ed7fd361.jpg",
+      "bytes": 67796,
+      "sha256": "86ed7fd361573d5d367e365c91681dbff67d3ce22b3c044bd95d8db554c9cc03"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/isoflex-m-night.9e17567bd7.jpg",
+      "bytes": 64810,
+      "sha256": "9e17567bd71126159f1b440258d996bf0db641ddd4de119aa6ae55e7a52f1c57"
+     }
+    }
+   }
+  },
+  {
+   "id": "isoabd",
+   "name": "Isometric shoulder abduction",
+   "area": "Shoulder and arm",
+   "kind": "still",
+   "position": "Standing sideways to a wall",
+   "setup": "Elbow bent, outside of the elbow against a towel on the wall.",
+   "steps": [
+    "Press the elbow out into the wall.",
+    "Don't let the arm move.",
+    "Hold, then relax."
+   ],
+   "dose": "10 reps, hold 5 seconds",
+   "script": "Isometric shoulder abduction. Standing sideways to a wall. Elbow bent, outside of the elbow against a towel on the wall. Press the elbow out into the wall. Don't let the arm move. Hold, then relax. 10 reps, hold 5 seconds.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/isoabd-w-sage.8036ea16a1.jpg",
+      "bytes": 85664,
+      "sha256": "8036ea16a1d42c8325d2d7f1b89deb5f6c33145951b162bd5556b8f9737fd54b"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/isoabd-w-night.d60ff080ee.jpg",
+      "bytes": 80218,
+      "sha256": "d60ff080eead29f1d89ea7b8a110c150e0a6435d58efab687a7eccad8256e462"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/isoabd-m-sage.29d16e70b5.jpg",
+      "bytes": 84843,
+      "sha256": "29d16e70b53c06a9d5fb7057011a7db5d1d9691ad50489dcbecfc5fbc59df733"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/isoabd-m-night.57645908b0.jpg",
+      "bytes": 79189,
+      "sha256": "57645908b008e9da6058f3ecb2f80cb092e2a059dd4f9040135b25497e0f84b2"
+     }
+    }
+   }
+  },
+  {
+   "id": "iso",
+   "name": "Isometric external rotation",
+   "area": "Shoulder and arm",
+   "kind": "still",
+   "position": "Standing beside a wall",
+   "setup": "Folded towel against the wall at waist height. Upper arm at your side, elbow bent, forearm pointing forward, thumb on top.",
+   "steps": [
+    "Press the back of your hand out into the towel.",
+    "Keep the elbow at your side and the wrist straight.",
+    "Hold, then relax."
+   ],
+   "dose": "10 reps, hold 5 seconds",
+   "script": "Isometric external rotation. Standing beside a wall. Folded towel against the wall at waist height. Upper arm at your side, elbow bent, forearm pointing forward, thumb on top. Press the back of your hand out into the towel. Keep the elbow at your side and the wrist straight. Hold, then relax. 10 reps, hold 5 seconds.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/iso-w-sage.1f09ee1eca.jpg",
+      "bytes": 114399,
+      "sha256": "1f09ee1eca1b58bff4c709e7c97add1a22c73156ff4a1625c59f97168cee04bf"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/iso-w-night.c18601d57f.jpg",
+      "bytes": 96856,
+      "sha256": "c18601d57f2fbfa0a69f7129b885f775e71b0b0748e941bef0716a511deed94b"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/iso-m-sage.8850852330.jpg",
+      "bytes": 109752,
+      "sha256": "88508523308d5b3f0e26ac620e4fd96d4d5ec95b1d106f8e27c79ce4db37c225"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/iso-m-night.c3ad4274a6.jpg",
+      "bytes": 95263,
+      "sha256": "c3ad4274a60295fede35a1237609e63c0c3fb254e336f3558f53a3ae35c84fb7"
+     }
+    }
+   }
+  },
+  {
+   "id": "isoir",
+   "name": "Isometric internal rotation",
+   "area": "Shoulder and arm",
+   "kind": "still",
+   "position": "Standing",
+   "setup": "Elbow of the operated arm bent at your side. Your other hand holds against its palm.",
+   "steps": [
+    "Press the palm of the operated arm inward against your other hand.",
+    "Your other hand resists; don't let the arm move.",
+    "Hold, then relax."
+   ],
+   "dose": "10 reps, hold 5 seconds",
+   "script": "Isometric internal rotation. Standing. Elbow of the operated arm bent at your side. Your other hand holds against its palm. Press the palm of the operated arm inward against your other hand. Your other hand resists; don't let the arm move. Hold, then relax. 10 reps, hold 5 seconds.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/isoir-w-sage.cd8a4ec8f9.jpg",
+      "bytes": 76412,
+      "sha256": "cd8a4ec8f95628872a71fcc862570c304a1c7bde3d290b0022e066d1cd10446e"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/isoir-w-night.5da4576b2a.jpg",
+      "bytes": 61882,
+      "sha256": "5da4576b2a9592fc878cec90da63e8e212c94a6568b9892cdc9805e943a15e78"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/isoir-m-sage.1088bb2b63.jpg",
+      "bytes": 85107,
+      "sha256": "1088bb2b630b512f7699383ec7d6e78fa1eb566d324820a42f5f7334b21ee4f9"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/isoir-m-night.e89097dfc9.jpg",
+      "bytes": 68636,
+      "sha256": "e89097dfc95a5837e326e1d2218847fc703e5329dbd287a2d265f26939c7e628"
+     }
+    }
+   }
+  },
+  {
+   "id": "cer",
+   "name": "Cane-assisted external rotation",
+   "area": "Shoulder and arm",
+   "kind": "still",
+   "position": "Standing",
+   "setup": "Elbows bent at your sides, cane held in both hands.",
+   "steps": [
+    "Keep the operated elbow at your side.",
+    "Use your good arm to push the cane and turn the operated forearm out.",
+    "Return slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Cane-assisted external rotation. Standing. Elbows bent at your sides, cane held in both hands. Keep the operated elbow at your side. Use your good arm to push the cane and turn the operated forearm out. Return slowly. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": "Standing version substitutes for lying; check elbow."
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/cer-w-sage.1616a3ae78.jpg",
+      "bytes": 81867,
+      "sha256": "1616a3ae782ed8ebce13e8ce736393fa88a811afd331ee0b639adc107b9e1f33"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/cer-w-night.f7ae29389a.jpg",
+      "bytes": 77323,
+      "sha256": "f7ae29389ad9fb65fd0f85a9e7380b5d27b5695bfc26dd7eb22d25894256c3fe"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/cer-m-sage.725e31f312.jpg",
+      "bytes": 83299,
+      "sha256": "725e31f31232b9f4826f20c38f06155087eb161a6633a445b7e78d4bdab65d27"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/cer-m-night.5ebccb50fc.jpg",
+      "bytes": 78588,
+      "sha256": "5ebccb50fcceeffd943712e408ae01a9273e14bb06a255b5c9bbec4704afcdb9"
+     }
+    }
+   }
+  },
+  {
+   "id": "sler",
+   "name": "Side-lying external rotation",
+   "area": "Shoulder and arm",
+   "kind": "still",
+   "position": "Lying on your side",
+   "setup": "Operated side up, elbow bent at your side, towel under the elbow.",
+   "steps": [
+    "Keep the elbow at your side.",
+    "Turn the forearm up toward the ceiling.",
+    "Lower slowly."
+   ],
+   "dose": "10 reps",
+   "script": "Side-lying external rotation. Lying on your side. Operated side up, elbow bent at your side, towel under the elbow. Keep the elbow at your side. Turn the forearm up toward the ceiling. Lower slowly. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/sler-w-sage.a82c49abdd.jpg",
+      "bytes": 101799,
+      "sha256": "a82c49abdda82913ea28be37327184859ea610918c92dff507a46007a18c9cc1"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/sler-w-night.736702e2e8.jpg",
+      "bytes": 93597,
+      "sha256": "736702e2e81fb2665fa653d1a6745e3fe7c88e04624d24acbf9477d3485cda24"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/sler-m-sage.0f5b48d9a1.jpg",
+      "bytes": 97596,
+      "sha256": "0f5b48d9a1b488771b72e36779eebfcaad503c31d4f5debe2397966553026771"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/sler-m-night.4591e26ecb.jpg",
+      "bytes": 89186,
+      "sha256": "4591e26ecb883f4b06d1e37d364aba63d8cf79520c17fae7979766e75ab5651f"
+     }
+    }
+   }
+  },
+  {
+   "id": "rolls",
+   "name": "Shoulder rolls",
+   "area": "Shoulder and arm",
+   "kind": "still",
+   "position": "Sitting",
+   "setup": "Hands resting on your thighs.",
+   "steps": [
+    "Lift your shoulders up.",
+    "Roll them back and down.",
+    "Repeat in a slow circle."
+   ],
+   "dose": "10 reps",
+   "script": "Shoulder rolls. Sitting. Hands resting on your thighs. Lift your shoulders up. Roll them back and down. Repeat in a slow circle. 10 reps.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/rolls-w-sage.576512a03c.jpg",
+      "bytes": 72962,
+      "sha256": "576512a03ceabc17aea62e65d547986de503a0af17180629721bb1982a0ba1b3"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/rolls-w-night.c9537f71c5.jpg",
+      "bytes": 60612,
+      "sha256": "c9537f71c57830c1ba9b1c16d2df5c1e71fd6a9a909574e8ea91105aaa5d6e25"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/rolls-m-sage.17da405791.jpg",
+      "bytes": 80962,
+      "sha256": "17da405791da351c983dca80e25337a8c33bf49dc963d1d1b12a30e1d6e1f540"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/rolls-m-night.382701597a.jpg",
+      "bytes": 66334,
+      "sha256": "382701597a5455e1b6c7e63a28ac066ddec7867a2792a695afda5a730bb298ee"
+     }
+    }
+   }
+  },
+  {
+   "id": "blade",
+   "name": "Shoulder blade squeezes",
+   "area": "Shoulder and arm",
+   "kind": "still",
+   "position": "Sitting tall",
+   "setup": "Hands resting on your thighs.",
+   "steps": [
+    "Squeeze your shoulder blades back and down.",
+    "Hold, then relax."
+   ],
+   "dose": "10 reps, hold 5 seconds",
+   "script": "Shoulder blade squeezes. Sitting tall. Hands resting on your thighs. Squeeze your shoulder blades back and down. Hold, then relax. 10 reps, hold 5 seconds.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/blade-w-sage.e887a70e98.jpg",
+      "bytes": 56900,
+      "sha256": "e887a70e989c93a1a2721f10ad865b1f3d7cb7a91f4b201b299e7aab7669161e"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/blade-w-night.669a6b16e6.jpg",
+      "bytes": 56589,
+      "sha256": "669a6b16e6ffc78ac427e12afc02b03cfeba2dec154ec17b2db908c4b7ad8f56"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/blade-m-sage.7c6eec6975.jpg",
+      "bytes": 53484,
+      "sha256": "7c6eec697589f1572d9ae809edf6f8aca0afc537e556083634bcb49e77c2faea"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/blade-m-night.b4e086d42f.jpg",
+      "bytes": 54533,
+      "sha256": "b4e086d42f67a342e135fd908ae4d8c7e54de63b4d5430027651abd5d0eb6539"
+     }
+    }
+   }
+  },
+  {
+   "id": "grip",
+   "name": "Grip squeezes",
+   "area": "Shoulder and arm",
+   "kind": "still",
+   "position": "Sitting",
+   "setup": "Foam ball in the operated hand.",
+   "steps": [
+    "Squeeze the ball.",
+    "Hold, then relax."
+   ],
+   "dose": "10 reps, hold 3 seconds",
+   "script": "Grip squeezes. Sitting. Foam ball in the operated hand. Squeeze the ball. Hold, then relax. 10 reps, hold 3 seconds.",
+   "aliases": [],
+   "core": true,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/grip-w-sage.3a95ae62fa.jpg",
+      "bytes": 75867,
+      "sha256": "3a95ae62fa69be5b65b4f9fabbe0adbc790cab8e26a42b560f7bf280d448d9e2"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/grip-w-night.f5ed63fb19.jpg",
+      "bytes": 72660,
+      "sha256": "f5ed63fb19f08c080610a2ff8f7caadda35d40dd5d8a94a4d940f325b875410b"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/grip-m-sage.4da7117e97.jpg",
+      "bytes": 75119,
+      "sha256": "4da7117e970a42451446eace6e643cb413a45b19402d83f0e4c78dcf10cf5372"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/grip-m-night.f3ea3c95ed.jpg",
+      "bytes": 71501,
+      "sha256": "f3ea3c95eda255aaae0508d3a01b53e769329bdf216088da81b438b5b983b999"
+     }
+    }
+   }
+  },
+  {
+   "id": "sls",
+   "name": "Single-leg stance",
+   "area": "Balance and spine",
+   "kind": "still",
+   "position": "Standing at a chair",
+   "setup": "Hold the chair back lightly.",
+   "steps": [
+    "Lift one foot off the floor.",
+    "Stand tall and keep your balance.",
+    "Lower it and switch legs."
+   ],
+   "dose": "3 reps each side, hold 10 seconds",
+   "script": "Single-leg stance. Standing at a chair. Hold the chair back lightly. Lift one foot off the floor. Stand tall and keep your balance. Lower it and switch legs. 3 reps each side, hold 10 seconds.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/sls-w-sage.3e8e1c8ff5.jpg",
+      "bytes": 82910,
+      "sha256": "3e8e1c8ff55f21078ba200d7702e7dd9e8872ecdc531254adb5641ca156616e7"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/sls-w-night.65d96c002a.jpg",
+      "bytes": 78183,
+      "sha256": "65d96c002a105b05e6e60848d1af2a58176f84d18b39d9c9ae780deaf4cfccd3"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/sls-m-sage.659c645ce6.jpg",
+      "bytes": 82856,
+      "sha256": "659c645ce609a3aedacf49e835e2c10088df7e0f78096b5090067c43e6251baf"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/sls-m-night.e373da3d8f.jpg",
+      "bytes": 78085,
+      "sha256": "e373da3d8f32574d68e6d1d37975643898dfa210921c6486bfa604720596dad7"
+     }
+    }
+   }
+  },
+  {
+   "id": "tandem",
+   "name": "Tandem stance",
+   "area": "Balance and spine",
+   "kind": "loop",
+   "position": "Standing at a chair",
+   "setup": "One hand lightly on the chair back.",
+   "steps": [
+    "Place one foot directly in front of the other, heel to toe.",
+    "Stand tall and hold your balance.",
+    "Switch which foot is in front."
+   ],
+   "dose": "3 reps, hold 10 seconds",
+   "script": "Tandem stance. Standing at a chair. One hand lightly on the chair back. Place one foot directly in front of the other, heel to toe. Stand tall and hold your balance. Switch which foot is in front. 3 reps, hold 10 seconds.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/tandem-w-sage.500d19765a.mp4",
+      "bytes": 172918,
+      "sha256": "500d19765a4f6efa08eb939f4de5924672e1f6aef8958d4ea9e66c4ef14de6c0"
+     },
+     "poster": {
+      "file": "media/tandem-w-sage.a1239a48d7.jpg",
+      "bytes": 106642,
+      "sha256": "a1239a48d7e10940b5369179ed15ecfaa1390b68d2f8e9471a8f8c411518f9a3"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/tandem-w-night.2fea0bc208.mp4",
+      "bytes": 165882,
+      "sha256": "2fea0bc2089432e611bae2f351ad9ef6af18bd9aca7cb4c14b084c6f95d5328d"
+     },
+     "poster": {
+      "file": "media/tandem-w-night.41b92e7b54.jpg",
+      "bytes": 83436,
+      "sha256": "41b92e7b544565f9ffa084baa9db13d34eccbd6458a3892fc3af3f22f03176db"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/tandem-m-sage.8b27cbb303.mp4",
+      "bytes": 170600,
+      "sha256": "8b27cbb303896cd8911bf8d0d86159c5d07f2ef4eba16ff9d00beb9e649a9be4"
+     },
+     "poster": {
+      "file": "media/tandem-m-sage.c96624c1a6.jpg",
+      "bytes": 111025,
+      "sha256": "c96624c1a6e44857e1a87f61756841b36a381739f43761001d7f33b96fcfe2f6"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/tandem-m-night.554c216f38.mp4",
+      "bytes": 168488,
+      "sha256": "554c216f38c07f6f185676b68e24d3dad54bdd6807eb05c03dc20182da82026a"
+     },
+     "poster": {
+      "file": "media/tandem-m-night.ca1f55455f.jpg",
+      "bytes": 87331,
+      "sha256": "ca1f55455f454fa7e2e2ec252e4415958a925141c6e849c7146149118eb51780"
+     }
+    }
+   }
+  },
+  {
+   "id": "shift",
+   "name": "Side-to-side weight shifts",
+   "area": "Balance and spine",
+   "kind": "loop",
+   "position": "Standing at a counter",
+   "setup": "Feet hip-width apart, one hand on the counter.",
+   "steps": [
+    "Shift your weight onto one leg.",
+    "Shift it slowly onto the other.",
+    "Keep your trunk upright."
+   ],
+   "dose": "10 reps each side",
+   "script": "Side-to-side weight shifts. Standing at a counter. Feet hip-width apart, one hand on the counter. Shift your weight onto one leg. Shift it slowly onto the other. Keep your trunk upright. 10 reps each side.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/shift-w-sage.3d52b74dba.mp4",
+      "bytes": 112423,
+      "sha256": "3d52b74dba43dca560f807b4ca768b7b318c015abd00e78e6f57d443a79b6db9"
+     },
+     "poster": {
+      "file": "media/shift-w-sage.57348254ec.jpg",
+      "bytes": 82866,
+      "sha256": "57348254ecce5036f1105078d3b54ddc70b23e89463dd1588310500e670440fa"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/shift-w-night.294c1121ac.mp4",
+      "bytes": 110070,
+      "sha256": "294c1121acf71a6ff8bcd5a5b6bc3bcb2a62716f0a002a37e3755a9564946721"
+     },
+     "poster": {
+      "file": "media/shift-w-night.86d037ad82.jpg",
+      "bytes": 75774,
+      "sha256": "86d037ad827bcb7da650c7c47112ab31ba8ddd88db6085f32026b86c3f557384"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/shift-m-sage.7ed0d014a2.mp4",
+      "bytes": 112042,
+      "sha256": "7ed0d014a2b9fb17eb81d226f83867685e0badf65def5958b6c4a480f35ffe03"
+     },
+     "poster": {
+      "file": "media/shift-m-sage.35bec71233.jpg",
+      "bytes": 89040,
+      "sha256": "35bec712332aff14e5644717be851729cac059d0f4acaff656ad83dfd8e92b78"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/shift-m-night.15df8128aa.mp4",
+      "bytes": 110824,
+      "sha256": "15df8128aa604475eab0b6c74ed2443927de78dceab998b1922b2058ae7b4213"
+     },
+     "poster": {
+      "file": "media/shift-m-night.c521951c68.jpg",
+      "bytes": 80509,
+      "sha256": "c521951c68f4f1a4bf3fd8e843da7ce779d0fb39740dd383eebad1313df064cd"
+     }
+    }
+   }
+  },
+  {
+   "id": "ltr",
+   "name": "Lower trunk rotation",
+   "area": "Balance and spine",
+   "kind": "loop",
+   "position": "Lying on your back",
+   "setup": "Knees bent, feet flat.",
+   "steps": [
+    "Let both knees fall gently to one side.",
+    "Bring them back to the middle.",
+    "Then let them fall to the other side."
+   ],
+   "dose": "10 reps each side",
+   "script": "Lower trunk rotation. Lying on your back. Knees bent, feet flat. Let both knees fall gently to one side. Bring them back to the middle. Then let them fall to the other side. 10 reps each side.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "video": {
+      "file": "media/ltr-w-sage.e707d9b6be.mp4",
+      "bytes": 171554,
+      "sha256": "e707d9b6bee5303af13b2c19f88d205ea29327c57ed9034916c766d5a017415f"
+     },
+     "poster": {
+      "file": "media/ltr-w-sage.8f91dbb79d.jpg",
+      "bytes": 123907,
+      "sha256": "8f91dbb79d87152b7e57255643b2efc469bc2c041a414965ca4d2b791a92bd0a"
+     }
+    },
+    "w-night": {
+     "video": {
+      "file": "media/ltr-w-night.d4b4f14846.mp4",
+      "bytes": 172569,
+      "sha256": "d4b4f1484636810c7c472587d2c94c2a589a5deca2a067bfa3d6b2e1dd84cb29"
+     },
+     "poster": {
+      "file": "media/ltr-w-night.c3df82db7e.jpg",
+      "bytes": 109165,
+      "sha256": "c3df82db7e57f1efa9725a48eccfb3e4437dac15ad7fa6e4cd367b58a31844b1"
+     }
+    },
+    "m-sage": {
+     "video": {
+      "file": "media/ltr-m-sage.3371f574a3.mp4",
+      "bytes": 173724,
+      "sha256": "3371f574a3f36f5d539fd518eefb918bfc72322d718755114d8956583ab3824a"
+     },
+     "poster": {
+      "file": "media/ltr-m-sage.269cdcaead.jpg",
+      "bytes": 121420,
+      "sha256": "269cdcaeadfc87af653f0d07ae3be17d34b1e18e60b3c25582ff9d639e3c8127"
+     }
+    },
+    "m-night": {
+     "video": {
+      "file": "media/ltr-m-night.5807cbee39.mp4",
+      "bytes": 175075,
+      "sha256": "5807cbee3995fdf579f3ae66d18d5402b653945d41d126b2b817bf495a2006d1"
+     },
+     "poster": {
+      "file": "media/ltr-m-night.ac314ea076.jpg",
+      "bytes": 106937,
+      "sha256": "ac314ea076cd280612039e36b3e7a2d88f628f5d5f82773c266ac1295b10e326"
+     }
+    }
+   }
+  },
+  {
+   "id": "chin",
+   "name": "Chin tucks",
+   "area": "Balance and spine",
+   "kind": "still",
+   "position": "Sitting tall",
+   "setup": "Look straight ahead.",
+   "steps": [
+    "Glide your chin straight back, making a double chin.",
+    "Don't tip your head up or down.",
+    "Hold, then relax."
+   ],
+   "dose": "10 reps, hold 3 seconds",
+   "script": "Chin tucks. Sitting tall. Look straight ahead. Glide your chin straight back, making a double chin. Don't tip your head up or down. Hold, then relax. 10 reps, hold 3 seconds.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/chin-w-sage.0e5c346498.jpg",
+      "bytes": 56578,
+      "sha256": "0e5c346498daf34cd7fba0ad77413ff086e88ad661099bf0b4ab380df67f8ef9"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/chin-w-night.4c27413fd1.jpg",
+      "bytes": 56208,
+      "sha256": "4c27413fd1d3512fece8fe6182f652e9901594d50e94a11d3089b6649d64a823"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/chin-m-sage.759550ea9a.jpg",
+      "bytes": 53230,
+      "sha256": "759550ea9ad4876ba65c6dc97f8d9a69200f2564da89388997799cd0de3daf21"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/chin-m-night.329875abfb.jpg",
+      "bytes": 54164,
+      "sha256": "329875abfb224ee0923f4db8bbbce23742e802f2369710410fa579405b32cf2e"
+     }
+    }
+   }
+  },
+  {
+   "id": "ptilt",
+   "name": "Pelvic tilts",
+   "area": "Balance and spine",
+   "kind": "still",
+   "position": "Lying on your back",
+   "setup": "Knees bent, feet flat.",
+   "steps": [
+    "Tighten your stomach.",
+    "Flatten your lower back into the bed.",
+    "Hold, then relax."
+   ],
+   "dose": "10 reps, hold 5 seconds",
+   "script": "Pelvic tilts. Lying on your back. Knees bent, feet flat. Tighten your stomach. Flatten your lower back into the bed. Hold, then relax. 10 reps, hold 5 seconds.",
+   "aliases": [],
+   "core": false,
+   "prototypeId": null,
+   "review": {
+    "status": "pending",
+    "by": null,
+    "date": null,
+    "note": ""
+   },
+   "media": {
+    "w-sage": {
+     "poster": {
+      "file": "media/ptilt-w-sage.fd42ee8416.jpg",
+      "bytes": 75601,
+      "sha256": "fd42ee84167d7863fb8b16cb13ece8854749285baeca710f7f77a2a3202e03ce"
+     }
+    },
+    "w-night": {
+     "poster": {
+      "file": "media/ptilt-w-night.7b3f71514f.jpg",
+      "bytes": 68709,
+      "sha256": "7b3f71514f41621203027d30c9820b3a36767954accb5eeede1f8fd3d2d9314a"
+     }
+    },
+    "m-sage": {
+     "poster": {
+      "file": "media/ptilt-m-sage.5dffeccaec.jpg",
+      "bytes": 71624,
+      "sha256": "5dffeccaec79c0cbae71d1d055702450f23bc49da6382da8c5569bfe3f3bcdbb"
+     }
+    },
+    "m-night": {
+     "poster": {
+      "file": "media/ptilt-m-night.499f8e4aa8.jpg",
+      "bytes": 66499,
+      "sha256": "499f8e4aa82cc8fdcf46af0747bbfd27931301f612be271201cd1fce6f2a71dc"
+     }
+    }
+   }
+  }
+ ]
+}

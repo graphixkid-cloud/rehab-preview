@@ -730,6 +730,7 @@ function Today({ s, d }) {
 }
 function Plan({ s, d, android }) {
   return html`<div className="h-full relative"><div className="h-full scroll pb-24">${s.plan.map(e => html`<${ExRow} s=${s} key=${e.id} e=${e} d=${d}/>`)}
+      <div className="p-4 pb-0"><button className="btn btn-secondary" onClick=${() => d({ type: 'sheet', v: { type: 'library', area: 'plan' } })}><${Icon} name="Film"/>Exercise demos</button></div>
       ${!android && html`<div className="p-4"><button className="btn btn-secondary" onClick=${() => d({ type: 'rescan' })}><${Icon} name="Camera"/>My PT changed it: scan a new sheet</button></div>`}</div>
     ${android && html`<button className="absolute right-4 bottom-4 h-14 px-5 rounded-2xl flex items-center gap-2 font-semibold" style=${{ background: 'var(--accent)', color: 'var(--on-accent)', boxShadow: 'var(--shadow)' }} onClick=${() => d({ type: 'rescan' })}><${Icon} name="Camera"/>Scan sheet</button>`}</div>`;
 }
@@ -998,10 +999,98 @@ function EditSheet({ s, d, ex, sh }) {
       ${!sh.fresh && html`<button className="btn-text w-full" onClick=${() => d({ type: 'park', id: ex.id })}>Not sure about this one: leave it out and ask my PT</button>`}
       <button className="btn-text w-full" style=${{ color: 'var(--bad)' }} onClick=${() => d({ type: 'remove', id: ex.id })}>${sh.fresh ? "Don't add it" : "This isn't on my sheet: remove it"}</button><//>`;
 }
+/* ---------- Exercise demo library ----------
+   The 60-exercise launch library, from clips/manifest.json (built by tools/build_clips.py).
+   Every clip is a draft until a licensed PT signs it off: review.status stays 'pending' until then, and the app says so wherever a demo is shown.
+   Storage follows the plan: the files live at CLIP_BASE (this site now, Cloudflare R2 on our own domain later; nothing else changes).
+   A core set and the patient's plan clips are kept on the phone (the service worker in sw.js serves them offline); anything else streams and can be saved. */
+const CLIP_BASE = 'clips/';
+const CLIP_CACHE = 'mendpace-clips-v1';
+const AREAS = ['Knee', 'Hip', 'Ankle and calf', 'Shoulder and arm', 'Balance and spine'];
+const Clips = {
+  m: null, data: null, listeners: new Set(), saved: new Set(), busy: false,
+  load() { return this.m || (this.m = fetch(CLIP_BASE + 'manifest.json').then(r => { if (!r.ok) throw new Error('manifest ' + r.status); return r.json(); }).then(async m => { this.data = m; await this.scan(); return m; }).catch(e => { this.m = null; throw e; })); },
+  url: (f) => CLIP_BASE + f,
+  /* Files for one exercise and demonstrator: the loop (or still) and its poster, in both day and evening grades, since the app follows the phone's light or dark setting. */
+  files(ex, g) { return ['sage', 'night'].flatMap(t => { const x = ex.media[g + '-' + t]; return x ? [x.video, x.poster].filter(Boolean) : []; }); },
+  key: (ex, g) => ex.id + '/' + g,
+  bytes(exs, g) { return exs.reduce((t, ex) => t + this.files(ex, g).reduce((a, f) => a + f.bytes, 0), 0); },
+  ok: () => typeof caches !== 'undefined',
+  async scan() { const m = this.data; if (!this.ok() || !m) return; const c = await caches.open(CLIP_CACHE); const keys = new Set((await c.keys()).map(r => new URL(r.url).pathname.split('/').pop()));
+    this.saved = new Set(); m.exercises.forEach(ex => ['w', 'm'].forEach(g => { const f = this.files(ex, g); if (f.length && f.every(x => keys.has(x.file.split('/').pop()))) this.saved.add(this.key(ex, g)); })); this.ping(); },
+  has(ex, g) { return this.saved.has(this.key(ex, g)); },
+  ping() { this.listeners.forEach(f => f()); },
+  /* Download once and keep. Names carry a content hash, so a fixed clip is a new file and is fetched again. */
+  async save(exs, g) { if (!this.ok()) return false; const c = await caches.open(CLIP_CACHE); let ok = true;
+    for (const ex of exs) { if (this.has(ex, g)) continue; for (const f of this.files(ex, g)) { const u = this.url(f.file); if (await c.match(u)) continue;
+        try { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok || r.status !== 200) { ok = false; continue; } await c.put(u, r); } catch (e) { ok = false; } }
+      if (this.files(ex, g).length) { const all = await Promise.all(this.files(ex, g).map(f => c.match(this.url(f.file)))); if (all.every(Boolean)) { this.saved.add(this.key(ex, g)); this.ping(); } } }
+    return ok; },
+  async drop(exs, g) { if (!this.ok()) return; const c = await caches.open(CLIP_CACHE); for (const ex of exs) { for (const f of this.files(ex, g)) await c.delete(this.url(f.file)); this.saved.delete(this.key(ex, g)); } this.ping(); },
+  onPlan(m, plan) { return m.exercises.filter(ex => plan.some(e => e.id === ex.prototypeId)); },
+};
+function useClips() { const [m, setM] = useState(null); const [err, setErr] = useState(false); const [, tick] = useState(0);
+  useEffect(() => { let live = true; const f = () => live && tick(n => n + 1); Clips.listeners.add(f); Clips.load().then(x => live && setM(x)).catch(() => live && setErr(true)); return () => { live = false; Clips.listeners.delete(f); }; }, []);
+  return { m, err }; }
+/* Keep the core set and this patient's plan on the phone, quietly, once the plan is set. Plan clips first, so sessions work offline soonest. Skipped when the phone asks to save data. */
+function useKeepClips(s) { const ids = s.plan.filter(e => !e.parked).map(e => e.id).join(','); const g = s.model === 'man' ? 'm' : 'w';
+  useEffect(() => { if (s.stage !== 'main' || !Clips.ok()) return; if (navigator.connection && navigator.connection.saveData) return; let stop = false;
+    const t = setTimeout(async () => { try { const m = await Clips.load(); if (stop || Clips.busy) return; Clips.busy = true; await Clips.save(Clips.onPlan(m, s.plan), g); if (!stop) await Clips.save(m.exercises.filter(ex => ex.core), g); } catch (e) {} finally { Clips.busy = false; } }, 4000);
+    return () => { stop = true; clearTimeout(t); }; }, [s.stage, ids, g]); }
+const DRAFT_NOTE = "A licensed physical therapist hasn't checked these demos yet. Always follow the plan your own PT gave you.";
+const ReviewBadge = () => html`<${Badge} kind="warn" icon="ShieldAlert">Awaiting PT review<//>`;
+function DemoMedia({ ex, s, big }) { const g = s.model === 'man' ? 'm' : 'w'; const x = ex.media[g + '-' + (s.tone || 'sage')] || ex.media[g + '-sage'];
+  const still = !x.video || !s.motion || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const alt = (s.model === 'man' ? 'A man' : 'A woman') + ' demonstrating ' + ex.name.toLowerCase();
+  return html`<div className="photo w-full rounded-3xl bg-alt" style=${{ aspectRatio: '4 / 3', maxWidth: big ? 560 : 'none' }}>
+    ${still ? html`<img src=${Clips.url(x.poster.file)} alt=${alt} className="w-full h-full block" style=${{ objectFit: 'cover' }}/>`
+      : html`<video key=${x.video.file} src=${Clips.url(x.video.file)} poster=${Clips.url(x.poster.file)} autoPlay muted loop playsInline aria-label=${alt} className="w-full h-full block" style=${{ objectFit: 'cover' }}></video>`}</div>`; }
+function Library({ s, d, sh }) {
+  const { m, err } = useClips(); const [q, setQ] = useState(''); const [area, setArea] = useState(sh.area || 'all'); const [msg, setMsg] = useState(null); const [busy, setBusy] = useState(false);
+  const g = s.model === 'man' ? 'm' : 'w'; const close = () => d({ type: 'sheet', v: null }); const open = id => d({ type: 'sheet', v: { ...sh, id, area } }); const back = () => d({ type: 'sheet', v: { type: 'library', area } });
+  const box = useRef(null); useEffect(() => { const el = box.current; if (el) { el.focus({ preventScroll: true }); el.scrollTop = 0; } setMsg(null); }, [sh.id]);
+  useEffect(() => { const k = e => { if (e.key === 'Escape') { e.stopPropagation(); sh.id ? back() : close(); } }; window.addEventListener('keydown', k, true); return () => window.removeEventListener('keydown', k, true); }, [sh.id, area]);
+  const mb = b => (b / 1e6 < 1 ? (b / 1e6).toFixed(1) : Math.round(b / 1e6)) + ' MB';
+  const run = async (f, done) => { setBusy(true); setMsg(null); const ok = await f(); setBusy(false); setMsg(ok === false ? "Some demos didn't download. Check your connection and try again." : done); };
+  const bar = (title, onBack, label) => html`<header className="flex items-center gap-2 px-3 pt-10 pb-2 border-b border-line bg-surface"><button className="btn-text" aria-label=${label} onClick=${onBack}><${Icon} name=${sh.id ? 'ChevronLeft' : 'X'} size=${24}/></button><h2 className="text-2xl font-bold flex-1 truncate">${title}</h2></header>`;
+  const shell = (title, onBack, label, body) => html`<div className="absolute inset-0 z-30 flex flex-col bg-canvas app" role="dialog" aria-modal="true" aria-label=${title}>${bar(title, onBack, label)}<div ref=${box} tabIndex="-1" className="flex-1 scroll p-5 space-y-4" style=${{ outline: 'none' }}>${body}</div></div>`;
+  if (err) return shell('Exercise demos', close, 'Close', html`<${Notice} kind="bad" icon="TriangleAlert" title="I couldn't load the demos just now." body="Check your connection, then try again." action="Close" onAction=${close}/>`);
+  if (!m) return shell('Exercise demos', close, 'Close', html`<${Skeleton} rows=${3}/>`);
+  const mine = Clips.onPlan(m, s.plan); const onMine = ex => mine.includes(ex);
+  if (sh.id) { const ex = m.exercises.find(x => x.id === sh.id); if (!ex) return null; const kept = Clips.has(ex, g);
+    return shell(ex.name, back, 'Back to all demos', html`<div className="space-y-4" style=${{ maxWidth: 560, margin: '0 auto' }}>
+      <${DemoMedia} ex=${ex} s=${s} big/>
+      <div className="flex flex-wrap gap-2"><${ReviewBadge}/>${onMine(ex) && html`<${Badge} kind="ok" icon="ClipboardCheck">On your plan<//>`}${ex.kind === 'still' && html`<${Badge} kind="info" icon="Image">Still picture: hold the position<//>`}</div>
+      <p className="text-soft text-base">${DRAFT_NOTE}</p>
+      <div className="space-y-2"><p className="font-semibold">Demonstrations shown by</p><${Who} s=${s} d=${d}/></div>
+      <div className="card p-4 space-y-2"><p className="text-sm font-semibold tracking-wide text-soft">${ex.position.toUpperCase()}</p><p>${ex.setup}</p>
+        <ol className="list-decimal pl-6 space-y-1">${ex.steps.map((t, i) => html`<li key=${i}>${t}</li>`)}</ol>
+        <p className="text-soft text-base">Usual amount: ${ex.dose}. Use the numbers on your own sheet.</p></div>
+      <div className="flex items-center justify-between gap-3"><p className="text-base" role="status">${kept ? html`<span className="font-semibold"><${Icon} name="CircleCheck" size=${18}/> Saved on this phone.</span> Plays without internet.` : 'Plays when you have internet.'}</p>
+        ${Clips.ok() && (kept ? (!ex.core && !onMine(ex) && html`<button className="chip shrink-0" disabled=${busy} onClick=${() => run(() => Clips.drop([ex], g), 'Removed from this phone.')}>Remove</button>`)
+          : html`<button className="chip shrink-0 whitespace-nowrap" disabled=${busy} onClick=${() => run(() => Clips.save([ex], g), 'Saved. It plays without internet now.')}><${Icon} name="Download" size=${18}/> ${busy ? 'Saving…' : 'Save · ' + mb(Clips.bytes([ex], g))}</button>`)}</div>
+      ${msg && html`<p className="text-soft text-base" role="status">${msg}</p>`}</div>`); }
+  const t = q.trim().toLowerCase(); const list = m.exercises.filter(ex => (area === 'all' || (area === 'plan' ? onMine(ex) : ex.area === area)) && (!t || (ex.name + ' ' + ex.aliases.join(' ')).toLowerCase().includes(t)));
+  const nSaved = m.exercises.filter(ex => Clips.has(ex, g)).length; const rest = m.exercises.filter(ex => !Clips.has(ex, g));
+  const chips = [['all', 'All'], ...(mine.length ? [['plan', 'On my plan']] : []), ...AREAS.map(a => [a, a])];
+  return shell('Exercise demos', close, 'Close', html`<div className="space-y-4">
+    <div className="card p-4 space-y-2" style=${{ borderColor: 'var(--warn)' }}><${ReviewBadge}/><p>${m.exercises.length} exercises, each shown by a woman and a man. ${DRAFT_NOTE}</p></div>
+    <label className="block"><span className="text-sm font-semibold tracking-wide text-soft">FIND AN EXERCISE</span><input type="search" value=${q} onInput=${e => setQ(e.target.value)} placeholder="Search by name" className="mt-1 w-full rounded-xl border border-line bg-surface px-4" style=${{ minHeight: 52, fontSize: 18 }}/></label>
+    <div role="group" aria-label="Body area" className="flex gap-2 overflow-x-auto pb-1" style=${{ scrollbarWidth: 'none' }}>${chips.map(([k, l]) => html`<button key=${k} aria-pressed=${area === k} className="chip whitespace-nowrap shrink-0" style=${area === k ? { borderColor: 'var(--accent)', background: 'var(--accent-subtle)', color: 'var(--accent)' } : null} onClick=${() => setArea(k)}>${l}</button>`)}</div>
+    <ul className="card overflow-hidden" aria-label="Exercises">${list.map(ex => { const x = ex.media[g + '-' + (s.tone || 'sage')]; return html`<li key=${ex.id} className="border-b border-line"><button className="w-full flex items-center gap-3 p-3 text-left" style=${{ minHeight: 72 }} onClick=${() => open(ex.id)}>
+      <span aria-hidden="true" className="rounded-xl shrink-0 bg-alt" style=${{ width: 88, height: 66, backgroundImage: `url(${Clips.url(x.poster.file)})`, backgroundSize: 'cover', backgroundPosition: 'center' }}></span>
+      <span className="flex-1 min-w-0"><span className="block font-semibold">${ex.name}</span><span className="block text-soft text-base">${ex.position}${onMine(ex) ? ' · On your plan' : ''}</span>${Clips.has(ex, g) && html`<span className="block text-base text-soft"><${Icon} name="CircleCheck" size=${16}/> Saved on this phone</span>`}</span>
+      <span className="text-soft"><${Icon} name="ChevronRight" size=${22}/></span></button></li>`; })}</ul>
+    ${!list.length && html`<p className="text-soft text-base" role="status">Nothing matches “${q.trim()}”. In the full app your PT's own video or the drawing on your sheet covers exercises that aren't here yet.</p>`}
+    ${Clips.ok() && html`<div className="card p-4 space-y-2"><p className="text-sm font-semibold tracking-wide text-soft">ON THIS PHONE</p><p role="status">${nSaved} of ${m.exercises.length} demos saved for ${s.model === 'man' ? 'the man' : 'the woman'}. ${mine.length ? "Your plan's demos and the most common ones save on their own." : 'The most common ones save on their own.'}</p>
+      ${rest.length > 0 && html`<button className="btn btn-secondary" disabled=${busy} onClick=${() => run(() => Clips.save(rest, g), 'All demos saved. They play without internet now.')}><${Icon} name="Download"/>${busy ? 'Saving…' : 'Save all the rest · ' + mb(Clips.bytes(rest, g))}</button>`}
+      ${msg && html`<p className="text-soft text-base" role="status">${msg}</p>`}</div>`}</div>`);
+}
 function Sheets({ s, d, ios }) {
   const sh = s.sheet; if (!sh) return null; const close = () => d({ type: 'sheet', v: null });
   const ex = sh.id && s.plan.find(e => e.id === sh.id);
   if (sh.type === 'bio') return html`<${Bio} d=${d} sheet=${sh} ios=${ios}/>`;
+  if (sh.type === 'library') return html`<${Library} s=${s} d=${d} sh=${sh}/>`;
   if (sh.type === 'cancel') return html`<${Sheet} title="Stop setting up?" onClose=${close}><p>${s.keep ? 'Your current plan stays exactly as it is.' : "Your photo and answers so far won't be kept."}</p>
     <button className="btn btn-primary" onClick=${close}>Keep going</button><button className="btn btn-secondary" onClick=${() => d({ type: 'set', v: { plan: s.keep ? newSheet(s.keep) : BASE_PLAN, stage: 'camera', sheet: null } })}><${Icon} name="Camera"/>Retake the photo</button>
     <button className="btn-text w-full" onClick=${() => d({ type: 'cancelSetup' })}>Discard and exit setup</button><//>`;
@@ -1010,6 +1099,7 @@ function Sheets({ s, d, ios }) {
       <button className="btn btn-primary" onClick=${() => d({ type: 'set', v: { stage: 'reading', sheet: null } })}><${Icon} name="FileUp"/>Choose a file</button><//>`; }
   if (sh.type === 'settings') return html`<${Sheet} title="Settings" onClose=${close} tall><${PickRow} label="Appearance" value=${s.appearance} opts=${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']]} onPick=${v => d({ type: 'set', v: { appearance: v } })}/><p className="text-soft text-base" style=${{ marginTop: 4 }}>Automatic follows your phone's light or dark setting.</p>
     <div className="space-y-2"><p className="font-semibold">Demonstrations shown by</p><${Who} s=${s} d=${d}/></div>
+    <button className="card hoverable p-4 w-full text-left flex items-center gap-3" style=${{ cursor: 'pointer' }} onClick=${() => d({ type: 'sheet', v: { type: 'library' } })}><span className="text-accent"><${Icon} name="Film" size=${24}/></span><span className="flex-1"><span className="block font-semibold">Exercise demos</span><span className="block text-soft text-base">Browse all 60 and save them for use without internet.</span></span><${Icon} name="ChevronRight" size=${22}/></button>
     <div className="flex items-center justify-between gap-3"><div><p className="font-semibold">Account</p><p className="text-soft text-base">${s.account ? 'Signed in. Your plan is backed up.' : 'Not signed in. Your plan is on this device only.'}</p></div>${!s.account && html`<button className="chip whitespace-nowrap shrink-0" onClick=${() => d({ type: 'sheet', v: { type: 'account' } })}>Sign in</button>`}</div>
     <${Sw} on=${s.remind} label="Remind me at session times" sub=${s.remind ? SLOTS.map((n, i) => n + ' ' + TIMES[i]).join(' · ') : 'A quiet nudge, never a nag. No reminder if the session is done or skipped.'} onClick=${() => d({ type: 'set', v: { remind: !s.remind, remindAsked: true } })}/>
     <${Sw} on=${s.sound} label="Voice" sub="Says each move, counts it out and encourages you." onClick=${() => d({ type: 'set', v: { sound: !s.sound } })}/>
@@ -1123,7 +1213,7 @@ function Tablet({ s, d, p, sim, setSim }) {
   else if (s.stage === 'manual') body = html`<${Manual} s=${s} d=${d} wide/>`;
   else if (s.stage === 'confirm') body = html`<${Confirm} s=${s} d=${d} wide/>`;
   else body = html`<div className="h-full grid grid-cols-[200px_1fr]"><nav aria-label="Main" className="bg-alt p-4 flex flex-col gap-1"><p className="font-bold text-xl px-3 py-3">PT Rehab</p>
-      ${TABS.map(([k, l, ic]) => html`<button key=${k} aria-current=${s.tab === k ? 'page' : undefined} onClick=${() => d({ type: 'tab', v: k })} className=${'min-h-[48px] px-3 rounded-xl flex items-center gap-3 font-semibold text-left ' + (s.tab === k ? 'bg-subtle text-accent' : 'text-soft')}><${Icon} name=${ic}/>${l}</button>`)}<button className="mt-auto min-h-[48px] px-3 rounded-xl flex items-center gap-3 font-semibold text-left text-soft" onClick=${() => d({ type: 'sheet', v: { type: 'settings' } })}><${Icon} name="CircleUser"/>Settings</button></nav>
+      ${TABS.map(([k, l, ic]) => html`<button key=${k} aria-current=${s.tab === k ? 'page' : undefined} onClick=${() => d({ type: 'tab', v: k })} className=${'min-h-[48px] px-3 rounded-xl flex items-center gap-3 font-semibold text-left ' + (s.tab === k ? 'bg-subtle text-accent' : 'text-soft')}><${Icon} name=${ic}/>${l}</button>`)}<button className="min-h-[48px] px-3 rounded-xl flex items-center gap-3 font-semibold text-left text-soft" onClick=${() => d({ type: 'sheet', v: { type: 'library' } })}><${Icon} name="Film"/>Exercise demos</button><button className="mt-auto min-h-[48px] px-3 rounded-xl flex items-center gap-3 font-semibold text-left text-soft" onClick=${() => d({ type: 'sheet', v: { type: 'settings' } })}><${Icon} name="CircleUser"/>Settings</button></nav>
     <main className="min-h-0 scroll"><${Sim} sim=${sim} setSim=${setSim} d=${d} what=${s.tab === 'progress' ? 'report' : 'main'}>
       ${s.tab === 'today' ? html`<div className="grid grid-cols-2 gap-6 p-6"><div><h1 className="text-3xl font-bold mb-4">Today</h1><${SessionCard} s=${s} d=${d} wide/></div>
           <div><p className="text-sm font-semibold tracking-wide text-soft mb-3 mt-3">IN THIS SESSION</p><ol className="space-y-3">${sessionExs(s.plan, s.cur).map((e, i) => html`<li key=${e.id}><p className="font-semibold">${i + 1}. ${e.name}</p><p className="text-soft text-base">${dose(e)}</p></li>`)}</ol></div></div>`
@@ -1173,7 +1263,7 @@ function Desktop({ s, d, sim, setSim, palette, setPalette, setTheme, theme }) {
   const [q, setQ] = useState(''); const list = cmds.filter(c => c[0].toLowerCase().includes(q.toLowerCase()));
   return html`<div className="relative app w-full" style=${{ minHeight: 'calc(100vh - 120px)' }}><div className="grid grid-cols-[220px_1fr] min-h-[inherit]">
     <nav aria-label="Main" className="bg-alt p-4 flex flex-col gap-1 border-r border-line"><p className="font-bold text-xl px-3 py-3">PT Rehab</p>
-      ${TABS.map(([k, l, ic]) => html`<button key=${k} aria-current=${s.tab === k ? 'page' : undefined} onClick=${() => d({ type: 'tab', v: k })} className=${'min-h-[48px] px-3 rounded-xl flex items-center gap-3 font-semibold text-left ' + (s.tab === k ? 'bg-subtle text-accent' : 'text-soft')}><${Icon} name=${ic}/>${l}</button>`)}
+      ${TABS.map(([k, l, ic]) => html`<button key=${k} aria-current=${s.tab === k ? 'page' : undefined} onClick=${() => d({ type: 'tab', v: k })} className=${'min-h-[48px] px-3 rounded-xl flex items-center gap-3 font-semibold text-left ' + (s.tab === k ? 'bg-subtle text-accent' : 'text-soft')}><${Icon} name=${ic}/>${l}</button>`)}<button className="min-h-[48px] px-3 rounded-xl flex items-center gap-3 font-semibold text-left text-soft" onClick=${() => d({ type: 'sheet', v: { type: 'library' } })}><${Icon} name="Film"/>Exercise demos</button>
       <button className="mt-auto min-h-[48px] px-3 rounded-xl flex items-center gap-2 text-soft text-base border border-line bg-surface" onClick=${() => setPalette(true)}><${Icon} name="Search" size=${18}/>Search <kbd className="ml-auto text-sm">Ctrl K</kbd></button></nav>
     <main className="min-w-0"><div className="px-6 pt-4"><${Badge} kind="info" icon="Info">At launch the web shows the shared report only. Today and Plan here preview the later web app.<//></div>
       <${Sim} sim=${sim} setSim=${setSim} d=${d} what=${s.tab === 'progress' ? 'report' : 'main'}>${s.stage !== 'main' ? html`<${Notice} icon="Info" title="No plan yet." body="Set up on a phone or tablet, or use Skip setup in the toolbar to load sample data."/>`
@@ -1221,7 +1311,7 @@ function App() {
   const [narrow, setNarrow] = useState(() => window.innerWidth < 600); const [ctl, setCtl] = useState(false); const bare = narrow && (device === 'ios' || device === 'android');
   useEffect(() => { const f = () => setNarrow(window.innerWidth < 600); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
   const dark = s0.appearance === 'dark' || (s0.appearance === 'auto' && theme === 'dark'); const tone = dark ? 'night' : 'sage'; const s = { ...s0, tone }; PAPER = s.paper; const [sim, setSim] = useState('loaded'); const [palette, setPalette] = useState(false);
-  const p = usePlayer(s, d);
+  const p = usePlayer(s, d); useKeepClips(s);
   useEffect(() => { if (!s.toast) return; const t = setTimeout(() => d({ type: 'toast', v: null }), s.undo ? 7000 : 3600); return () => clearTimeout(t); }, [s.toast]);
   useEffect(() => { return undefined; }, []);
   useEffect(() => { if (SCEN === 'returning') { d({ type: 'skip' }); d({ type: 'set', v: { gap: true, run: 0 } }); } }, []);
@@ -1238,6 +1328,8 @@ function App() {
   </div>`;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+/* Offline: serves saved demo clips and the last copy of the app (sw.js). Not available inside the claude.ai copies, which is fine: clips then stream. */
+try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 </script>
 </body>
 </html>
