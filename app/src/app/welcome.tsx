@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Alert, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Body, Title } from '@/components/ui';
+import { Body, Button, Title } from '@/components/ui';
 import { startSession } from '@/lib/api';
 import { useStore } from '@/lib/store';
 import { space, usePalette } from '@/theme';
@@ -42,6 +42,13 @@ export default function Welcome() {
     }
   }
 
+  // Simulator only: Apple sign-in often can't finish there. Needs EXPO_PUBLIC_DEV_TOKEN in app/.env.local (never committed);
+  // release builds never show this.
+  const devToken = __DEV__ ? process.env.EXPO_PUBLIC_DEV_TOKEN : undefined;
+  async function devSignIn() {
+    await signIn({ token: devToken!, expiresAt: Math.floor(Date.now() / 1000) + 30 * 86400, userId: 'dev', name: 'Rick' });
+  }
+
   return (
     <View style={[styles.root, { backgroundColor: c.canvas, paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.md }]}>
       <View style={{ gap: space.sm }}>
@@ -69,6 +76,7 @@ export default function Welcome() {
           style={{ height: 54, opacity: busy ? 0.5 : 1 }}
           onPress={busy ? () => {} : apple}
         />
+        {devToken ? <Button title="Test sign-in (Mac simulator only)" kind="secondary" onPress={devSignIn} /> : null}
         <Body muted style={{ fontSize: 13, lineHeight: 18, textAlign: 'center' }}>
           MendPace follows your therapist’s plan. It doesn’t diagnose or replace your PT. If something hurts more than
           your PT said is OK, stop and call them.

@@ -9,7 +9,8 @@ export interface Env {
   ANTHROPIC_API_KEY: string;
   APPLE_BUNDLE_ID: string; // app.mendpace.patient
   SESSION_SECRET: string; // signs MendPace session tokens
-  TEST_TOKEN?: string; // lets the answer-key test script call without an Apple token
+  TEST_TOKEN?: string;
+  DEV_TOKEN?: string; // only in the simulator build on Rick's Mac (app/.env.local), where Apple sign-in can't complete // lets the answer-key test script call without an Apple token
   DAILY_READS?: string; // per-person limit, default 40
   USAGE?: KVNamespace; // optional: counts reads per person per day
 }
@@ -50,6 +51,7 @@ async function userId(req: Request, env: Env): Promise<string | null> {
   const token = bearer(req);
   if (!token) return null;
   if (env.TEST_TOKEN && token === env.TEST_TOKEN) return "test";
+  if (env.DEV_TOKEN && token === env.DEV_TOKEN) return "dev";
   try {
     const { payload } = await jwtVerify(token, sessionKey(env), { issuer: ISSUER });
     return payload.sub ?? null;
