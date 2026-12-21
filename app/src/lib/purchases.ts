@@ -36,7 +36,9 @@ export async function loadProducts(): Promise<Product[]> {
   if (!pkgs.length) return FALLBACK;
   return pkgs.map((pkg) => {
     const monthly = pkg.packageType === 'MONTHLY';
-    const trial = pkg.product.introPrice?.price === 0 ? (pkg.product.introPrice.periodNumberOfUnits ?? 7) : 0;
+    const intro = pkg.product.introPrice;
+    const unitDays: Record<string, number> = { DAY: 1, WEEK: 7, MONTH: 30 };
+    const trial = intro?.price === 0 ? intro.periodNumberOfUnits * (unitDays[intro.periodUnit] ?? 1) : 0;
     return {
       id: monthly ? 'monthly' : 'pass',
       title: monthly ? 'Monthly' : 'Recovery Pass',
