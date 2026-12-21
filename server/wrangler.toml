@@ -1,0 +1,12 @@
+name = "mendpace-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+APPLE_BUNDLE_ID = "app.mendpace.patient"
+DAILY_READS = "40"
+
+# Secrets, set once with: npx wrangler secret put ANTHROPIC_API_KEY  (and TEST_TOKEN)
+# Optional usage limit store: npx wrangler kv namespace create USAGE, then add
+# [[kv_namespaces]] binding = "USAGE" id = "<id>"

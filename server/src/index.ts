@@ -1,0 +1,87 @@
+// MendPace API (Cloudflare Worker). Holds the Anthropic key so it never ships in the app.
+//   POST /v1/read-sheet  { images: [{ mediaType, data(base64) }] }  -> SheetResult
+// Callers prove who they are with the Sign in with Apple identity token (Authorization: Bearer ...).
+import { createRemoteJWKSet, jwtVerify } from "jose";
+import { readSheet, SheetError, type SheetImage } from "./sheet";
+
+export interface Env {
+  ANTHROPIC_API_KEY: string;
+  APPLE_BUNDLE_ID: string; // app.mendpace.patient
+  TEST_TOKEN?: string; // lets the answer-key test script call without an Apple token
+  DAILY_READS?: string; // per-person limit, default 40
+  USAGE?: KVNamespace; // optional: counts reads per person per day
+}
+
+const APPLE_JWKS = createRemoteJWKSet(new URL("https://appleid.apple.com/auth/keys"));
+const MAX_IMAGES = 4;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // Anthropic's per-image limit
+const MEDIA = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+}
+
+async function userId(req: Request, env: Env): Promise<string | null> {
+  const token = req.headers.get("authorization")?.replace(/^Bearer /, "");
+  if (!token) return null;
+  if (env.TEST_TOKEN && token === env.TEST_TOKEN) return "test";
+  try {
+    const { payload } = await jwtVerify(token, APPLE_JWKS, {
+      issuer: "https://appleid.apple.com",
+      audience: env.APPLE_BUNDLE_ID,
+    });
+    return payload.sub ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function underLimit(env: Env, uid: string): Promise<boolean> {
+  if (!env.USAGE) return true;
+  const key = `reads:${uid}:${new Date().toISOString().slice(0, 10)}`;
+  const used = Number((await env.USAGE.get(key)) ?? 0);
+  if (used >= Number(env.DAILY_READS ?? 40)) return false;
+  await env.USAGE.put(key, String(used + 1), { expirationTtl: 60 * 60 * 48 });
+  return true;
+}
+
+function parseImages(body: unknown): SheetImage[] | string {
+  const images = (body as { images?: unknown })?.images;
+  if (!Array.isArray(images) || images.length === 0) return "Send at least one photo.";
+  if (images.length > MAX_IMAGES) return `Send at most ${MAX_IMAGES} pages at once.`;
+  for (const img of images) {
+    if (typeof img?.data !== "string" || !MEDIA.has(img?.mediaType)) return "Each photo needs mediaType and base64 data.";
+    if ((img.data.length * 3) / 4 > MAX_IMAGE_BYTES) return "A photo is larger than 5 MB. Send it smaller.";
+  }
+  return images as SheetImage[];
+}
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const url = new URL(req.url);
+    if (url.pathname === "/health") return json({ ok: true });
+    if (url.pathname !== "/v1/read-sheet" || req.method !== "POST") return json({ error: "not_found" }, 404);
+
+    const uid = await userId(req, env);
+    if (!uid) return json({ error: "signed_out", message: "Sign in again to read a sheet." }, 401);
+    if (!(await underLimit(env, uid)))
+      return json({ error: "limit", message: "You've read a lot of sheets today. Try again tomorrow." }, 429);
+
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return json({ error: "bad_request", message: "The upload was cut off. Try again." }, 400);
+    }
+    const images = parseImages(body);
+    if (typeof images === "string") return json({ error: "bad_request", message: images }, 400);
+
+    try {
+      return json(await readSheet(env.ANTHROPIC_API_KEY, images));
+    } catch (err) {
+      if (err instanceof SheetError) return json({ error: err.code, message: err.message }, 422);
+      console.error(err);
+      return json({ error: "server", message: "Couldn't read the sheet just now. Try again in a minute." }, 502);
+    }
+  },
+};
