@@ -43,3 +43,15 @@ const styles = StyleSheet.create({
   box: { width: '100%', borderRadius: radius.md, overflow: 'hidden', borderCurve: 'continuous' },
   tag: { position: 'absolute', left: 8, bottom: 8 },
 });
+
+/** Small still of an exercise for lists. Exercises not in the library get a plain placeholder. */
+export function Thumb({ exercise, size = 64 }: { exercise: LibraryExercise | undefined; size?: number }) {
+  const dark = useColorScheme() === 'dark';
+  const c = usePalette();
+  const src = demoFor(exercise, dark);
+  return (
+    <View style={{ width: size, height: size, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: c.surfaceAlt, borderCurve: 'continuous' }}>
+      {src ? <Image source={src.poster} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} /> : null}
+    </View>
+  );
+}

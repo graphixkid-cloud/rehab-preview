@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { Thumb } from '@/components/demo';
 import { Badge, Body, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
 import { ApiError, readSheet } from '@/lib/api';
 import { useLibrary } from '@/lib/library';
@@ -183,10 +184,13 @@ export default function Scan() {
         return (
           <Card key={e.key + change} style={change === 'removed' ? { opacity: 0.6 } : undefined}>
             <View style={styles.row}>
-              <Body style={{ fontWeight: '600', flex: 1, textDecorationLine: change === 'removed' ? 'line-through' : 'none' }}>
-                {ex?.name ?? e.sheetName}
-              </Body>
-              <Badge label={CHANGE[change].label} kind={CHANGE[change].kind} />
+              <Thumb exercise={ex} />
+              <View style={{ flex: 1, gap: 4 }}>
+                <Body style={{ fontWeight: '600', textDecorationLine: change === 'removed' ? 'line-through' : 'none' }}>
+                  {ex?.name ?? e.sheetName}
+                </Body>
+                <Badge label={CHANGE[change].label} kind={CHANGE[change].kind} />
+              </View>
             </View>
             <Body>{doseLabel(e) || e.doseAsWritten}</Body>
             <Body muted style={{ fontSize: 15 }}>

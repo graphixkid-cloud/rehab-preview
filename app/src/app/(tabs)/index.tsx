@@ -2,6 +2,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
+import { Thumb } from '@/components/demo';
 import { Badge, Body, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
 import { doseLabel, dueOn, sessionsPerDay } from '@/lib/plan';
 import { useLibrary } from '@/lib/library';
@@ -69,10 +70,13 @@ export default function Today() {
       <View style={{ gap: space.sm }}>
         <Heading>Today’s exercises</Heading>
         {due.map((e) => (
-          <Card key={e.key}>
-            <Body style={{ fontWeight: '600' }}>{lib?.[e.libraryId ?? '']?.name ?? e.sheetName}</Body>
-            <Body muted>{doseLabel(e) || e.doseAsWritten}</Body>
-            {!e.libraryId ? <Badge label="No demo yet" kind="warn" /> : null}
+          <Card key={e.key} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+            <Thumb exercise={lib?.[e.libraryId ?? '']} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Body style={{ fontWeight: '600' }}>{lib?.[e.libraryId ?? '']?.name ?? e.sheetName}</Body>
+              <Body muted>{doseLabel(e) || e.doseAsWritten}</Body>
+              {!e.libraryId ? <Badge label="No demo yet" kind="warn" /> : null}
+            </View>
           </Card>
         ))}
       </View>

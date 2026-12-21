@@ -2,6 +2,7 @@
 import { Link, router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
+import { Thumb } from '@/components/demo';
 import { Badge, Body, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
 import { useLibrary } from '@/lib/library';
 import { doseLabel } from '@/lib/plan';
@@ -37,7 +38,10 @@ export default function MyPlan() {
           .join(' · ');
         const card = (
           <Card>
-            <Body style={{ fontWeight: '600' }}>{ex?.name ?? e.sheetName}</Body>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+              <Thumb exercise={ex} size={72} />
+              <Body style={{ fontWeight: '600', flex: 1 }}>{ex?.name ?? e.sheetName}</Body>
+            </View>
             {ex && ex.name.toLowerCase() !== e.sheetName.toLowerCase() ? <Body muted>On your sheet: “{e.sheetName}”</Body> : null}
             <Body>{doseLabel(e) || e.doseAsWritten}</Body>
             {when ? <Body muted>{when}</Body> : null}
