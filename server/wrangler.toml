@@ -1,4 +1,5 @@
 name = "mendpace-api"
+account_id = "38ca7e4d1264e1c39a63113cb6cc66e7"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -8,5 +9,8 @@ APPLE_BUNDLE_ID = "app.mendpace.patient"
 DAILY_READS = "40"
 
 # Secrets, set once with: npx wrangler secret put ANTHROPIC_API_KEY  (and TEST_TOKEN)
-# Optional usage limit store: npx wrangler kv namespace create USAGE, then add
-# [[kv_namespaces]] binding = "USAGE" id = "<id>"
+
+# Counts sheet reads per person per day
+[[kv_namespaces]]
+binding = "USAGE"
+id = "f8a724b818ee4fb7a036051e10869cb0"
