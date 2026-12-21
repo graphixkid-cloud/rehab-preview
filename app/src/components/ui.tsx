@@ -1,0 +1,115 @@
+import * as Haptics from 'expo-haptics';
+import type { ReactNode } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
+
+import { radius, space, usePalette, type Palette } from '@/theme';
+
+export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+  const c = usePalette();
+  return (
+    <View style={{ flex: 1, backgroundColor: c.canvas }}>
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.screen}>
+        {children}
+      </ScrollView>
+      {footer ? <View style={[styles.footer, { borderColor: c.border, backgroundColor: c.canvas }]}>{footer}</View> : null}
+    </View>
+  );
+}
+
+type TextProps = { children: ReactNode; style?: TextStyle; selectable?: boolean };
+
+export function Title({ children, style }: TextProps) {
+  const c = usePalette();
+  return <Text style={[styles.title, { color: c.text }, style]}>{children}</Text>;
+}
+
+export function Heading({ children, style }: TextProps) {
+  const c = usePalette();
+  return <Text style={[styles.heading, { color: c.text }, style]}>{children}</Text>;
+}
+
+export function Body({ children, style, muted, selectable }: TextProps & { muted?: boolean }) {
+  const c = usePalette();
+  return (
+    <Text selectable={selectable} style={[styles.body, { color: muted ? c.text2 : c.text }, style]}>
+      {children}
+    </Text>
+  );
+}
+
+type ButtonProps = {
+  title: string;
+  onPress(): void;
+  kind?: 'primary' | 'secondary' | 'plain';
+  busy?: boolean;
+  disabled?: boolean;
+  style?: ViewStyle;
+};
+
+export function Button({ title, onPress, kind = 'primary', busy, disabled, style }: ButtonProps) {
+  const c = usePalette();
+  const bg = kind === 'primary' ? c.accent : kind === 'secondary' ? c.accentSubtle : 'transparent';
+  const fg = kind === 'primary' ? c.onAccent : c.accent;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: disabled || busy, busy }}
+      disabled={disabled || busy}
+      onPress={() => {
+        Haptics.selectionAsync();
+        onPress();
+      }}
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.75 : 1 },
+        style,
+      ]}>
+      {busy ? <ActivityIndicator color={fg} /> : <Text style={[styles.buttonText, { color: fg }]}>{title}</Text>}
+    </Pressable>
+  );
+}
+
+export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  const c = usePalette();
+  return <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.border }, style]}>{children}</View>;
+}
+
+type Tone = 'ok' | 'warn' | 'bad' | 'info';
+const tone = (c: Palette, t: Tone) =>
+  t === 'ok' ? [c.okBg, c.ok] : t === 'warn' ? [c.warnBg, c.warn] : t === 'bad' ? [c.badBg, c.bad] : [c.accentSubtle, c.accent];
+
+export function Badge({ label, kind = 'info' }: { label: string; kind?: Tone }) {
+  const c = usePalette();
+  const [bg, fg] = tone(c, kind);
+  return (
+    <View style={[styles.badge, { backgroundColor: bg }]}>
+      <Text style={[styles.badgeText, { color: fg }]}>{label}</Text>
+    </View>
+  );
+}
+
+export function Notice({ title, children, kind = 'info' }: { title: string; children?: ReactNode; kind?: Tone }) {
+  const c = usePalette();
+  const [bg, fg] = tone(c, kind);
+  return (
+    <View style={[styles.notice, { backgroundColor: bg }]}>
+      <Text style={[styles.noticeTitle, { color: fg }]}>{title}</Text>
+      {typeof children === 'string' ? <Text style={[styles.body, { color: c.text }]}>{children}</Text> : children}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { padding: space.md, gap: space.md, paddingBottom: space.xl },
+  footer: { padding: space.md, paddingBottom: space.xl, gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
+  title: { fontSize: 30, fontWeight: '700', letterSpacing: -0.3 },
+  heading: { fontSize: 19, fontWeight: '600' },
+  body: { fontSize: 17, lineHeight: 24 },
+  button: { minHeight: 54, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md, borderCurve: 'continuous' },
+  buttonText: { fontSize: 17, fontWeight: '600' },
+  card: { borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, padding: space.md, gap: space.sm, borderCurve: 'continuous' },
+  badge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill },
+  badgeText: { fontSize: 13, fontWeight: '600' },
+  notice: { borderRadius: radius.md, padding: space.md, gap: space.xs, borderCurve: 'continuous' },
+  noticeTitle: { fontSize: 15, fontWeight: '700' },
+});

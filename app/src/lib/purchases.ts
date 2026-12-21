@@ -1,0 +1,75 @@
+// Subscriptions through RevenueCat. Until the App Store products and the RevenueCat key exist,
+// the app runs in "test mode": the paywall works the same but no money moves and nothing is sent to Apple.
+import { Platform } from 'react-native';
+import Purchases, { type PurchasesPackage } from 'react-native-purchases';
+
+const IOS_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+export const ENTITLEMENT = 'mendpace';
+export const testMode = !IOS_KEY || Platform.OS !== 'ios';
+
+export type Product = {
+  id: 'monthly' | 'pass';
+  title: string;
+  price: string;
+  detail: string;
+  trialDays: number;
+  pkg?: PurchasesPackage;
+};
+
+const FALLBACK: Product[] = [
+  { id: 'monthly', title: 'Monthly', price: '$7.99 / month', detail: '7 days free, then $7.99 a month. Cancel anytime.', trialDays: 7 },
+  { id: 'pass', title: 'Recovery Pass', price: '$29.99', detail: 'One payment for 6 months. No renewal.', trialDays: 0 },
+];
+
+let configured = false;
+
+export function configure(userId: string) {
+  if (testMode || configured) return;
+  Purchases.configure({ apiKey: IOS_KEY!, appUserID: userId });
+  configured = true;
+}
+
+export async function loadProducts(): Promise<Product[]> {
+  if (testMode) return FALLBACK;
+  const offerings = await Purchases.getOfferings();
+  const pkgs = offerings.current?.availablePackages ?? [];
+  if (!pkgs.length) return FALLBACK;
+  return pkgs.map((pkg) => {
+    const monthly = pkg.packageType === 'MONTHLY';
+    const trial = pkg.product.introPrice?.price === 0 ? (pkg.product.introPrice.periodNumberOfUnits ?? 7) : 0;
+    return {
+      id: monthly ? 'monthly' : 'pass',
+      title: monthly ? 'Monthly' : 'Recovery Pass',
+      price: monthly ? `${pkg.product.priceString} / month` : pkg.product.priceString,
+      detail: monthly
+        ? `${trial ? `${trial} days free, then ` : ''}${pkg.product.priceString} a month. Cancel anytime.`
+        : 'One payment for 6 months. No renewal.',
+      trialDays: trial,
+      pkg,
+    } satisfies Product;
+  });
+}
+
+/** Returns true when the patient now has access, false when they cancelled the Apple sheet. */
+export async function buy(p: Product): Promise<boolean> {
+  if (testMode || !p.pkg) return true;
+  try {
+    const { customerInfo } = await Purchases.purchasePackage(p.pkg);
+    return !!customerInfo.entitlements.active[ENTITLEMENT];
+  } catch (e) {
+    if ((e as { userCancelled?: boolean }).userCancelled) return false;
+    throw e;
+  }
+}
+
+export async function restore(): Promise<boolean> {
+  if (testMode) return false;
+  const info = await Purchases.restorePurchases();
+  return !!info.entitlements.active[ENTITLEMENT];
+}
+
+export async function hasAccess(): Promise<boolean | null> {
+  if (testMode || !configured) return null;
+  const info = await Purchases.getCustomerInfo();
+  return !!info.entitlements.active[ENTITLEMENT];
+}

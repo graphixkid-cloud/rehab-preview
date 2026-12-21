@@ -12,9 +12,9 @@
       "bundleIdentifier": "app.mendpace.patient",
       "usesAppleSignIn": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "MendPace uses the camera to read your printed exercise sheet.",
-        "NSPhotoLibraryUsageDescription": "MendPace can read an exercise sheet from a photo you already took."
-      }
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "supportsTablet": false
     },
     "android": {
       "adaptiveIcon": {
@@ -25,18 +25,36 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
-    },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#F5F3EE",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 76,
+          "dark": {
+            "backgroundColor": "#0E1215"
+          }
+        }
+      ],
+      "expo-secure-store",
+      "expo-video",
+      "expo-apple-authentication",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "MendPace uses the camera to read your printed exercise sheet.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MendPace can read an exercise sheet from a photo you already took.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ]
     ],

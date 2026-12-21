@@ -1,0 +1,45 @@
+// A looping, silent demo of one exercise from the library, or its still picture.
+import { Image } from 'expo-image';
+import { useVideoPlayer, VideoView } from 'expo-video';
+import { StyleSheet, useColorScheme, View } from 'react-native';
+
+import { demoFor, type LibraryExercise } from '@/lib/library';
+import { Badge } from './ui';
+import { radius, usePalette } from '@/theme';
+
+export function Demo({ exercise, height = 240 }: { exercise: LibraryExercise | undefined; height?: number }) {
+  const dark = useColorScheme() === 'dark';
+  const c = usePalette();
+  const src = demoFor(exercise, dark);
+  const player = useVideoPlayer(src?.video ? { uri: src.video, useCaching: true } : null, (p) => {
+    p.loop = true;
+    p.muted = true;
+    p.play();
+  });
+  if (!src) {
+    return (
+      <View style={[styles.box, { height, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }]}>
+        <Badge label="No demo yet. Follow your sheet." kind="warn" />
+      </View>
+    );
+  }
+  return (
+    <View style={[styles.box, { height, backgroundColor: c.surfaceAlt }]}>
+      {src.video ? (
+        <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
+      ) : (
+        <Image source={src.poster} style={StyleSheet.absoluteFill} contentFit="cover" />
+      )}
+      {exercise?.review.status !== 'approved' ? (
+        <View style={styles.tag}>
+          <Badge label="Demo not yet checked by a PT" kind="warn" />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  box: { width: '100%', borderRadius: radius.md, overflow: 'hidden', borderCurve: 'continuous' },
+  tag: { position: 'absolute', left: 8, bottom: 8 },
+});

@@ -1,0 +1,73 @@
+// My plan: every exercise on the sheet, as the PT wrote it, plus the other instructions. Tap one for its demo.
+import { Link, router } from 'expo-router';
+import { Pressable, View } from 'react-native';
+
+import { Badge, Body, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
+import { useLibrary } from '@/lib/library';
+import { doseLabel } from '@/lib/plan';
+import { useStore } from '@/lib/store';
+import { space } from '@/theme';
+
+const DAY: Record<string, string> = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
+
+export default function MyPlan() {
+  const { plan } = useStore();
+  const lib = useLibrary();
+  if (!plan) {
+    return (
+      <Screen>
+        <Title style={{ marginTop: space.xl }}>My plan</Title>
+        <Body muted>No plan yet. Scan the sheet your physical therapist gave you.</Body>
+        <Button title="Scan my sheet" onPress={() => router.push('/scan')} />
+      </Screen>
+    );
+  }
+  return (
+    <Screen footer={<Button title="Scan an updated sheet" kind="secondary" onPress={() => router.push('/scan')} />}>
+      <Title style={{ marginTop: space.xl }}>My plan</Title>
+      <Body muted>From the sheet you scanned on {new Date(plan.savedAt).toLocaleDateString()}.</Body>
+      {plan.exercises.map((e) => {
+        const ex = lib?.[e.libraryId ?? ''];
+        const when = [
+          e.timesPerDay ? `${e.timesPerDay}× a day` : null,
+          e.days?.length ? e.days.map((d) => DAY[d]).join(', ') : null,
+          e.everyOtherDay ? 'every other day' : null,
+        ]
+          .filter(Boolean)
+          .join(' · ');
+        const card = (
+          <Card>
+            <Body style={{ fontWeight: '600' }}>{ex?.name ?? e.sheetName}</Body>
+            {ex && ex.name.toLowerCase() !== e.sheetName.toLowerCase() ? <Body muted>On your sheet: “{e.sheetName}”</Body> : null}
+            <Body>{doseLabel(e) || e.doseAsWritten}</Body>
+            {when ? <Body muted>{when}</Body> : null}
+            {e.notes ? <Body muted>{e.notes}</Body> : null}
+            {!ex ? <Badge label="Not in our demo library yet. Follow your sheet." kind="warn" /> : null}
+          </Card>
+        );
+        return ex ? (
+          <Link key={e.key} href={{ pathname: '/exercise/[id]', params: { id: ex.id } }} asChild>
+            <Pressable>{card}</Pressable>
+          </Link>
+        ) : (
+          <View key={e.key}>{card}</View>
+        );
+      })}
+      {plan.otherNotes.length ? (
+        <Notice title="Also on your sheet">
+          {plan.otherNotes.map((n) => (
+            <Body key={n}>• {n}</Body>
+          ))}
+        </Notice>
+      ) : null}
+      {plan.safetyNotes.length ? (
+        <Notice title="Precautions" kind="warn">
+          {plan.safetyNotes.map((n) => (
+            <Body key={n}>• {n}</Body>
+          ))}
+        </Notice>
+      ) : null}
+      <Heading style={{ marginTop: space.sm }}> </Heading>
+    </Screen>
+  );
+}

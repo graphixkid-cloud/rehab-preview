@@ -12,6 +12,7 @@ npm install
 npx wrangler login
 npx wrangler secret put ANTHROPIC_API_KEY
 npx wrangler secret put TEST_TOKEN      # any long random string, for the answer-key test
+npx wrangler secret put SESSION_SECRET  # long random string; signs the 180-day session tokens the app gets from POST /v1/session
 npx wrangler deploy
 ```
 

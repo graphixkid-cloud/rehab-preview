@@ -1,12 +1,14 @@
 // MendPace API (Cloudflare Worker). Holds the Anthropic key so it never ships in the app.
-//   POST /v1/read-sheet  { images: [{ mediaType, data(base64) }] }  -> SheetResult
-// Callers prove who they are with the Sign in with Apple identity token (Authorization: Bearer ...).
-import { createRemoteJWKSet, jwtVerify } from "jose";
+//   POST /v1/session     Authorization: Bearer <Sign in with Apple identity token> -> { token, expiresAt }
+//   POST /v1/read-sheet  Authorization: Bearer <session token>  { images: [{ mediaType, data(base64) }] } -> SheetResult
+// Apple identity tokens only live about 10 minutes, so the app trades one for a MendPace session token once.
+import { createRemoteJWKSet, jwtVerify, SignJWT } from "jose";
 import { readSheet, SheetError, type SheetImage } from "./sheet";
 
 export interface Env {
   ANTHROPIC_API_KEY: string;
   APPLE_BUNDLE_ID: string; // app.mendpace.patient
+  SESSION_SECRET: string; // signs MendPace session tokens
   TEST_TOKEN?: string; // lets the answer-key test script call without an Apple token
   DAILY_READS?: string; // per-person limit, default 40
   USAGE?: KVNamespace; // optional: counts reads per person per day
@@ -21,10 +23,14 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 }
 
-async function userId(req: Request, env: Env): Promise<string | null> {
-  const token = req.headers.get("authorization")?.replace(/^Bearer /, "");
-  if (!token) return null;
-  if (env.TEST_TOKEN && token === env.TEST_TOKEN) return "test";
+const SESSION_DAYS = 180;
+const ISSUER = "mendpace-api";
+
+function bearer(req: Request): string | null {
+  return req.headers.get("authorization")?.replace(/^Bearer /, "") || null;
+}
+
+async function appleUser(token: string, env: Env): Promise<string | null> {
   try {
     const { payload } = await jwtVerify(token, APPLE_JWKS, {
       issuer: "https://appleid.apple.com",
@@ -34,6 +40,37 @@ async function userId(req: Request, env: Env): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+function sessionKey(env: Env): Uint8Array {
+  return new TextEncoder().encode(env.SESSION_SECRET);
+}
+
+async function userId(req: Request, env: Env): Promise<string | null> {
+  const token = bearer(req);
+  if (!token) return null;
+  if (env.TEST_TOKEN && token === env.TEST_TOKEN) return "test";
+  try {
+    const { payload } = await jwtVerify(token, sessionKey(env), { issuer: ISSUER });
+    return payload.sub ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function startSession(req: Request, env: Env): Promise<Response> {
+  const token = bearer(req);
+  const uid = token ? await appleUser(token, env) : null;
+  if (!uid) return json({ error: "signed_out", message: "Apple sign-in didn't go through. Try again." }, 401);
+  const expiresAt = Math.floor(Date.now() / 1000) + SESSION_DAYS * 86400;
+  const session = await new SignJWT({})
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(uid)
+    .setIssuer(ISSUER)
+    .setIssuedAt()
+    .setExpirationTime(expiresAt)
+    .sign(sessionKey(env));
+  return json({ token: session, expiresAt });
 }
 
 async function underLimit(env: Env, uid: string): Promise<boolean> {
@@ -60,6 +97,7 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === "/health") return json({ ok: true });
+    if (url.pathname === "/v1/session" && req.method === "POST") return startSession(req, env);
     if (url.pathname !== "/v1/read-sheet" || req.method !== "POST") return json({ error: "not_found" }, 404);
 
     const uid = await userId(req, env);

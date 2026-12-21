@@ -1,0 +1,81 @@
+// Today: how many sessions are left today and what's in them. With no plan yet, the one thing to do is scan a sheet.
+import { router } from 'expo-router';
+import { View } from 'react-native';
+
+import { Badge, Body, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
+import { doseLabel, dueOn, sessionsPerDay } from '@/lib/plan';
+import { useLibrary } from '@/lib/library';
+import { needsPaywall, sessionsToday, useStore } from '@/lib/store';
+import { space } from '@/theme';
+
+function greeting(name: string | null) {
+  const h = new Date().getHours();
+  const part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  return name ? `${part}, ${name}` : part;
+}
+
+export default function Today() {
+  const store = useStore();
+  const lib = useLibrary();
+  const { plan, session } = store;
+
+  if (!plan) {
+    return (
+      <Screen>
+        <Title style={{ marginTop: space.xl }}>{greeting(session?.name ?? null)}</Title>
+        <Body muted>Let’s set up your plan. Have your exercise sheet from your physical therapist ready.</Body>
+        <Card>
+          <Heading>Add your exercise sheet</Heading>
+          <Body muted>Lay it flat in good light. If it has more than one page, scan them all.</Body>
+          <Button title="Scan my sheet" onPress={() => router.push('/scan')} />
+        </Card>
+      </Screen>
+    );
+  }
+
+  const due = dueOn(plan);
+  const total = sessionsPerDay(due);
+  const done = sessionsToday(store.logs);
+  const left = Math.max(0, total - done);
+
+  function start() {
+    if (needsPaywall(store)) router.push({ pathname: '/paywall', params: { then: 'session' } });
+    else router.push('/session');
+  }
+
+  return (
+    <Screen>
+      <Title style={{ marginTop: space.xl }}>{greeting(session?.name ?? null)}</Title>
+      {due.length === 0 ? (
+        <Notice title="Rest day">Your sheet has no exercises for today.</Notice>
+      ) : (
+        <Card>
+          <Heading>{left > 0 ? `Session ${done + 1} of ${total}` : 'All done for today'}</Heading>
+          <Body muted>
+            {left > 0
+              ? `${due.length} exercises, about ${Math.max(5, Math.round(due.length * 2.5))} minutes.`
+              : `You finished ${done} ${done === 1 ? 'session' : 'sessions'} today. Nice work.`}
+          </Body>
+          <Button title={left > 0 ? 'Start session' : 'Do an extra session'} kind={left > 0 ? 'primary' : 'secondary'} onPress={start} />
+        </Card>
+      )}
+      {plan.safetyNotes.length > 0 ? (
+        <Notice title="From your PT" kind="warn">
+          {plan.safetyNotes.map((n) => (
+            <Body key={n}>• {n}</Body>
+          ))}
+        </Notice>
+      ) : null}
+      <View style={{ gap: space.sm }}>
+        <Heading>Today’s exercises</Heading>
+        {due.map((e) => (
+          <Card key={e.key}>
+            <Body style={{ fontWeight: '600' }}>{lib?.[e.libraryId ?? '']?.name ?? e.sheetName}</Body>
+            <Body muted>{doseLabel(e) || e.doseAsWritten}</Body>
+            {!e.libraryId ? <Badge label="No demo yet" kind="warn" /> : null}
+          </Card>
+        ))}
+      </View>
+    </Screen>
+  );
+}

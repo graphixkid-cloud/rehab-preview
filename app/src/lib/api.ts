@@ -1,0 +1,47 @@
+// Talks to the MendPace server (server/ in this repo). The Claude key lives there, never in the app.
+import type { SheetResult } from './plan';
+
+export const API_BASE = process.env.EXPO_PUBLIC_API_BASE ?? 'https://mendpace-api.graphixkid.workers.dev';
+
+export class ApiError extends Error {
+  constructor(
+    public code: string,
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+  }
+}
+
+async function call<T>(path: string, token: string, body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(API_BASE + path, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError('offline', "You're offline. Connect to the internet to read a sheet.", 0);
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new ApiError(
+      data.error ?? 'server',
+      data.message ?? 'Something went wrong on our side. Try again in a minute.',
+      res.status,
+    );
+  }
+  return data as T;
+}
+
+/** Trades a Sign in with Apple identity token (valid ~10 minutes) for a MendPace session token. */
+export function startSession(appleIdentityToken: string) {
+  return call<{ token: string; expiresAt: number }>('/v1/session', appleIdentityToken);
+}
+
+export type SheetImage = { mediaType: 'image/jpeg'; data: string };
+
+export function readSheet(sessionToken: string, images: SheetImage[]) {
+  return call<SheetResult>('/v1/read-sheet', sessionToken, { images });
+}
