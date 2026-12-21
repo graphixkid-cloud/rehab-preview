@@ -75,6 +75,32 @@
   ]
  },
  {
+  "id": "04a",
+  "title": "Tom Reyes · shoulder, page 1 only",
+  "purpose": "Only page 1 of the two-page plan is photographed.",
+  "expected": [
+   "Exercises from page 1 only",
+   "Page 1 of 2 noticed, so the app asks for page 2"
+  ],
+  "note": "totalPages should be 2 so the app can ask for the missing page.",
+  "files": [
+   "p-04.jpg"
+  ]
+ },
+ {
+  "id": "04b",
+  "title": "Tom Reyes · shoulder, page 2 first",
+  "purpose": "Page 2 photographed before page 1.",
+  "expected": [
+   "Same 7 exercises as sheet 04"
+  ],
+  "note": "Order of photos should not matter.",
+  "files": [
+   "p-05.jpg",
+   "p-04.jpg"
+  ]
+ },
+ {
   "id": "05",
   "title": "Ruth Feldman · knee, unclear marks",
   "purpose": "Tests questions. The app should ASK, not guess.",
