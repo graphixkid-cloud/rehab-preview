@@ -38,6 +38,13 @@ export const SheetResult = z.object({
     .array(
       z.object({
         exerciseIndex: z.number().nullable(),
+        field: z
+          .enum(["side", "reps", "sets", "holdSeconds", "durationSeconds", "timesPerDay", "other"])
+          .describe("Which value of the exercise the answer fills in. Use other when it isn't one of these"),
+        appliesTo: z
+          .array(z.number())
+          .nullable()
+          .describe("For a question about several exercises: the indexes of exactly the exercises it is about (e.g. only the one-leg exercises for a which-leg question). Null when exerciseIndex is set"),
         question: z.string(),
         options: z.array(z.string()),
       }),
@@ -65,7 +72,7 @@ Rules:
 - "3 x 10" or "3 × 10" means 3 sets of 10 reps. A hold written in minutes is minutes: convert to seconds.
 - Apply plan-wide instructions ("all 2x a day", "LEFT leg") to every exercise they cover, unless an exercise says otherwise.
 - Ignore blank rows.
-- When a mark is ambiguous (two values circled, unreadable number, "as tolerated", a missing frequency with no plan-wide default), leave that field null and add a question with the likely options. Do not guess.
+- When a mark is ambiguous (two values circled, unreadable number, "as tolerated", a missing frequency with no plan-wide default), leave that field null and add a question with the likely options. Do not guess. Set field to the value the answer fills in. Options for number questions are plain numbers with a unit ("10 seconds", "15 reps"). Don't add an "ask my therapist" option; the app adds its own. For a side question about several exercises, list in appliesTo only the exercises done on one side (never two-leg moves like mini squats or a stationary bike).
 - Note "Page 1 of 2" style markers in page and totalPages.
 - Keep safety instructions word for word in safetyNotes.
 

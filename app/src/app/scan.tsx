@@ -25,7 +25,8 @@ function usualSide(list: { side: Side | null }[]): Side | null {
 }
 
 // "I'm not sure. Ask my PT": never fill in a side for that exercise.
-const unsure = (e: { notes?: string | null }) => !!e.notes?.includes(NOT_SURE);
+const unsure = (e: { notes?: string | null }) =>
+  !!e.notes?.split(' · ').some((n) => n.startsWith(`${NOT_SURE}:`) && /\b(side|leg|legs|arm|arms|which)\b/i.test(n));
 
 const CHANGE: Record<Change, { label: string; kind: 'ok' | 'warn' | 'bad' | 'info' }> = {
   new: { label: 'New', kind: 'ok' },

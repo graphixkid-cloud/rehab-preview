@@ -19,7 +19,8 @@ export type SheetExercise = {
   notes: string | null;
 };
 
-export type SheetQuestion = { exerciseIndex: number | null; question: string; options: string[] };
+export type QuestionField = 'side' | 'reps' | 'sets' | 'holdSeconds' | 'durationSeconds' | 'timesPerDay' | 'other';
+export type SheetQuestion = { exerciseIndex: number | null; question: string; options: string[]; field?: QuestionField; appliesTo?: number[] | null };
 
 export type SheetResult = {
   kind: 'plan' | 'not_a_plan' | 'unreadable';
@@ -59,18 +60,28 @@ const SIDES: Record<string, Side> = {
 };
 
 /** "How long should you hold?" + "10 seconds" sets the hold. Returns false when the answer isn't a single number for a known field. */
+const numberOf = (a: string) => {
+  const m = a.match(/^\s*(\d+(?:\.\d+)?)\b/);
+  return m ? Number(m[1]) : null;
+};
+
+/** Older replies without a field: fill a value only when the answer and question point at exactly one. */
 function applyNumber(ex: SheetExercise, question: string, answer: string): boolean {
-  const m = answer.match(/^\s*(\d+(?:\.\d+)?)\s*(s|sec|secs|seconds?|min|mins|minutes?|reps?|sets?|times?(?: a day)?|x)?\s*$/i);
-  if (!m) return false;
-  const n = Number(m[1]);
-  const unit = (m[2] ?? '').toLowerCase();
-  const q = question.toLowerCase();
-  if (/min/.test(unit) || (/minute/.test(q) && !unit)) return ((ex.durationSeconds = n * 60), true);
-  if (/set/.test(unit) || (!unit && /\bsets?\b/.test(q))) return ((ex.sets = n), true);
-  if (/^s$|sec/.test(unit) || /hold|second/.test(q)) return ((ex.holdSeconds = n), true);
-  if (/time/.test(unit) || /times a day|per day|a day/.test(q)) return ((ex.timesPerDay = n), true);
-  if (/rep|^x$/.test(unit) || /\breps?\b|repetition|how many times/.test(q)) return ((ex.reps = n), true);
-  return false;
+  const n = numberOf(answer);
+  if (n == null || !/^\s*\d+(?:\.\d+)?\s*[a-z ]*$/i.test(answer)) return false;
+  const text = `${question} ${answer}`.toLowerCase();
+  const hits: [keyof SheetExercise, boolean][] = [
+    ['holdSeconds', /hold|second|\bsec\b/.test(text)],
+    ['sets', /\bsets?\b/.test(text)],
+    ['reps', /\breps?\b|repetition/.test(text)],
+    ['timesPerDay', /a day|per day|daily/.test(text)],
+    ['durationSeconds', /minute|\bmin\b/.test(text)],
+  ];
+  const named = hits.filter(([, hit]) => hit);
+  if (named.length !== 1) return false;
+  const key = named[0][0] as 'holdSeconds' | 'sets' | 'reps' | 'timesPerDay' | 'durationSeconds';
+  ex[key] = key === 'durationSeconds' ? n * 60 : n;
+  return true;
 }
 
 /** The patient's "I don't know" answer, in the app's words or the reader's ("Ask my therapist"). */
@@ -96,27 +107,40 @@ export function sideOf(answer: string): Side | null {
  */
 export function applyAnswers(result: SheetResult, answers: Record<number, string>): SheetExercise[] {
   const list = result.exercises.map((e) => ({ ...e }));
+  const note = (ex: SheetExercise, text: string) => {
+    if (!ex.notes?.includes(text)) ex.notes = [ex.notes, text].filter(Boolean).join(' · ');
+  };
   result.questions.forEach((q, i) => {
     const a = answers[i];
     if (!a) return;
-    const side = sideOf(a);
-    // A question about the whole plan ("Which leg should these exercises be done with?")
-    // applies to every exercise that doesn't already say.
-    if (q.exerciseIndex == null || !list[q.exerciseIndex]) {
-      for (const ex of list) {
-        if (ex.side != null) continue;
+    // Which exercises the question is about: one, the ones the reader listed, or (older replies) every one still missing that value.
+    const field = q.field ?? (sideOf(a) ? 'side' : undefined);
+    const targets =
+      q.exerciseIndex != null && list[q.exerciseIndex]
+        ? [list[q.exerciseIndex]]
+        : q.appliesTo?.length
+          ? q.appliesTo.map((n) => list[n]).filter(Boolean)
+          : field && field !== 'other'
+            ? list.filter((ex) => ex[field] == null)
+            : [];
+    if (isUnsure(a)) {
+      // Keep what was asked, so the patient knows what to bring up with their PT.
+      for (const ex of targets) note(ex, `${NOT_SURE}: ${q.question}`);
+      return;
+    }
+    for (const ex of targets) {
+      if (field === 'side') {
+        const side = sideOf(a);
         if (side) ex.side = side;
-        else if (isUnsure(a)) ex.notes = [ex.notes, NOT_SURE].filter(Boolean).join(' · ');
-      }
-      return;
+        else note(ex, `${q.question} ${a}`);
+      } else if (field && field !== 'other') {
+        const n = numberOf(a);
+        if (n == null) note(ex, `${q.question} ${a}`);
+        else ex[field] = field === 'durationSeconds' && /min/i.test(a) ? n * 60 : n;
+      } else if (!q.field && applyNumber(ex, q.question, a)) {
+        // Older replies without a field: only when the question names exactly one value.
+      } else note(ex, `${q.question} ${a}`);
     }
-    const ex = list[q.exerciseIndex];
-    if (!side && isUnsure(a)) {
-      ex.notes = [ex.notes, NOT_SURE].filter(Boolean).join(' · ');
-      return;
-    }
-    if (side) ex.side = side;
-    else if (!applyNumber(ex, q.question, a)) ex.notes = [ex.notes, `${q.question} ${a}`].filter(Boolean).join(' · ');
   });
   return list;
 }
