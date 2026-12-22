@@ -2,6 +2,8 @@ import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, View, type TextProps as RNTextProps, type TextStyle, type ViewStyle } from 'react-native';
 
+import { SymbolView, type SFSymbol } from 'expo-symbols';
+
 import { radius, space, usePalette, type Palette } from '@/theme';
 
 export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
@@ -61,7 +63,7 @@ type ButtonProps = {
   style?: ViewStyle;
 };
 
-export function Button({ title, onPress, kind = 'primary', busy, disabled, style }: ButtonProps) {
+export function Button({ title, onPress, kind = 'primary', busy, disabled, style, icon }: ButtonProps & { icon?: SFSymbol }) {
   const c = usePalette();
   const bg = kind === 'primary' ? c.accent : kind === 'secondary' ? c.accentSubtle : 'transparent';
   const fg = kind === 'primary' ? c.onAccent : c.accent;
@@ -79,7 +81,14 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
         { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.75 : 1 },
         style,
       ]}>
-      {busy ? <ActivityIndicator color={fg} /> : <Text style={[styles.buttonText, { color: fg }]}>{title}</Text>}
+      {busy ? (
+        <ActivityIndicator color={fg} />
+      ) : (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          {icon ? <SymbolView name={icon} size={20} tintColor={fg} /> : null}
+          <Text style={[styles.buttonText, { color: fg }]}>{title}</Text>
+        </View>
+      )}
     </Pressable>
   );
 }
