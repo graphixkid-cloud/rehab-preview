@@ -12,8 +12,10 @@ import { radius, useLayout, usePalette } from '@/theme';
 const STORE_BUILD = process.env.EXPO_PUBLIC_STORE_BUILD === '1';
 
 export function Demo({ exercise, height: asked }: { exercise: LibraryExercise | undefined; height?: number }) {
-  const { tablet } = useLayout();
-  const height = asked ?? (tablet ? 360 : 240);
+  const { wide } = useLayout();
+  const height = asked ?? (wide ? 510 : 240);
+  // Demos are 4:3. Wider than a phone, the box keeps that shape so nobody's head or feet are cropped.
+  const size = wide ? { aspectRatio: 4 / 3, maxWidth: (height * 4) / 3, maxHeight: height, alignSelf: 'center' as const } : { height };
   const dark = useColorScheme() === 'dark';
   const c = usePalette();
   const who = useStore().prefs.demonstrator;
@@ -25,7 +27,7 @@ export function Demo({ exercise, height: asked }: { exercise: LibraryExercise | 
   });
   if (!src) {
     return (
-      <View style={[styles.box, { height, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }]}>
+      <View style={[styles.box, size, { backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }]}>
         <Badge label="No demo yet. Follow your sheet." kind="warn" />
       </View>
     );
@@ -36,7 +38,7 @@ export function Demo({ exercise, height: asked }: { exercise: LibraryExercise | 
   const unchecked = exercise?.review.status !== 'approved';
   return (
     <View style={{ gap: 6 }}>
-      <View style={[styles.box, { height, backgroundColor: c.surfaceAlt }]}>
+      <View style={[styles.box, size, { backgroundColor: c.surfaceAlt }]}>
         {src.video ? (
           <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={fit} nativeControls={false} />
         ) : (

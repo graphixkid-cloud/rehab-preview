@@ -28,7 +28,7 @@ export default function Welcome() {
   const { signIn, prefs } = useStore();
   const dark = useColorScheme() === 'dark';
   const who = prefs.demonstrator === 'm' ? 'm' : 'w';
-  const { width, height, tablet, split } = useLayout();
+  const { width, height, wide, split } = useLayout();
   // Simulator only: Apple sign-in can't finish there. Needs EXPO_PUBLIC_DEV_TOKEN in app/.env.local; never in release builds.
   const devToken = __DEV__ ? process.env.EXPO_PUBLIC_DEV_TOKEN : undefined;
 
@@ -57,7 +57,7 @@ export default function Welcome() {
           style={StyleSheet.absoluteFill}
           contentFit="cover"
           accessible
-          contentPosition={{ left: '50%', top: '88%' }}
+          contentPosition={{ left: split ? '20%' : '50%', top: '88%' }}
           accessibilityLabel={`${who === 'm' ? 'A man' : 'A woman'} lying on a mat at home, doing a knee exercise`}
         />
         <View
@@ -80,7 +80,7 @@ export default function Welcome() {
       {split ? hero({}, 'right') : null}
       <View style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ paddingBottom: space.md, paddingTop: split ? insets.top + space.xl : 0 }}>
-          {split ? null : hero(tablet ? { height: Math.min(width / 1.6, height * 0.42) } : { aspectRatio: 16 / 10 }, 'bottom')}
+          {split ? null : hero(wide ? { height: Math.min(width / 1.6, height * 0.42) } : { aspectRatio: 16 / 10 }, 'bottom')}
           <View style={{ paddingHorizontal: space.lg, gap: space.lg, marginTop: split ? 0 : -6, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
             <Text style={[styles.h1, { color: c.text }]}>Your PT’s exercise plan, turned into guided sessions</Text>
             <View style={{ gap: space.md }}>

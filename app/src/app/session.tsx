@@ -17,7 +17,7 @@ import { countsAloud, cueFor, ENCOURAGE, LIFT, segsOf, sessionMinutes, VO, type 
 import { doseLabel, dueOn, sessionExercises, sessionsPerDay, todayKey, type PlanExercise } from '@/lib/plan';
 import { sessionsToday, useStore } from '@/lib/store';
 import { hush, say, setVoiceOn, warmUp } from '@/lib/voice';
-import { COLUMN, radius, space, useLayout, usePalette } from '@/theme';
+import { COLUMN, DEVICE, radius, space, useLayout, usePalette } from '@/theme';
 
 const PAIN_STOP = 7;
 
@@ -32,8 +32,9 @@ function forSide(ex: LibraryExercise | undefined, side: string | null | undefine
 
 function PainScale({ value, onPick }: { value: number | null; onPick(n: number): void }) {
   const c = usePalette();
+  const { tablet } = useLayout();
   return (
-    <View style={styles.scale}>
+    <View style={[styles.scale, tablet && { maxWidth: 11 * 44 + 10 * 6 }]}>
       {Array.from({ length: 11 }, (_, n) => (
         <Pressable
           key={n}
@@ -83,11 +84,11 @@ export default function SessionPlayer() {
   useKeepAwake();
   const c = usePalette();
   const insets = useSafeAreaInsets();
-  const { fontScale, tablet, split } = useLayout();
+  const { height, fontScale, tablet, wide, windowed, split } = useLayout();
   const big = fontScale > 1.3;
-  // Bigger demo and timer on iPad; iPad landscape puts the demo beside the timer.
-  const demoH = big ? 190 : tablet ? 380 : 230;
-  const ringSize = big ? 120 : tablet ? 220 : 150;
+  // Bigger demo and timer on iPad; iPad landscape puts the demo beside the instructions or the timer.
+  const demoH = tablet ? Math.min(510, height * (split ? 0.54 : 0.46)) : big ? 190 : wide ? height * 0.36 : 230;
+  const ringSize = tablet ? 220 : big ? 120 : 150;
   const lib = useLibrary();
   const store = useStore();
   const { plan, prefs, logSession, logs, setPrefs } = store;
@@ -268,7 +269,7 @@ export default function SessionPlayer() {
         ) : null}
         <Row icon={prefs.voice ? 'speaker.wave.2' : 'eye'} title="How it works">
           Each exercise starts with a demo and its instructions. Then{' '}
-          {prefs.voice ? 'a voice counts each rep, so you can put the phone down' : 'the app counts and times each rep on screen'}. Pause any time.
+          {prefs.voice ? 'a voice counts each rep, so you can put the ' + DEVICE + ' down' : 'the app counts and times each rep on screen'}. Pause any time.
         </Row>
       </>,
     );
@@ -295,27 +296,30 @@ export default function SessionPlayer() {
     const prev = i > 0 ? list[i - 1] : null;
     const prevDone = prev ? done.includes(prev.key) : false;
     const reps = cur.reps ?? null;
-    body = scroll(
-      <>
-        {prev && prevDone ? (
-          <View style={[styles.banner, { backgroundColor: c.okBg }]} accessibilityLiveRegion="polite">
-            <SymbolView name="checkmark.circle.fill" size={30} tintColor={c.ok} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 19, fontWeight: '700', color: c.ok }}>{nameOf(prev, lib?.[prev.libraryId ?? ''])} done. Well done!</Text>
-              <Text style={{ fontSize: 15, color: c.ok }}>
-                {done.length} of {list.length} finished. Rest as long as you need.
-              </Text>
-            </View>
+    // In iPad landscape this sits above the instructions, so it doesn't push the demo off the screen.
+    const cheer =
+      prev && prevDone ? (
+        <View style={[styles.banner, { backgroundColor: c.okBg }]} accessibilityLiveRegion="polite">
+          <SymbolView name="checkmark.circle.fill" size={30} tintColor={c.ok} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 19, fontWeight: '700', color: c.ok }}>{nameOf(prev, lib?.[prev.libraryId ?? ''])} done. Well done!</Text>
+            <Text style={{ fontSize: 15, color: c.ok }}>
+              {done.length} of {list.length} finished. Rest as long as you need.
+            </Text>
           </View>
-        ) : null}
-        <View>
-          <Body muted style={{ fontWeight: '600' }}>
-            {i === 0 ? 'First' : 'Next'} · exercise {i + 1} of {list.length}
-          </Body>
-          <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
-          <Body style={{ fontWeight: '600', color: c.accent }}>{doseLabel(cur) || cur.doseAsWritten}</Body>
         </View>
-        <Demo exercise={ex} height={demoH} />
+      ) : null;
+    const heading = (
+      <View>
+        <Body muted style={{ fontWeight: '600' }}>
+          {i === 0 ? 'First' : 'Next'} · exercise {i + 1} of {list.length}
+        </Body>
+        <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
+        <Body style={{ fontWeight: '600', color: c.accent }}>{doseLabel(cur) || cur.doseAsWritten}</Body>
+      </View>
+    );
+    const how = (
+      <>
         {ex ? (
           <Section label="GET IN POSITION">
             <Body>
@@ -348,6 +352,29 @@ export default function SessionPlayer() {
         <Body muted style={{ fontSize: 15 }}>
           Hurts or not possible today? Skip it. Your summary will show it as skipped.
         </Body>
+      </>
+    );
+    body = scroll(
+      <>
+        {split ? null : cheer}
+        {split ? (
+          <View style={{ flexDirection: 'row', gap: space.xl }}>
+            <View style={{ width: '55%', gap: space.md }}>
+              {heading}
+              <Demo exercise={ex} height={demoH} />
+            </View>
+            <View style={{ flex: 1, gap: space.md }}>
+              {cheer}
+              {how}
+            </View>
+          </View>
+        ) : (
+          <>
+            {heading}
+            <Demo exercise={ex} height={demoH} />
+            {how}
+          </>
+        )}
       </>,
     );
     footer = (
@@ -406,12 +433,17 @@ export default function SessionPlayer() {
       // Scrolls only when large text makes it taller than the screen, so nothing hides behind the buttons.
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ flexGrow: 1, gap: space.md, flexDirection: split ? 'row' : 'column', alignItems: split ? 'center' : 'stretch' }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          gap: split ? space.xl : space.md,
+          flexDirection: split ? 'row' : 'column',
+          alignItems: split ? 'center' : 'stretch',
+        }}
         showsVerticalScrollIndicator={false}>
         {split ? (
-          <View style={{ flex: 1.3, gap: space.md }}>
+          <View style={{ width: '55%', gap: space.md }}>
             <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
-            <Demo exercise={ex} height={420} />
+            <Demo exercise={ex} height={demoH} />
           </View>
         ) : (
           <>
@@ -525,13 +557,13 @@ export default function SessionPlayer() {
   const inPlayer = phase === 'prep' || phase === 'run';
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas }}>
-      <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom + space.sm, maxWidth: split ? 1100 : COLUMN + 2 * space.md }]}>
+      <View
+        style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom + space.sm, maxWidth: split && inPlayer ? 1100 : COLUMN + 2 * space.md }]}>
         <View style={styles.top}>
-          {inPlayer && i > 0 ? (
-            <IconButton icon="chevron.left" label="Back to the previous exercise" onPress={() => prep(i - 1, null)} />
-          ) : (
-            <View style={{ width: 44 }} />
-          )}
+          {/* On iPad this is as wide as the two buttons on the right, so the count sits in the centre. In a window the arrow moves clear of the window buttons. */}
+          <View style={windowed ? { width: 96, alignItems: 'flex-end' } : { width: wide ? 88 : 44 }}>
+            {inPlayer && i > 0 ? <IconButton icon="chevron.left" label="Back to the previous exercise" onPress={() => prep(i - 1, null)} /> : null}
+          </View>
           <Body muted style={{ fontWeight: '600' }}>
             {inPlayer ? `${i + 1} of ${list.length}` : ''}
           </Body>

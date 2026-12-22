@@ -5,18 +5,25 @@ import { Body, Bullet, Card, Heading, Screen, Title } from '@/components/ui';
 import { useLibrary } from '@/lib/library';
 import { doseLabel } from '@/lib/plan';
 import { useStore } from '@/lib/store';
+import { useLayout } from '@/theme';
 
 export default function ExerciseDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const lib = useLibrary();
   const { plan } = useStore();
+  const { wide } = useLayout();
   const ex = lib?.[id];
   const mine = plan?.exercises.find((e) => e.libraryId === id);
-  if (!ex) return <Screen><Body muted>Loading…</Body></Screen>;
+  if (!ex)
+    return (
+      <Screen>
+        <Body muted>Loading…</Body>
+      </Screen>
+    );
   return (
     <Screen>
       <Stack.Screen options={{ title: ex.name }} />
-      <Demo exercise={ex} height={280} />
+      <Demo exercise={ex} height={wide ? undefined : 280} />
       <Title>{ex.name}</Title>
       {mine ? (
         <Card>

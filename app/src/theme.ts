@@ -1,5 +1,5 @@
 // MendPace "Sage" palette, the same values as the test build (index.html .t-sage).
-import { useColorScheme, useWindowDimensions } from 'react-native';
+import { Dimensions, Platform, useColorScheme, useWindowDimensions } from 'react-native';
 
 const light = {
   canvas: '#F5F3EE',
@@ -53,9 +53,18 @@ export const radius = { sm: 10, md: 16, lg: 24, pill: 999 };
 /** Readable column width. On iPad, screens centre a column this wide instead of stretching edge to edge. */
 export const COLUMN = 680;
 
-/** Layout facts for responsive screens: tablet = iPad-sized window (incl. Split View), split = wide enough for side-by-side panes. */
+/** What to call this device in the app's text. */
+export const DEVICE = Platform.OS === 'ios' && Platform.isPad ? 'iPad' : 'phone';
+
+/**
+ * Layout facts for responsive screens: tablet = iPad-sized window, split = wide enough for side-by-side panes,
+ * wide = any window wider than a phone, including half of an iPad in Split View.
+ */
 export function useLayout() {
   const { width, height, fontScale } = useWindowDimensions();
   const tablet = Math.min(width, height) >= 600 && width >= 600;
-  return { width, height, fontScale, tablet, split: tablet && width >= 900 && width > height };
+  // An iPad window smaller than the screen: iPadOS draws its close and resize buttons over the top left corner.
+  const screen = Dimensions.get('screen');
+  const windowed = DEVICE === 'iPad' && width * height < screen.width * screen.height * 0.98;
+  return { width, height, fontScale, tablet, wide: width >= 500, windowed, split: tablet && width >= 900 && width > height };
 }
