@@ -115,11 +115,16 @@ const styles = StyleSheet.create({
 });
 
 /** A bullet line with a hanging indent: wrapped lines start under the text, not under the bullet. */
-export function Bullet({ children }: { children: ReactNode }) {
+export function Bullet({ children, marker = '•' }: { children: ReactNode; marker?: string }) {
   const c = usePalette();
   return (
     <View style={{ flexDirection: 'row', gap: space.sm }}>
-      <Text style={[styles.body, { color: c.text }]}>•</Text>
+      <Text
+        accessibilityElementsHidden={marker === '•'}
+        importantForAccessibility={marker === '•' ? 'no-hide-descendants' : 'auto'}
+        style={[styles.body, { color: c.text, minWidth: marker === '•' ? undefined : 22 }]}>
+        {marker}
+      </Text>
       <Text style={[styles.body, { color: c.text, flex: 1 }]}>{children}</Text>
     </View>
   );

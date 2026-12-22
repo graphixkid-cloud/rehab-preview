@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { Demo } from '@/components/demo';
-import { Body, Card, Heading, Screen, Title } from '@/components/ui';
+import { Body, Bullet, Card, Heading, Screen, Title } from '@/components/ui';
 import { useLibrary } from '@/lib/library';
 import { doseLabel } from '@/lib/plan';
 import { useStore } from '@/lib/store';
@@ -29,9 +29,9 @@ export default function ExerciseDetail() {
         <Heading>How to do it</Heading>
         <Body muted>{ex.setup}</Body>
         {ex.steps.map((s, i) => (
-          <Body key={s}>
-            {i + 1}. {s}
-          </Body>
+          <Bullet key={s} marker={`${i + 1}.`}>
+            {s}
+          </Bullet>
         ))}
       </Card>
     </Screen>
