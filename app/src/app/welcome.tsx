@@ -13,7 +13,7 @@ import { COLUMN, space, useLayout, usePalette } from '@/theme';
 
 const STEPS: [SFSymbol, string, string][] = [
   ['camera', 'Bring in your plan', 'Take a photo of the sheet your PT gave you.'],
-  ['checklist', 'Answer any questions', 'If a number on your sheet is hard to read, the app asks you which it is.'],
+  ['checklist', 'Answer any questions', 'If a number is hard to read, the app asks you.'],
   ['speaker.wave.2', 'Follow along', 'Watch each exercise while a voice counts your reps.'],
 ];
 
@@ -92,7 +92,9 @@ export default function Welcome() {
               maxWidth: COLUMN,
               alignSelf: 'center',
             }}>
-            <Text style={[styles.h1, { color: c.text }]}>Your PT’s exercise plan, turned into guided sessions</Text>
+            <Text maxFontSizeMultiplier={1.1} style={[styles.h1, { color: c.text }]}>
+              Your PT’s exercise plan, turned into guided sessions
+            </Text>
             <View style={{ gap: space.md }}>
               {STEPS.map(([icon, t, b], i) => (
                 <View key={t} style={styles.step}>
@@ -132,7 +134,7 @@ export default function Welcome() {
           />
           <Button title="Get started" onPress={() => router.push('/camera')} />
           <Body muted style={{ textAlign: 'center', fontSize: 15 }}>
-            No account needed. Your first guided session is free; after that it’s a subscription or pass.
+            No account needed. Your first session is free, then it’s a subscription or pass.
           </Body>
           <View style={styles.links}>
             <Button title={devToken ? 'I have an account (test)' : 'I have an account'} kind="plain" onPress={haveAccount} />
