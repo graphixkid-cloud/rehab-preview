@@ -1,4 +1,11 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import {
+  HankenGrotesk_400Regular,
+  HankenGrotesk_500Medium,
+  HankenGrotesk_600SemiBold,
+  HankenGrotesk_700Bold,
+  useFonts,
+} from '@expo-google-fonts/hanken-grotesk';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { LogBox, useColorScheme } from 'react-native';
@@ -14,7 +21,9 @@ LogBox.ignoreLogs(['Cannot connect to Expo CLI']);
 // The order follows the Figma "Patient flow": no account up front. Scan, check, first session free,
 // then save the plan with an account, reminders, sharing with the PT, and the paywall before session 2.
 function Routes() {
-  const { ready } = useStore();
+  const { ready: stored } = useStore();
+  const [fonts, fontError] = useFonts({ HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold, HankenGrotesk_700Bold });
+  const ready = stored && (fonts || !!fontError);
   const c = usePalette();
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();

@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, View, type TextProps as RNTextProps, type TextStyle, type ViewStyle } from 'react-native';
 
 import { radius, space, usePalette, type Palette } from '@/theme';
 
@@ -17,6 +17,21 @@ export function Screen({ children, footer }: { children: ReactNode; footer?: Rea
 }
 
 type TextProps = { children: ReactNode; style?: TextStyle; selectable?: boolean };
+
+// Hanken Grotesk, the test build's typeface. Custom fonts on iOS need one family per weight,
+// so the weight in the style picks the family. Use Text from here, not from react-native.
+const FAMILY: Record<string, string> = {
+  '400': 'HankenGrotesk_400Regular',
+  '500': 'HankenGrotesk_500Medium',
+  '600': 'HankenGrotesk_600SemiBold',
+  '700': 'HankenGrotesk_700Bold',
+};
+export function Text({ style, ...rest }: RNTextProps) {
+  const flat = StyleSheet.flatten(style) ?? {};
+  const w = String(flat.fontWeight ?? '400').replace('normal', '400').replace('bold', '700');
+  const fontFamily = FAMILY[w] ?? FAMILY[Number(w) >= 600 ? '700' : '400'];
+  return <RNText {...rest} style={[style, { fontFamily, fontWeight: undefined }]} />;
+}
 
 export function Title({ children, style }: TextProps) {
   const c = usePalette();
@@ -105,7 +120,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 30, fontWeight: '700', letterSpacing: -0.3 },
   heading: { fontSize: 19, fontWeight: '600' },
   body: { fontSize: 17, lineHeight: 24 },
-  button: { minHeight: 54, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md, borderCurve: 'continuous' },
+  button: { minHeight: 54, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md, borderCurve: 'continuous' },
   buttonText: { fontSize: 17, fontWeight: '600' },
   card: { borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, padding: space.md, gap: space.sm, borderCurve: 'continuous' },
   badge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill },

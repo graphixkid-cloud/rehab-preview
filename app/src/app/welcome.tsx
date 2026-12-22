@@ -3,10 +3,10 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { Alert, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Body, Button } from '@/components/ui';
+import { Body, Button, Text } from '@/components/ui';
 import { startSession } from '@/lib/api';
 import { useStore } from '@/lib/store';
 import { space, usePalette } from '@/theme';
@@ -55,10 +55,11 @@ export default function Welcome() {
             source={HERO[who][dark ? 'dark' : 'light']}
             style={StyleSheet.absoluteFill}
             contentFit="cover"
+            accessible
             contentPosition={{ left: '50%', top: '88%' }}
             accessibilityLabel={`${who === 'm' ? 'A man' : 'A woman'} lying on a mat at home, doing a knee exercise`}
           />
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { experimental_backgroundImage: `linear-gradient(180deg, transparent 62%, ${c.canvas} 100%)` }]} />
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { experimental_backgroundImage: `linear-gradient(180deg, ${c.canvas}00 62%, ${c.canvas} 100%)` }]} />
         </View>
         <View style={{ paddingHorizontal: space.lg, gap: space.lg, marginTop: -6 }}>
           <Text style={[styles.h1, { color: c.text }]}>Your PT’s exercise plan, turned into guided sessions</Text>

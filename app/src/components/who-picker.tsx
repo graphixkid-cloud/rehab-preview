@@ -1,4 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/components/ui';
 
 import { Thumb } from '@/components/demo';
 import { useLibrary } from '@/lib/library';
