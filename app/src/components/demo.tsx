@@ -8,11 +8,14 @@ import { useStore } from '@/lib/store';
 import { Badge } from './ui';
 import { radius, usePalette } from '@/theme';
 
+// Store builds (EXPO_PUBLIC_STORE_BUILD=1) show only PT-approved demos (Rick, 21 Dec). Test builds show every demo with a label.
+const STORE_BUILD = process.env.EXPO_PUBLIC_STORE_BUILD === '1';
+
 export function Demo({ exercise, height = 240 }: { exercise: LibraryExercise | undefined; height?: number }) {
   const dark = useColorScheme() === 'dark';
   const c = usePalette();
   const who = useStore().prefs.demonstrator;
-  const src = demoFor(exercise, dark, who);
+  const src = STORE_BUILD && exercise?.review.status !== 'approved' ? undefined : demoFor(exercise, dark, who);
   const player = useVideoPlayer(src?.video ? { uri: src.video, useCaching: true } : null, (p) => {
     p.loop = true;
     p.muted = true;
