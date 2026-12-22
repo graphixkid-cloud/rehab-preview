@@ -8,10 +8,9 @@ import { Body, Button, Screen, Title } from '@/components/ui';
 import { radius, space, usePalette } from '@/theme';
 
 const TIPS: [SFSymbol, string, string][] = [
-  ['rectangle.portrait', 'Lay the page flat', 'On a table works best. Smooth out any folds.'],
-  ['sun.max', 'Use good light', 'Daylight or a bright room. Avoid shine on the paper.'],
-  ['viewfinder', 'Fit the whole page', 'The camera finds the edges and takes the photo for you.'],
-  ['doc.on.doc', 'Scan every page', 'Two pages? Scan both before you tap Save.'],
+  ['rectangle.portrait', 'Lay the page flat', 'On a table, with folds smoothed out.'],
+  ['sun.max', 'Use good light', 'A bright room, no shine on the paper.'],
+  ['viewfinder', 'Fit the whole page', 'The camera finds the edges for you.'],
 ];
 
 export default function CameraIntro() {
@@ -21,6 +20,9 @@ export default function CameraIntro() {
       footer={
         <>
           <Button title="Scan my sheet" onPress={() => router.push({ pathname: '/scan', params: { go: 'scan' } })} />
+          <Body muted style={{ textAlign: 'center', fontSize: 14 }}>
+            Your phone asks for camera access the first time.
+          </Body>
           <Button title="Choose photos I already took" kind="plain" onPress={() => router.push({ pathname: '/scan', params: { go: 'photos' } })} />
         </>
       }>
@@ -42,7 +44,7 @@ export default function CameraIntro() {
       </View>
 
       <Title>Scan your exercise sheet</Title>
-      <Body>The app reads the exercises and the numbers your PT wrote, even handwriting.</Body>
+      <Body>The app reads the exercises and numbers your PT wrote, even handwriting. Scan every page.</Body>
 
       <View style={{ gap: space.md }}>
         {TIPS.map(([icon, t, b]) => (
@@ -63,7 +65,7 @@ export default function CameraIntro() {
       <View style={styles.tip}>
         <SymbolView name="lock.fill" size={16} tintColor={c.text2} style={{ marginTop: 3 }} />
         <Body muted style={{ flex: 1, fontSize: 15, lineHeight: 21 }}>
-          Photos are used only to set up your plan. You choose what, if anything, your PT sees. Your phone asks once for camera access.
+          Photos are used only to set up your plan.
         </Body>
       </View>
     </Screen>
@@ -71,8 +73,8 @@ export default function CameraIntro() {
 }
 
 const styles = StyleSheet.create({
-  stage: { height: 200, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', borderCurve: 'continuous', overflow: 'hidden' },
-  paperWrap: { width: 120, height: 156, transform: [{ rotate: '-4deg' }] },
+  stage: { height: 190, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', borderCurve: 'continuous', overflow: 'hidden' },
+  paperWrap: { width: 116, height: 142, transform: [{ rotate: '-4deg' }] },
   paper: { width: '100%', height: '100%', borderRadius: 4, boxShadow: '0 6px 16px rgba(0,0,0,0.18)' },
   corner: { position: 'absolute', width: 26, height: 26, borderRadius: 4 },
   tip: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
