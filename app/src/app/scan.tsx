@@ -241,7 +241,9 @@ export default function Scan() {
               accessibilityRole="button"
               onPress={() => pickAnswer(o)}
               style={[styles.answer, { borderColor: answers[q] === o ? c.accent : c.border, backgroundColor: c.surface }]}>
-              <Body style={{ fontWeight: '600', fontSize: 19 }}>{o === 'each' ? 'Each side' : o.charAt(0).toUpperCase() + o.slice(1)}</Body>
+              <Body style={{ fontWeight: '600', fontSize: 19 }}>
+                {o.trim().toLowerCase() === 'each' ? 'Each side' : o.charAt(0).toUpperCase() + o.slice(1)}
+              </Body>
             </Pressable>
           ))}
         <Button title="I’m not sure. Ask my PT" kind="plain" onPress={() => pickAnswer(NOT_SURE)} />

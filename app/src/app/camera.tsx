@@ -20,9 +20,12 @@ export default function CameraIntro() {
       footer={
         <>
           <Button title="Scan my sheet" onPress={() => router.push({ pathname: '/scan', params: { go: 'scan' } })} />
-          <Body muted style={{ textAlign: 'center', fontSize: 14 }}>
-            Your phone asks for camera access the first time.
-          </Body>
+          <View style={styles.tip}>
+            <SymbolView name="lock.fill" size={14} tintColor={c.text2} style={{ marginTop: 3 }} />
+            <Body muted style={{ flex: 1, fontSize: 14, lineHeight: 19 }}>
+              Your photo is read by Claude, an AI from Anthropic, only to set up your plan. MendPace doesn’t keep it.
+            </Body>
+          </View>
           <Button title="Choose photos I already took" kind="plain" onPress={() => router.push({ pathname: '/scan', params: { go: 'photos' } })} />
         </>
       }>
@@ -60,14 +63,6 @@ export default function CameraIntro() {
             </View>
           </View>
         ))}
-      </View>
-
-      <View style={styles.tip}>
-        <SymbolView name="lock.fill" size={16} tintColor={c.text2} style={{ marginTop: 3 }} />
-        <Body muted style={{ flex: 1, fontSize: 15, lineHeight: 21 }}>
-          Your photo is sent securely to MendPace and read by Claude, an AI from Anthropic. It’s used only to set up your plan, and MendPace doesn’t keep it
-          after reading.
-        </Body>
       </View>
     </Screen>
   );

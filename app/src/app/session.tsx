@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View, ScrollView } from 'react-native';
+import { Alert, Pressable, StyleSheet, View, ScrollView, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
@@ -76,6 +76,7 @@ export default function SessionPlayer() {
   useKeepAwake();
   const c = usePalette();
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
   const lib = useLibrary();
   const store = useStore();
   const { plan, prefs, logSession, logs, setPrefs } = store;
@@ -384,7 +385,7 @@ export default function SessionPlayer() {
     const calm = seg.kind === 'rest' || seg.kind === 'ready' || seg.kind === 'switch';
     body = (
       <View style={{ flex: 1, gap: space.md }}>
-        <Demo exercise={ex} height={230} />
+        <Demo exercise={ex} height={fontScale > 1.3 ? 150 : 230} />
         <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }} accessibilityLiveRegion="polite">
           {seg.kind === 'free' ? (
@@ -403,7 +404,7 @@ export default function SessionPlayer() {
           )}
           <Text style={{ fontSize: 28, fontWeight: '700', color: c.text, textAlign: 'center' }}>{paused ? 'Paused' : word}</Text>
           <Body muted style={{ textAlign: 'center' }}>
-            {paused ? `Paused · ${timeLeft}${seg.kind === 'timed' ? '' : ' seconds'} left. Tap Resume when ready.` : sub || ' '}
+            {paused ? `${timeLeft}${seg.kind === 'timed' ? '' : left === 1 ? ' second' : ' seconds'} left` : sub || ' '}
           </Body>
         </View>
       </View>
@@ -466,11 +467,9 @@ export default function SessionPlayer() {
           {done.length} of {list.length} exercises done
           {skipped.length ? `, ${skipped.length} skipped` : ''}.
         </Body>
-        {painBefore != null || painAfter != null ? (
-          <Body muted style={{ textAlign: 'center' }}>
-            Pain {painBefore ?? 'not rated'} before, {painAfter ?? 'not rated'} after.
-          </Body>
-        ) : null}
+        <Body muted style={{ textAlign: 'center' }}>
+          {painBefore == null && painAfter == null ? 'Pain not rated.' : `Pain ${painBefore ?? 'not rated'} before, ${painAfter ?? 'not rated'} after.`}
+        </Body>
         <Body muted style={{ textAlign: 'center' }}>
           {!done.length
             ? ''

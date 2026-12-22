@@ -50,7 +50,7 @@ export async function loadProducts(): Promise<Product[]> {
       price: monthly ? `${pkg.product.priceString} / month` : pkg.product.priceString,
       detail: monthly
         ? `${trial ? `${trial} days free, then ` : ''}${pkg.product.priceString} a month. Renews automatically until you cancel.`
-        : 'One payment for 6 months. No renewal.',
+        : '6 months of guided sessions for one payment. Doesn’t renew.',
       trialDays: trial,
       pkg,
     } satisfies Product;
