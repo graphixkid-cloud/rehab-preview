@@ -70,7 +70,9 @@ export default function SessionPlayer() {
   const big = fontScale > 1.3;
   // Bigger demo and timer on iPad; iPad landscape puts the demo beside the instructions or the timer.
   const demoH = tablet ? Math.min(510, height * (split ? 0.54 : 0.46)) : big ? 190 : wide ? height * 0.36 : 230;
-  const ringSize = tablet ? 220 : big ? 120 : 150;
+  // Slightly larger text on a phone: a little less demo and ring, so the rep count stays above the buttons.
+  const snug = !tablet && fontScale > 1.1;
+  const ringSize = tablet ? 220 : big ? 120 : snug ? 130 : 150;
   const lib = useLibrary();
   const store = useStore();
   const { plan, prefs, logSession, logs, setPrefs } = store;
@@ -437,7 +439,7 @@ export default function SessionPlayer() {
     const between = seg.kind === 'ready' || seg.kind === 'rest' || seg.kind === 'switch';
     const sub = [
       between && seg.kind === 'rest' && seg.set > 1 ? `Set ${seg.set - 1} done. Next: set ${seg.set} of ${seg.sets}` : null,
-      between && seg.kind === 'ready' && seg.reps ? `${seg.reps} reps, starting soon` : null,
+      between && seg.kind === 'ready' && seg.reps ? `${seg.reps} ${seg.reps === 1 ? 'rep' : 'reps'}, starting soon` : null,
       !between && seg.reps ? `Rep ${seg.rep} of ${seg.reps}` : null,
       !between && seg.sets > 1 ? `Set ${seg.set} of ${seg.sets}` : null,
       seg.side
@@ -470,14 +472,14 @@ export default function SessionPlayer() {
         showsVerticalScrollIndicator={false}>
         {split ? (
           <View style={{ width: '55%', gap: space.md }}>
-            <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
-            <Demo exercise={ex} height={demoH} />
+            <Title style={{ fontSize: snug ? 25 : 28 }}>{nameOf(cur, ex)}</Title>
+            <Demo exercise={ex} height={snug && !big && !wide ? 220 : demoH} />
             {fromSheet}
           </View>
         ) : (
           <>
-            <Demo exercise={ex} height={demoH} />
-            <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
+            <Demo exercise={ex} height={snug && !big && !wide ? 220 : demoH} />
+            <Title style={{ fontSize: snug ? 25 : 28 }}>{nameOf(cur, ex)}</Title>
             {fromSheet}
           </>
         )}
@@ -489,7 +491,7 @@ export default function SessionPlayer() {
                 style={[
                   styles.big,
                   { color: calm ? c.accent : c.text },
-                  { fontSize: Math.min(64, ringSize * (seg.kind === 'timed' ? 0.27 : big ? 0.36 : 1)) },
+                  { fontSize: Math.min(64, ringSize * (seg.kind === 'timed' ? 0.27 : big || snug ? 0.36 : 1)) },
                 ]}>
                 {timeLeft}
               </Text>
@@ -632,16 +634,25 @@ export default function SessionPlayer() {
         </View>
         {body}
         {footer ? (
-          <View style={{ gap: space.xs, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
-            {undo && (phase === 'prep' || phase === 'painAfter') ? (
-              <View style={[styles.undo, { backgroundColor: c.text }]} accessibilityLiveRegion="polite">
-                <Text style={{ flex: 1, fontSize: 17, color: c.canvas }}>{nameOf(list[undo.i], lib?.[list[undo.i].libraryId ?? ''])} skipped</Text>
-                <Pressable accessibilityRole="button" accessibilityLabel="Undo skip" onPress={undoSkip} hitSlop={8} style={styles.undoBtn}>
-                  <Text style={{ fontSize: 17, fontWeight: '700', color: c.canvas, textDecorationLine: 'underline' }}>Undo</Text>
-                </Pressable>
-              </View>
-            ) : null}
-            {footer}
+          <View style={{ paddingTop: phase === 'run' ? 0 : space.sm }}>
+            {/* Text that scrolls under the buttons fades out here instead of being cut off at the button's edge. */}
+            {phase === 'run' ? null : (
+              <View
+                pointerEvents="none"
+                style={[styles.fade, { experimental_backgroundImage: `linear-gradient(180deg, ${c.canvas}00 0%, ${c.canvas} 100%)` }]}
+              />
+            )}
+            <View style={{ gap: space.xs, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
+              {undo && (phase === 'prep' || phase === 'painAfter') ? (
+                <View style={[styles.undo, { backgroundColor: c.text }]} accessibilityLiveRegion="polite">
+                  <Text style={{ flex: 1, fontSize: 17, color: c.canvas }}>{nameOf(list[undo.i], lib?.[list[undo.i].libraryId ?? ''])} skipped</Text>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Undo skip" onPress={undoSkip} hitSlop={8} style={styles.undoBtn}>
+                    <Text style={{ fontSize: 17, fontWeight: '700', color: c.canvas, textDecorationLine: 'underline' }}>Undo</Text>
+                  </Pressable>
+                </View>
+              ) : null}
+              {footer}
+            </View>
           </View>
         ) : null}
       </View>
@@ -739,6 +750,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderCurve: 'continuous',
   },
+  // Reaches over the gap between the page and the buttons.
+  fade: { position: 'absolute', left: 0, right: 0, top: -space.sm - space.lg, height: space.lg + space.sm },
   undoBtn: { minHeight: 48, paddingHorizontal: space.md, justifyContent: 'center' },
   scale: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, maxWidth: 6 * 44 + 5 * 6 },
   dot: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
