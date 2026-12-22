@@ -18,9 +18,10 @@ import { radius, space, usePalette } from '@/theme';
 const MAX_PAGES = 4;
 type Phase = 'start' | 'reading' | 'unreadable' | 'notplan' | 'question' | 'check';
 
+// Only when every exercise that names a side names the same one; mixed sheets must ask.
 function usualSide(list: { side: Side | null }[]): Side | null {
-  const sided = list.map((e) => e.side).filter((x): x is Side => x != null);
-  return [...new Set(sided)].sort((a, b) => sided.filter((x) => x === b).length - sided.filter((x) => x === a).length)[0] ?? null;
+  const sides = new Set(list.map((e) => e.side).filter((x): x is Side => x != null));
+  return sides.size === 1 ? [...sides][0] : null;
 }
 
 const CHANGE: Record<Change, { label: string; kind: 'ok' | 'warn' | 'bad' | 'info' }> = {
@@ -236,7 +237,7 @@ export default function Scan() {
       {needsSide ? (
         <Card>
           <Heading>Which side is this plan for?</Heading>
-          {usualSide(draft.exercises) ? <Body muted style={{ fontSize: 15 }}>Some exercises don’t say. We picked the side the others use.</Body> : null}
+          {usualSide(draft.exercises) ? <Body muted style={{ fontSize: 15 }}>Some exercises don’t say. The others say this side, so it’s picked. Change it if that’s wrong.</Body> : null}
           <View style={styles.chips}>
             {(['left', 'right', 'both'] as Side[]).map((s) => {
               const on = sidePick === s;
