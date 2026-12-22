@@ -245,7 +245,7 @@ export default function Scan() {
   // P07 · Check your plan.
   const missing = result.totalPages && result.totalPages > pages.length ? result.totalPages - pages.length : 0;
   const draft = buildPlan(result, answers);
-  const needsSide = draft.exercises.some((e) => e.side == null) && draft.exercises.length > 0;
+  const needsSide = draft.exercises.some((e) => e.side == null && !unsure(e));
   // Exercises that name a side suggest the answer for the ones that don't.
   const sidePick = side ?? usualSide(draft.exercises);
   const shown = sidePick ? { ...draft, exercises: draft.exercises.map((e) => (e.side == null && !unsure(e) ? { ...e, side: sidePick } : e)) } : draft;

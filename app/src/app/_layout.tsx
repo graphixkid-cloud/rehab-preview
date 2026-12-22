@@ -16,7 +16,7 @@ import { usePalette } from '@/theme';
 SplashScreen.preventAutoHideAsync();
 // Dev builds only: the live-reload socket to Metro fails on Rick's Mac and its banner covers the tab bar.
 // Reloading the app still picks up new code. Other warnings still show.
-LogBox.ignoreLogs(['Cannot connect to Expo CLI']);
+LogBox.ignoreLogs(['Cannot connect to Expo CLI', 'Sending `onAnimatedValueUpdate` with no listeners registered']);
 
 // The order follows the Figma "Patient flow": no account up front. Scan, check, first session free,
 // then save the plan with an account, reminders, sharing with the PT, and the paywall before session 2.
