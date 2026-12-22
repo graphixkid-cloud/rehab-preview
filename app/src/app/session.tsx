@@ -67,8 +67,16 @@ function PainScale({ value, onPick }: { value: number | null; onPick(n: number):
 
 const nameOf = (e: PlanExercise, ex?: LibraryExercise) => ex?.name ?? e.sheetName;
 
+// The dose read aloud, worded like the recorded clips ("10 reps, holding 5 seconds each.") so the coach's voice can say it.
+function spokenDose(e: PlanExercise) {
+  const simple = e.reps && !e.durationSeconds && !(e.sets && e.sets > 1) && (!e.holdSeconds || e.holdSeconds < 60);
+  if (!simple) return doseLabel(e) || e.doseAsWritten;
+  const hold = e.holdSeconds ? `, holding ${e.holdSeconds} second${e.holdSeconds === 1 ? '' : 's'} each` : '';
+  return `${e.reps} rep${e.reps === 1 ? '' : 's'}${hold}`;
+}
+
 function prepLines(e: PlanExercise, ex: LibraryExercise | undefined, prevName: string | null) {
-  const dose = doseLabel(e) || e.doseAsWritten;
+  const dose = spokenDose(e);
   return [
     prevName ? `${prevName} done. Well done. Next:` : null,
     `${nameOf(e, ex)}.`,

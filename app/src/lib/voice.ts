@@ -1,9 +1,22 @@
-// The coach's voice. Recorded clips (the same voice as the test build) when the words match one exactly,
-// otherwise the iPhone's own voice. A new line always cuts off the one before it.
+// The coach's voice. Recorded clips (the same voice as the test build) when the words match one,
+// otherwise the iPhone's own voice. One block of lines never mixes the two voices (Rick, 22 Dec): if any line
+// in it has no clip, the whole block uses the iPhone's voice. A new line always cuts off the one before it.
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import * as Speech from 'expo-speech';
 
 import { CLIPS } from './voice-clips';
+
+// Lenient match, so small wording changes don't lose the recording: case, punctuation, and "operated"/"working" are ignored.
+const norm = (t: string) =>
+  t
+    .toLowerCase()
+    .replace(/’/g, "'")
+    .replace(/\b(operated|working) /g, '')
+    .replace(/[^a-z0-9' ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+const BY_NORM = new Map(Object.keys(CLIPS).map((k) => [norm(k), k]));
+const clipKey = (t: string) => (CLIPS[t] ? t : BY_NORM.get(norm(t)));
 
 let ready = false;
 let token = 0;
@@ -46,13 +59,16 @@ export async function say(what: string | (string | false | null | undefined)[], 
   const parts = (Array.isArray(what) ? what : [what]).filter((p): p is string => !!p);
   hush();
   const mine = token;
-  for (const part of parts) {
+  const keys = parts.map(clipKey);
+  const recorded = keys.every(Boolean);
+  for (const [n, part] of parts.entries()) {
     if (mine !== token) return;
-    if (CLIPS[part]) {
-      const p = player(part);
+    const key = recorded ? keys[n] : undefined;
+    if (key) {
+      const p = player(key);
       await p.seekTo(0);
       p.play();
-      await wait(CLIPS[part].secs * 1000 + (opts.gap ?? 120));
+      await wait(CLIPS[key].secs * 1000 + (opts.gap ?? 120));
     } else {
       await new Promise<void>((done) =>
         Speech.speak(part, { language: 'en-GB', rate: 0.95, onDone: () => done(), onStopped: () => done(), onError: () => done() }),
