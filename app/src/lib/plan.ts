@@ -47,8 +47,7 @@ export type Plan = {
   savedAt: string;
 };
 
-export const keyOf = (e: { libraryId: string | null; sheetName: string }) =>
-  e.libraryId ?? 'sheet:' + e.sheetName.trim().toLowerCase();
+export const keyOf = (e: { libraryId: string | null; sheetName: string }) => e.libraryId ?? 'sheet:' + e.sheetName.trim().toLowerCase();
 
 const SIDES: Record<string, Side> = {
   left: 'left',
@@ -59,28 +58,68 @@ const SIDES: Record<string, Side> = {
   each: 'each',
 };
 
-/** "How long should you hold?" + "10 seconds" sets the hold. Returns false when the answer isn't a single number for a known field. */
-const numberOf = (a: string) => {
+/** Library exercises done with both legs or arms at once (or alternating): they never take one side. */
+export const TWO_SIDED = new Set([
+  'p-ankle',
+  'squat',
+  'sts',
+  'wall',
+  'bridge',
+  'bike',
+  'smarch',
+  'march',
+  'glute',
+  'ptilt',
+  'ltr',
+  'chin',
+  'rolls',
+  'blade',
+  'shift',
+  'cane',
+  'wand',
+  'pulley',
+]);
+export const isTwoSided = (e: { libraryId: string | null }) => !!e.libraryId && TWO_SIDED.has(e.libraryId);
+
+/**
+ * Reads one number for a field out of an answer, or null when it isn't one clear value:
+ * a range ("10-15", "10 or 15"), a weekly schedule ("3 times a week"), or a time with no unit we can tell.
+ * Times are stored in seconds.
+ */
+export function valueFor(field: QuestionField, question: string, answer: string): number | null {
+  const a = answer.toLowerCase();
+  if (/\d\s*(-|–|—|to|or)\s*\d/.test(a)) return null;
   const m = a.match(/^\s*(\d+(?:\.\d+)?)\b/);
-  return m ? Number(m[1]) : null;
-};
+  if (!m) return null;
+  const n = Number(m[1]);
+  if (field === 'timesPerDay') return /week|other day|every \d+ days|month/.test(a) ? null : n;
+  if (field === 'holdSeconds' || field === 'durationSeconds') {
+    if (/\bmin/.test(a)) return n * 60;
+    if (/\bsec|\bs\b/.test(a)) return n;
+    const q = question.toLowerCase();
+    if (/\bmin/.test(q) && !/\bsec/.test(q)) return n * 60;
+    if (/\bsec/.test(q) && !/\bmin/.test(q)) return n;
+    return null;
+  }
+  return /week|month/.test(a) ? null : n;
+}
 
 /** Older replies without a field: fill a value only when the answer and question point at exactly one. */
 function applyNumber(ex: SheetExercise, question: string, answer: string): boolean {
-  const n = numberOf(answer);
-  if (n == null || !/^\s*\d+(?:\.\d+)?\s*[a-z ]*$/i.test(answer)) return false;
+  if (!/^\s*\d+(?:\.\d+)?\s*[a-z ]*$/i.test(answer)) return false;
   const text = `${question} ${answer}`.toLowerCase();
-  const hits: [keyof SheetExercise, boolean][] = [
+  const hits: [Exclude<QuestionField, 'side' | 'other'>, boolean][] = [
     ['holdSeconds', /hold|second|\bsec\b/.test(text)],
     ['sets', /\bsets?\b/.test(text)],
     ['reps', /\breps?\b|repetition/.test(text)],
     ['timesPerDay', /a day|per day|daily/.test(text)],
-    ['durationSeconds', /minute|\bmin\b/.test(text)],
+    ['durationSeconds', /minute|\bmin\b/.test(text) && !/hold/.test(text)],
   ];
   const named = hits.filter(([, hit]) => hit);
   if (named.length !== 1) return false;
-  const key = named[0][0] as 'holdSeconds' | 'sets' | 'reps' | 'timesPerDay' | 'durationSeconds';
-  ex[key] = key === 'durationSeconds' ? n * 60 : n;
+  const v = valueFor(named[0][0], question, answer);
+  if (v == null) return false;
+  ex[named[0][0]] = v;
   return true;
 }
 
@@ -120,28 +159,33 @@ export function applyAnswers(result: SheetResult, answers: Record<number, string
         ? [list[q.exerciseIndex]]
         : q.appliesTo?.length
           ? q.appliesTo.map((n) => list[n]).filter(Boolean)
-          : field && field !== 'other'
-            ? list.filter((ex) => ex[field] == null)
-            : [];
+          : field === 'side'
+            ? list.filter((ex) => ex.side == null && !isTwoSided(ex))
+            : field && field !== 'other'
+              ? list.filter((ex) => ex[field] == null)
+              : [];
     if (isUnsure(a)) {
       // Keep what was asked, so the patient knows what to bring up with their PT.
-      for (const ex of targets) note(ex, `${NOT_SURE}: ${q.question}`);
+      for (const ex of targets) if (!(field === 'side' && isTwoSided(ex))) note(ex, `${NOT_SURE}: ${q.question}`);
       return;
     }
     for (const ex of targets) {
+      if (field === 'side' && isTwoSided(ex)) continue;
       if (field === 'side') {
         const side = sideOf(a);
         if (side) ex.side = side;
         else note(ex, `${q.question} ${a}`);
       } else if (field && field !== 'other') {
-        const n = numberOf(a);
-        if (n == null) note(ex, `${q.question} ${a}`);
-        else ex[field] = field === 'durationSeconds' && /min/i.test(a) ? n * 60 : n;
+        const v = valueFor(field, q.question, a);
+        if (v == null) note(ex, `${q.question} ${a}`);
+        else ex[field] = v;
       } else if (!q.field && applyNumber(ex, q.question, a)) {
         // Older replies without a field: only when the question names exactly one value.
       } else note(ex, `${q.question} ${a}`);
     }
   });
+  // Two-leg moves (mini squats, the bike) are always both sides, whatever the sheet or answers say.
+  for (const ex of list) if (isTwoSided(ex) && ex.side == null) ex.side = 'both';
   return list;
 }
 
@@ -238,4 +282,3 @@ export function sessionExercises(list: PlanExercise[], k: number, n: number) {
     return Array.from({ length: t }, (_, j) => Math.round((j * (n - 1)) / Math.max(1, t - 1))).includes(k);
   });
 }
-

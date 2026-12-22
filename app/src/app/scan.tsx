@@ -10,7 +10,7 @@ import { Reading } from '@/components/reading';
 import { Badge, Body, Bullet, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
 import { readSheet, type ApiError } from '@/lib/api';
 import { useLibrary } from '@/lib/library';
-import { buildPlan, diffPlans, doseLabel, type Change, type SheetResult, type Side, isUnsure, NOT_SURE } from '@/lib/plan';
+import { buildPlan, diffPlans, doseLabel, type Change, type SheetResult, type Side, isUnsure, isTwoSided, NOT_SURE } from '@/lib/plan';
 import { canScan, pickPhotos, scanPages, type Page } from '@/lib/scan';
 import { useStore } from '@/lib/store';
 import { radius, space, usePalette } from '@/theme';
@@ -19,8 +19,13 @@ const MAX_PAGES = 4;
 type Phase = 'start' | 'reading' | 'unreadable' | 'notplan' | 'question' | 'check';
 
 // Only when every exercise that names a side names the same one; mixed sheets must ask.
-function usualSide(list: { side: Side | null }[]): Side | null {
-  const sides = new Set(list.map((e) => e.side).filter((x): x is Side => x != null));
+function usualSide(list: { side: Side | null; libraryId: string | null }[]): Side | null {
+  const sides = new Set(
+    list
+      .filter((e) => !isTwoSided(e))
+      .map((e) => e.side)
+      .filter((x): x is Side => x != null),
+  );
   return sides.size === 1 ? [...sides][0] : null;
 }
 
@@ -228,15 +233,17 @@ export default function Scan() {
         {name ? <Title>{name}</Title> : null}
         <Body>{item.question}</Body>
         <Body muted>Tap the one your PT meant:</Body>
-        {item.options.filter((o) => !isUnsure(o)).map((o) => (
-          <Pressable
-            key={o}
-            accessibilityRole="button"
-            onPress={() => pickAnswer(o)}
-            style={[styles.answer, { borderColor: answers[q] === o ? c.accent : c.border, backgroundColor: c.surface }]}>
-            <Body style={{ fontWeight: '600', fontSize: 19 }}>{o}</Body>
-          </Pressable>
-        ))}
+        {item.options
+          .filter((o) => !isUnsure(o))
+          .map((o) => (
+            <Pressable
+              key={o}
+              accessibilityRole="button"
+              onPress={() => pickAnswer(o)}
+              style={[styles.answer, { borderColor: answers[q] === o ? c.accent : c.border, backgroundColor: c.surface }]}>
+              <Body style={{ fontWeight: '600', fontSize: 19 }}>{o}</Body>
+            </Pressable>
+          ))}
         <Button title="I’m not sure. Ask my PT" kind="plain" onPress={() => pickAnswer(NOT_SURE)} />
         {q > 0 ? <Button title="Back" kind="plain" onPress={() => setQ(q - 1)} /> : null}
       </Screen>
