@@ -266,6 +266,7 @@ export default function Scan() {
 
   return (
     <Screen
+      key="check"
       footer={
         <>
           <Button

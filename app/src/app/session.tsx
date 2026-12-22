@@ -23,6 +23,13 @@ const PAIN_STOP = 7;
 
 type Phase = 'intro' | 'stop' | 'prep' | 'run' | 'painAfter' | 'done';
 
+// The library is written for the operated side. When the plan says both or each side, "operated" would contradict it.
+function forSide(ex: LibraryExercise | undefined, side: string | null | undefined): LibraryExercise | undefined {
+  if (!ex || (side !== 'both' && side !== 'each')) return ex;
+  const fix = (t: string) => t.replace(/\boperated\b/g, 'working');
+  return { ...ex, setup: fix(ex.setup), steps: ex.steps.map(fix), script: fix(ex.script) };
+}
+
 function PainScale({ value, onPick }: { value: number | null; onPick(n: number): void }) {
   const c = usePalette();
   return (
@@ -107,7 +114,7 @@ export default function SessionPlayer() {
   }, [prefs.voice]);
 
   const cur = list[i];
-  const ex = cur ? lib?.[cur.libraryId ?? ''] : undefined;
+  const ex = cur ? forSide(lib?.[cur.libraryId ?? ''], cur.side) : undefined;
   const segs = timelines[i] ?? [];
   const seg: Seg | undefined = segs[k];
   const lift = !!seg && segs.some((s) => s.kind === 'hold');
@@ -129,7 +136,7 @@ export default function SessionPlayer() {
     setPaused(false);
     setPhase('prep');
     const e = list[n];
-    say(prepLines(e, lib?.[e.libraryId ?? ''], prevName));
+    say(prepLines(e, forSide(lib?.[e.libraryId ?? ''], e.side), prevName));
   }
 
   function finishExercise(wasDone: boolean) {
@@ -385,7 +392,7 @@ export default function SessionPlayer() {
     const calm = seg.kind === 'rest' || seg.kind === 'ready' || seg.kind === 'switch';
     body = (
       <View style={{ flex: 1, gap: space.md }}>
-        <Demo exercise={ex} height={fontScale > 1.3 ? 150 : 230} />
+        <Demo exercise={ex} height={fontScale > 1.3 ? 190 : 230} />
         <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }} accessibilityLiveRegion="polite">
           {seg.kind === 'free' ? (

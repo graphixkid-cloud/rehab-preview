@@ -28,18 +28,25 @@ export function Demo({ exercise, height = 240 }: { exercise: LibraryExercise | u
       </View>
     );
   }
+  // Short demos (large text) show the whole frame, with the review label under the picture instead of over it.
+  const small = height < 220;
+  const fit = small ? 'contain' : 'cover';
+  const unchecked = exercise?.review.status !== 'approved';
   return (
-    <View style={[styles.box, { height, backgroundColor: c.surfaceAlt }]}>
-      {src.video ? (
-        <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
-      ) : (
-        <Image source={src.poster} style={StyleSheet.absoluteFill} contentFit="cover" />
-      )}
-      {exercise?.review.status !== 'approved' ? (
-        <View style={styles.tag}>
-          <Badge label="Demo not yet checked by a PT" kind="warn" />
-        </View>
-      ) : null}
+    <View style={{ gap: 6 }}>
+      <View style={[styles.box, { height, backgroundColor: c.surfaceAlt }]}>
+        {src.video ? (
+          <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={fit} nativeControls={false} />
+        ) : (
+          <Image source={src.poster} style={StyleSheet.absoluteFill} contentFit={fit} />
+        )}
+        {unchecked && !small ? (
+          <View style={styles.tag}>
+            <Badge label="Demo not yet checked by a PT" kind="warn" />
+          </View>
+        ) : null}
+      </View>
+      {unchecked && small ? <Badge label="Demo not yet checked by a PT" kind="warn" /> : null}
     </View>
   );
 }
