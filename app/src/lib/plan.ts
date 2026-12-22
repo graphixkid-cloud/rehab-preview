@@ -152,3 +152,13 @@ export function steps(e: PlanExercise) {
     bothSides: e.side === 'each',
   };
 }
+
+/** Which exercises go in session k of n: an exercise done t times a day joins the first t sessions spread over the day. */
+export function sessionExercises(list: PlanExercise[], k: number, n: number) {
+  return list.filter((e) => {
+    const t = Math.min(n, e.timesPerDay ?? 2);
+    if (t >= n) return true;
+    return Array.from({ length: t }, (_, j) => Math.round((j * (n - 1)) / Math.max(1, t - 1))).includes(k);
+  });
+}
+

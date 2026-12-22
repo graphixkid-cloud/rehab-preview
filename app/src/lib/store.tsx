@@ -5,6 +5,7 @@ import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { configure, hasAccess } from './purchases';
+import type { Pace } from './pacing';
 import { cancelReminders } from './reminders';
 import { todayKey, type Plan } from './plan';
 
@@ -13,8 +14,16 @@ type Access = { kind: 'none' } | { kind: 'trial' | 'monthly' | 'pass'; since: st
 export type SessionLog = { date: string; at: string; done: number; skipped: number; painBefore: number | null; painAfter: number | null };
 
 export type Demonstrator = 'w' | 'm';
-export type Prefs = { demonstrator: Demonstrator; whoDone: boolean; dayDone: boolean; times: string[]; reminders: boolean };
-const DEFAULT_PREFS: Prefs = { demonstrator: 'w', whoDone: false, dayDone: false, times: [], reminders: false };
+export type Prefs = {
+  demonstrator: Demonstrator;
+  whoDone: boolean;
+  dayDone: boolean;
+  times: string[];
+  reminders: boolean;
+  pace: Pace;
+  voice: boolean;
+};
+const DEFAULT_PREFS: Prefs = { demonstrator: 'w', whoDone: false, dayDone: false, times: [], reminders: false, pace: 'normal', voice: true };
 
 type State = {
   ready: boolean;

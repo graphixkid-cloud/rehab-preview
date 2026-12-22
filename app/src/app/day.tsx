@@ -5,21 +5,12 @@ import { ActionSheetIOS, Alert, Pressable, StyleSheet, Switch, View } from 'reac
 
 import { Body, Button, Card, Heading, Screen, Title } from '@/components/ui';
 import { useLibrary } from '@/lib/library';
-import { dueOn, sessionsPerDay, type PlanExercise } from '@/lib/plan';
+import { dueOn, sessionExercises, sessionsPerDay, type PlanExercise } from '@/lib/plan';
 import { cancelReminders, scheduleReminders, suggestedTimes } from '@/lib/reminders';
 import { useStore } from '@/lib/store';
 import { radius, space, usePalette } from '@/theme';
 
 const CHOICES = ['6:00 am', '7:00 am', '8:00 am', '9:00 am', '10:30 am', '12:00 pm', '1:00 pm', '3:30 pm', '5:00 pm', '6:00 pm', '7:30 pm', '9:00 pm'];
-
-/** Which exercises go in session k of n: an exercise done t times a day joins the first t sessions spread over the day. */
-export function sessionExercises(list: PlanExercise[], k: number, n: number) {
-  return list.filter((e) => {
-    const t = Math.min(n, e.timesPerDay ?? 2);
-    if (t >= n) return true;
-    return Array.from({ length: t }, (_, j) => Math.round((j * (n - 1)) / Math.max(1, t - 1))).includes(k);
-  });
-}
 
 function why(list: PlanExercise[]) {
   const freq = new Map<number, number>();

@@ -56,7 +56,9 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-audio",
+      "./plugins/no-push.js"
     ],
     "experiments": {
       "typedRoutes": true,
