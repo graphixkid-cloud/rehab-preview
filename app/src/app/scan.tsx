@@ -24,6 +24,9 @@ function usualSide(list: { side: Side | null }[]): Side | null {
   return sides.size === 1 ? [...sides][0] : null;
 }
 
+// "I'm not sure. Ask my PT": never fill in a side for that exercise.
+const unsure = (e: { notes?: string | null }) => !!e.notes?.includes('Not sure, ask my PT');
+
 const CHANGE: Record<Change, { label: string; kind: 'ok' | 'warn' | 'bad' | 'info' }> = {
   new: { label: 'New', kind: 'ok' },
   changed: { label: 'Changed', kind: 'warn' },
@@ -121,7 +124,7 @@ export default function Scan() {
     const first = !plan;
     const next = buildPlan(result, answers);
     const fill = side ?? usualSide(next.exercises);
-    if (fill) next.exercises = next.exercises.map((e) => (e.side == null ? { ...e, side: fill } : e));
+    if (fill) next.exercises = next.exercises.map((e) => (e.side == null && !unsure(e) ? { ...e, side: fill } : e));
     await savePlan(next);
     if (first) router.replace('/setup');
     else router.dismissTo('/');
@@ -245,7 +248,7 @@ export default function Scan() {
   const needsSide = draft.exercises.some((e) => e.side == null) && draft.exercises.length > 0;
   // Exercises that name a side suggest the answer for the ones that don't.
   const sidePick = side ?? usualSide(draft.exercises);
-  const shown = sidePick ? { ...draft, exercises: draft.exercises.map((e) => (e.side == null ? { ...e, side: sidePick } : e)) } : draft;
+  const shown = sidePick ? { ...draft, exercises: draft.exercises.map((e) => (e.side == null && !unsure(e) ? { ...e, side: sidePick } : e)) } : draft;
   const rows = diffPlans(plan, shown);
   const from = [result.clinicName, result.therapistName].filter(Boolean).join(' · ');
 
