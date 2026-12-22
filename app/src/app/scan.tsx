@@ -27,7 +27,7 @@ const CHANGE: Record<Change, { label: string; kind: 'ok' | 'warn' | 'bad' | 'inf
 export default function Scan() {
   const c = usePalette();
   const lib = useLibrary();
-  const { session, plan, savePlan, signOut } = useStore();
+  const { session, plan, savePlan, signOut, prefs } = useStore();
   const [phase, setPhase] = useState<Phase>('start');
   const [pages, setPages] = useState<Page[]>([]);
   const [result, setResult] = useState<SheetResult | null>(null);
@@ -78,6 +78,8 @@ export default function Scan() {
     if (!result) return;
     await savePlan(buildPlan(result, answers));
     router.back();
+    // First plan, or a new sheet changes how many sessions a day: show "Your day".
+    if (!prefs.dayDone || !plan) router.push('/day');
   }
 
   const thumbs = pages.length ? (

@@ -30,6 +30,8 @@ function Routes() {
       </Stack.Protected>
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="who" options={{ headerShown: false, gestureEnabled: false }} />
+        <Stack.Screen name="day" options={{ presentation: 'modal', title: 'Your day' }} />
         <Stack.Screen name="scan" options={{ presentation: 'modal', title: 'Add your exercise sheet' }} />
         <Stack.Screen name="paywall" options={{ presentation: 'modal', title: '' }} />
         <Stack.Screen name="session" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />

@@ -47,9 +47,9 @@ export function useLibrary() {
   return lib;
 }
 
-export function demoFor(ex: LibraryExercise | undefined, dark: boolean) {
+export function demoFor(ex: LibraryExercise | undefined, dark: boolean, who: 'w' | 'm' = 'w') {
   if (!ex) return null;
-  const m = ex.media[dark ? 'w-night' : 'w-sage'] ?? ex.media['w-sage'];
+  const m = ex.media[`${who}-${dark ? 'night' : 'sage'}`] ?? ex.media[`w-${dark ? 'night' : 'sage'}`] ?? ex.media['w-sage'];
   if (!m) return null;
   return { video: m.video ? CLIP_BASE + m.video.file : null, poster: CLIP_BASE + m.poster.file };
 }

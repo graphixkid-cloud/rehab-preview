@@ -1,0 +1,91 @@
+// "Your day": how many short sessions, why (from the sheet), suggested times and optional reminders.
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { ActionSheetIOS, Alert, Pressable, StyleSheet, Switch, View } from 'react-native';
+
+import { Body, Button, Card, Heading, Screen, Title } from '@/components/ui';
+import { useLibrary } from '@/lib/library';
+import { dueOn, sessionsPerDay, type PlanExercise } from '@/lib/plan';
+import { cancelReminders, scheduleReminders, suggestedTimes } from '@/lib/reminders';
+import { useStore } from '@/lib/store';
+import { radius, space, usePalette } from '@/theme';
+
+const CHOICES = ['6:00 am', '7:00 am', '8:00 am', '9:00 am', '10:30 am', '12:00 pm', '1:00 pm', '3:30 pm', '5:00 pm', '6:00 pm', '7:30 pm', '9:00 pm'];
+
+/** Which exercises go in session k of n: an exercise done t times a day joins the first t sessions spread over the day. */
+export function sessionExercises(list: PlanExercise[], k: number, n: number) {
+  return list.filter((e) => {
+    const t = Math.min(n, e.timesPerDay ?? 2);
+    if (t >= n) return true;
+    return Array.from({ length: t }, (_, j) => Math.round((j * (n - 1)) / Math.max(1, t - 1))).includes(k);
+  });
+}
+
+function why(list: PlanExercise[]) {
+  const freq = new Map<number, number>();
+  for (const e of list) freq.set(e.timesPerDay ?? 2, (freq.get(e.timesPerDay ?? 2) ?? 0) + 1);
+  const parts = [...freq.entries()].sort((a, b) => b[0] - a[0]).map(([t, n]) => `${n} exercise${n > 1 ? 's' : ''} ${t} times a day`);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0];
+}
+
+export default function Day() {
+  const c = usePalette();
+  const lib = useLibrary();
+  const { plan, prefs, setPrefs } = useStore();
+  const list = plan ? dueOn(plan) : [];
+  const n = sessionsPerDay(list);
+  const [times, setTimes] = useState(prefs.times.length === n ? prefs.times : suggestedTimes(n));
+  const [remind, setRemind] = useState(prefs.reminders);
+
+  function pick(k: number) {
+    ActionSheetIOS.showActionSheetWithOptions({ title: `Session ${k + 1}`, options: [...CHOICES, 'Cancel'], cancelButtonIndex: CHOICES.length }, (i) => {
+      if (i < CHOICES.length) setTimes((t) => t.map((x, j) => (j === k ? CHOICES[i] : x)));
+    });
+  }
+
+  async function done() {
+    let reminders = remind;
+    if (remind && !(await scheduleReminders(times))) {
+      reminders = false;
+      Alert.alert('Reminders are off', 'To get reminders, allow notifications for MendPace in your iPhone Settings.');
+    }
+    if (!reminders) await cancelReminders();
+    await setPrefs({ times, reminders, dayDone: true });
+    router.back();
+  }
+
+  return (
+    <Screen footer={<Button title="Done" onPress={done} />}>
+      <Title>Your day</Title>
+      <Body>
+        <Body style={{ fontWeight: '700' }}>{n} short sessions</Body>, because your sheet asks for {why(list)}. Do the ones you can.
+      </Body>
+      {times.map((t, k) => (
+        <Card key={k}>
+          <View style={styles.row}>
+            <Heading style={{ flex: 1 }}>Session {k + 1}</Heading>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Session ${k + 1} time, ${t}. Change`} onPress={() => pick(k)} style={[styles.time, { backgroundColor: c.accentSubtle }]}>
+              <Body style={{ color: c.accent, fontWeight: '600' }}>{t}</Body>
+            </Pressable>
+          </View>
+          <Body muted>{sessionExercises(list, k, n).map((e) => lib?.[e.libraryId ?? '']?.name ?? e.sheetName).join(', ')}</Body>
+        </Card>
+      ))}
+      <Card>
+        <View style={styles.row}>
+          <View style={{ flex: 1 }}>
+            <Body style={{ fontWeight: '600' }}>Remind me</Body>
+            <Body muted>A quiet notification at each time.</Body>
+          </View>
+          <Switch value={remind} onValueChange={setRemind} trackColor={{ true: c.accent }} accessibilityLabel="Remind me" />
+        </View>
+      </Card>
+      <Body muted>Times are a guide. A missed session isn’t counted against you.</Body>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  time: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill },
+});

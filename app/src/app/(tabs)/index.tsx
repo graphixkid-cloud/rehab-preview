@@ -1,5 +1,5 @@
 // Today: how many sessions are left today and what's in them. With no plan yet, the one thing to do is scan a sheet.
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { View } from 'react-native';
 
 import { Thumb } from '@/components/demo';
@@ -19,6 +19,7 @@ export default function Today() {
   const store = useStore();
   const lib = useLibrary();
   const { plan, session } = store;
+  if (!store.prefs.whoDone) return <Redirect href="/who" />;
 
   if (!plan) {
     return (
@@ -51,7 +52,10 @@ export default function Today() {
         <Notice title="Rest day">Your sheet has no exercises for today.</Notice>
       ) : (
         <Card>
-          <Heading>{left > 0 ? `Session ${done + 1} of ${total}` : 'All done for today'}</Heading>
+          <Heading>
+            {left > 0 ? `Session ${done + 1} of ${total}` : 'All done for today'}
+            {left > 0 && store.prefs.times[done] ? ` · ${store.prefs.times[done]}` : ''}
+          </Heading>
           <Body muted>
             {left > 0
               ? `${due.length} exercises, about ${Math.max(5, Math.round(due.length * 2.5))} minutes.`

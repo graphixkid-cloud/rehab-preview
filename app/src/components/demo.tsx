@@ -4,13 +4,15 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { StyleSheet, useColorScheme, View } from 'react-native';
 
 import { demoFor, type LibraryExercise } from '@/lib/library';
+import { useStore } from '@/lib/store';
 import { Badge } from './ui';
 import { radius, usePalette } from '@/theme';
 
 export function Demo({ exercise, height = 240 }: { exercise: LibraryExercise | undefined; height?: number }) {
   const dark = useColorScheme() === 'dark';
   const c = usePalette();
-  const src = demoFor(exercise, dark);
+  const who = useStore().prefs.demonstrator;
+  const src = demoFor(exercise, dark, who);
   const player = useVideoPlayer(src?.video ? { uri: src.video, useCaching: true } : null, (p) => {
     p.loop = true;
     p.muted = true;
@@ -45,10 +47,11 @@ const styles = StyleSheet.create({
 });
 
 /** Small still of an exercise for lists. Exercises not in the library get a plain placeholder. */
-export function Thumb({ exercise, size = 64 }: { exercise: LibraryExercise | undefined; size?: number }) {
+export function Thumb({ exercise, size = 64, who }: { exercise: LibraryExercise | undefined; size?: number; who?: 'w' | 'm' }) {
   const dark = useColorScheme() === 'dark';
   const c = usePalette();
-  const src = demoFor(exercise, dark);
+  const mine = useStore().prefs.demonstrator;
+  const src = demoFor(exercise, dark, who ?? mine);
   return (
     <View style={{ width: size, height: size, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: c.surfaceAlt, borderCurve: 'continuous' }}>
       {src ? <Image source={src.poster} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} /> : null}

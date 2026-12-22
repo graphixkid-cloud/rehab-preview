@@ -5,14 +5,20 @@ import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { configure, hasAccess } from './purchases';
+import { cancelReminders } from './reminders';
 import { todayKey, type Plan } from './plan';
 
 type Session = { token: string; userId: string; name: string | null; expiresAt: number };
 type Access = { kind: 'none' } | { kind: 'trial' | 'monthly' | 'pass'; since: string; test: boolean };
 export type SessionLog = { date: string; at: string; done: number; skipped: number; painBefore: number | null; painAfter: number | null };
 
+export type Demonstrator = 'w' | 'm';
+export type Prefs = { demonstrator: Demonstrator; whoDone: boolean; dayDone: boolean; times: string[]; reminders: boolean };
+const DEFAULT_PREFS: Prefs = { demonstrator: 'w', whoDone: false, dayDone: false, times: [], reminders: false };
+
 type State = {
   ready: boolean;
+  prefs: Prefs;
   session: Session | null;
   plan: Plan | null;
   logs: SessionLog[];
@@ -25,22 +31,24 @@ type Actions = {
   savePlan(p: Plan): Promise<void>;
   logSession(l: SessionLog): Promise<void>;
   grant(kind: 'trial' | 'monthly' | 'pass', test: boolean): Promise<void>;
+  setPrefs(p: Partial<Prefs>): Promise<void>;
   resetAll(): Promise<void>;
 };
 
 const Ctx = createContext<(State & Actions) | null>(null);
-const K = { session: 'mendpace.session', plan: 'mendpace.plan', logs: 'mendpace.logs', access: 'mendpace.access' };
+const K = { session: 'mendpace.session', plan: 'mendpace.plan', logs: 'mendpace.logs', access: 'mendpace.access', prefs: 'mendpace.prefs' };
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<State>({ ready: false, session: null, plan: null, logs: [], access: { kind: 'none' } });
+  const [state, setState] = useState<State>({ ready: false, prefs: DEFAULT_PREFS, session: null, plan: null, logs: [], access: { kind: 'none' } });
 
   useEffect(() => {
     (async () => {
-      const [rawSession, rawPlan, rawLogs, rawAccess] = await Promise.all([
+      const [rawSession, rawPlan, rawLogs, rawAccess, rawPrefs] = await Promise.all([
         SecureStore.getItemAsync(K.session),
         AsyncStorage.getItem(K.plan),
         AsyncStorage.getItem(K.logs),
         AsyncStorage.getItem(K.access),
+        AsyncStorage.getItem(K.prefs),
       ]);
       let session: Session | null = rawSession ? JSON.parse(rawSession) : null;
       if (session && session.expiresAt * 1000 < Date.now()) session = null;
@@ -53,6 +61,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
       setState({
         ready: true,
+        prefs: { ...DEFAULT_PREFS, ...(rawPrefs ? JSON.parse(rawPrefs) : {}) },
         session,
         plan: rawPlan ? JSON.parse(rawPlan) : null,
         logs: rawLogs ? JSON.parse(rawLogs) : [],
@@ -91,14 +100,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setState((st) => ({ ...st, access }));
   }, []);
 
+  const setPrefs = useCallback(async (p: Partial<Prefs>) => {
+    setState((st) => {
+      const prefs = { ...st.prefs, ...p };
+      AsyncStorage.setItem(K.prefs, JSON.stringify(prefs));
+      return { ...st, prefs };
+    });
+  }, []);
+
   const resetAll = useCallback(async () => {
-    await Promise.all([SecureStore.deleteItemAsync(K.session), AsyncStorage.multiRemove([K.plan, K.logs, K.access])]);
-    setState({ ready: true, session: null, plan: null, logs: [], access: { kind: 'none' } });
+    await Promise.all([SecureStore.deleteItemAsync(K.session), AsyncStorage.multiRemove([K.plan, K.logs, K.access, K.prefs])]);
+    await cancelReminders();
+    setState({ ready: true, prefs: DEFAULT_PREFS, session: null, plan: null, logs: [], access: { kind: 'none' } });
   }, []);
 
   const value = useMemo(
-    () => ({ ...state, signIn, signOut, savePlan, logSession, grant, resetAll }),
-    [state, signIn, signOut, savePlan, logSession, grant, resetAll],
+    () => ({ ...state, signIn, signOut, savePlan, logSession, grant, setPrefs, resetAll }),
+    [state, signIn, signOut, savePlan, logSession, grant, setPrefs, resetAll],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

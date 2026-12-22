@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Alert } from 'react-native';
 
 import { Body, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
+import { WhoPicker } from '@/components/who-picker';
 import { restore, testMode } from '@/lib/purchases';
 import { useStore } from '@/lib/store';
 import { space } from '@/theme';
@@ -14,7 +15,7 @@ const ACCESS: Record<string, string> = {
 };
 
 export default function Settings() {
-  const { session, access, logs, grant, signOut, resetAll } = useStore();
+  const { session, access, logs, grant, signOut, resetAll, plan, prefs } = useStore();
 
   async function doRestore() {
     try {
@@ -44,6 +45,19 @@ export default function Settings() {
         </Body>
         <Body muted>{logs.length} sessions finished so far.</Body>
       </Card>
+      <Card>
+        <Heading>Who demonstrates</Heading>
+        <WhoPicker />
+      </Card>
+      {plan ? (
+        <Card>
+          <Heading>Your day</Heading>
+          <Body muted>
+            {prefs.times.length ? `${prefs.times.join(', ')}. Reminders ${prefs.reminders ? 'on' : 'off'}.` : 'Session times and reminders.'}
+          </Body>
+          <Button title="Change times" kind="secondary" onPress={() => router.push('/day')} />
+        </Card>
+      ) : null}
       <Card>
         <Heading>Subscription</Heading>
         <Body>{ACCESS[access.kind]}</Body>
