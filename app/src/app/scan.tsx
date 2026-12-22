@@ -46,6 +46,7 @@ export default function Scan() {
   const [why, setWhy] = useState<string | null>(null);
   const started = useRef(false);
   const readId = useRef(0);
+  const [pickerDone, setPickerDone] = useState(false);
 
   useEffect(() => {
     if (started.current || !go) return;
@@ -58,11 +59,13 @@ export default function Scan() {
     try {
       const room = MAX_PAGES - keep.length;
       const more = source === 'scan' && canScan() ? (await scanPages()).slice(0, room) : await pickPhotos(room);
+      setPickerDone(true);
       if (!more.length) return;
       const all = [...keep, ...more];
       setPages(all);
       if (!(await read(all))) setPages(keep);
     } catch {
+      setPickerDone(true);
       // E01: the camera is off for MendPace.
       Alert.alert('The camera is off for MendPace', 'No problem. You can still bring in your plan from photos you already took. To scan instead, turn on the camera in Settings, then MendPace.', [
         { text: 'Cancel', style: 'cancel' },
@@ -124,6 +127,16 @@ export default function Scan() {
       ))}
     </ScrollView>
   ) : null;
+
+  if (phase === 'start' && go && pages.length === 0 && !result && started.current && !pickerDone) {
+    return (
+      <Screen>
+        <Body muted style={{ textAlign: 'center', marginTop: space.xl }}>
+          {go === 'photos' ? 'Opening your photos…' : 'Opening the camera…'}
+        </Body>
+      </Screen>
+    );
+  }
 
   if (phase === 'start') {
     return (
@@ -260,7 +273,11 @@ export default function Scan() {
               <Thumb exercise={ex} />
               <View style={{ flex: 1, gap: 4 }}>
                 <Body style={{ fontWeight: '600', textDecorationLine: change === 'removed' ? 'line-through' : 'none' }}>{ex?.name ?? e.sheetName}</Body>
-                <Body muted style={{ fontSize: 15 }}>{doseLabel(e) || e.doseAsWritten}</Body>
+                <Body muted style={{ fontSize: 15 }}>
+                  {[doseLabel(e) || e.doseAsWritten, e.timesPerDay ? (e.timesPerDay === 1 ? 'once a day' : e.timesPerDay === 2 ? 'twice a day' : `${e.timesPerDay} times a day`) : null]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </Body>
                 {plan ? <Badge label={CHANGE[change].label} kind={CHANGE[change].kind} /> : null}
                 {!known && change !== 'removed' ? <Badge label="Ask your PT · no film yet" kind="warn" /> : null}
               </View>

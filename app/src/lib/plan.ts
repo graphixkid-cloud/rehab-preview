@@ -58,6 +58,19 @@ const SIDES: Record<string, Side> = {
   each: 'each',
 };
 
+/** Reads a side out of an answer like "Both legs" or "Right (operated) leg only". */
+export function sideOf(answer: string): Side | null {
+  const a = answer.trim().toLowerCase();
+  if (SIDES[a]) return SIDES[a];
+  if (/\bboth\b/.test(a)) return 'both';
+  if (/\beach\b/.test(a)) return 'each';
+  const l = /\bleft\b/.test(a);
+  const r = /\bright\b/.test(a);
+  if (l && !r) return 'left';
+  if (r && !l) return 'right';
+  return null;
+}
+
 /**
  * Applies the patient's answers to the reader's questions. A side answer ("Left") sets the side;
  * anything else is kept in the exercise notes so the patient sees what they chose.
@@ -68,7 +81,7 @@ export function applyAnswers(result: SheetResult, answers: Record<number, string
     const a = answers[i];
     if (!a || q.exerciseIndex == null || !list[q.exerciseIndex]) return;
     const ex = list[q.exerciseIndex];
-    const side = SIDES[a.trim().toLowerCase()];
+    const side = sideOf(a);
     if (side) ex.side = side;
     else ex.notes = [ex.notes, `${q.question} ${a}`].filter(Boolean).join(' · ');
   });

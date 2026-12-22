@@ -33,8 +33,6 @@ export default function Share() {
         <Heading>{pt === 'your PT' ? 'Your PT' : pt.split(',')[0]} would see</Heading>
         <Bullet>Sessions done each day</Bullet>
         <Bullet>Your pain scores</Bullet>
-        <Bullet>What got in the way, if you say</Bullet>
-        <Bullet>Your recovery goal</Bullet>
       </Card>
       <Body muted>Never your photos, contacts or anything else. Stop sharing any time.</Body>
       <TextInput

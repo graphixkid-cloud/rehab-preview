@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { Badge, Body, Bullet, Button, Notice, Screen, Title } from '@/components/ui';
+import { scheduleTrialReminder } from '@/lib/reminders';
 import { buy, loadProducts, restore, testMode, type Product } from '@/lib/purchases';
 import { useStore } from '@/lib/store';
 import { radius, space, usePalette } from '@/theme';
@@ -31,7 +32,9 @@ export default function Paywall() {
     try {
       if (!(await buy(chosen))) return;
       await grant(chosen.id === 'pass' ? 'pass' : chosen.trialDays ? 'trial' : 'monthly', testMode);
-      setStarted({ p: chosen, at: Date.now() });
+      const at = Date.now();
+      if (chosen.trialDays) await scheduleTrialReminder(at, chosen.trialDays, chosen.price).catch(() => false);
+      setStarted({ p: chosen, at });
     } catch (e) {
       Alert.alert('Purchase failed', (e as Error).message);
     } finally {
@@ -61,7 +64,7 @@ export default function Paywall() {
           <Notice title="What happens next">
             <Bullet>We’ll remind you on {day(trial - 2)}.</Bullet>
             <Bullet>
-              {started.p.price} a month starts {day(trial)}, unless you cancel before then.
+              {started.p.price} starts {day(trial)}, unless you cancel before then.
             </Bullet>
           </Notice>
         ) : (

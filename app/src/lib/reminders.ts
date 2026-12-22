@@ -14,8 +14,11 @@ export function parseTime(t: string) {
   return { hour, minute: Number(m[2]) };
 }
 
-export async function cancelReminders() {
-  await Notifications.cancelAllScheduledNotificationsAsync();
+/** Cancels the daily session reminders. `all` also cancels the trial reminder (Erase and start over). */
+export async function cancelReminders(all = false) {
+  if (all) return Notifications.cancelAllScheduledNotificationsAsync();
+  const list = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(list.filter((n) => n.identifier !== 'trial-ending').map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)));
 }
 
 /** Returns false when the patient said no to notifications. */
@@ -42,4 +45,18 @@ export function suggestedTimes(n: number): string[] {
   if (n === 2) return ['8:00 am', '6:00 pm'];
   if (n === 3) return ['8:00 am', '1:00 pm', '6:00 pm'];
   return SLOT_TIMES.slice(0, Math.min(n, SLOT_TIMES.length));
+}
+
+/** One reminder 2 days before a free trial ends, as the paywall promises. Kept apart from the daily reminders. */
+export async function scheduleTrialReminder(startedAt: number, trialDays: number, price: string): Promise<boolean> {
+  const perm = await Notifications.requestPermissionsAsync();
+  if (!perm.granted) return false;
+  const at = new Date(startedAt + Math.max(1, trialDays - 2) * 86400000);
+  at.setHours(10, 0, 0, 0);
+  await Notifications.scheduleNotificationAsync({
+    identifier: 'trial-ending',
+    content: { title: 'Your free week ends in 2 days', body: `Then ${price}. Keep going, or cancel any time in Settings.` },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
+  });
+  return true;
 }

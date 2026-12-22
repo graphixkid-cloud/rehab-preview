@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, View, type TextProps as RNTextProps, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text as RNText, View, type TextProps as RNTextProps, type TextStyle, type ViewStyle } from 'react-native';
 
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 
@@ -9,12 +9,12 @@ import { radius, space, usePalette, type Palette } from '@/theme';
 export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const c = usePalette();
   return (
-    <View style={{ flex: 1, backgroundColor: c.canvas }}>
-      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.screen}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.canvas }}>
+      <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={styles.screen}>
         {children}
       </ScrollView>
       {footer ? <View style={[styles.footer, { borderColor: c.border, backgroundColor: c.canvas }]}>{footer}</View> : null}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -32,12 +32,16 @@ export function Text({ style, ...rest }: RNTextProps) {
   const flat = StyleSheet.flatten(style) ?? {};
   const w = String(flat.fontWeight ?? '400').replace('normal', '400').replace('bold', '700');
   const fontFamily = FAMILY[w] ?? FAMILY[Number(w) >= 600 ? '700' : '400'];
-  return <RNText {...rest} style={[style, { fontFamily, fontWeight: undefined }]} />;
+  return <RNText maxFontSizeMultiplier={1.6} {...rest} style={[style, { fontFamily, fontWeight: undefined }]} />;
 }
 
 export function Title({ children, style }: TextProps) {
   const c = usePalette();
-  return <Text style={[styles.title, { color: c.text }, style]}>{children}</Text>;
+  return (
+    <Text maxFontSizeMultiplier={1.3} style={[styles.title, { color: c.text }, style]}>
+      {children}
+    </Text>
+  );
 }
 
 export function Heading({ children, style }: TextProps) {
@@ -70,6 +74,7 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={title}
       accessibilityState={{ disabled: disabled || busy, busy }}
       disabled={disabled || busy}
       onPress={() => {
@@ -86,7 +91,9 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           {icon ? <SymbolView name={icon} size={20} tintColor={fg} /> : null}
-          <Text style={[styles.buttonText, { color: fg }]}>{title}</Text>
+          <Text maxFontSizeMultiplier={1.3} numberOfLines={1} adjustsFontSizeToFit style={[styles.buttonText, { color: fg }]}>
+            {title}
+          </Text>
         </View>
       )}
     </Pressable>

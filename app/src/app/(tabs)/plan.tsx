@@ -24,9 +24,10 @@ export default function MyPlan() {
     );
   }
   return (
-    <Screen footer={<Button title="Scan an updated sheet" kind="secondary" onPress={() => router.push('/scan')} />}>
+    <Screen>
       <Title style={{ marginTop: space.xl }}>My plan</Title>
       <Body muted>From the sheet you scanned on {new Date(plan.savedAt).toLocaleDateString()}.</Body>
+      <Button title="Scan an updated sheet" kind="secondary" onPress={() => router.push('/scan')} />
       {plan.exercises.map((e) => {
         const ex = lib?.[e.libraryId ?? ''];
         const when = [

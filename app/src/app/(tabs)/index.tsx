@@ -4,7 +4,8 @@ import { View } from 'react-native';
 
 import { Thumb } from '@/components/demo';
 import { Badge, Body, Button, Card, Heading, Notice, Screen, Title, Bullet } from '@/components/ui';
-import { doseLabel, dueOn, sessionsPerDay } from '@/lib/plan';
+import { doseLabel, dueOn, sessionsPerDay, sessionExercises } from '@/lib/plan';
+import { segsOf, sessionMinutes } from '@/lib/pacing';
 import { useLibrary } from '@/lib/library';
 import { needsPaywall, sessionsToday, useStore } from '@/lib/store';
 import { space } from '@/theme';
@@ -25,6 +26,9 @@ export default function Today() {
   const total = sessionsPerDay(due);
   const done = sessionsToday(store.logs);
   const left = Math.max(0, total - done);
+  // Same list and timing the session itself will use.
+  const next = sessionExercises(due, Math.min(done, Math.max(0, total - 1)), total);
+  const minutes = sessionMinutes(next.map((e) => segsOf(e, store.prefs.pace)));
 
   function start() {
     if (needsPaywall(store)) router.push({ pathname: '/paywall', params: { then: 'session' } });
@@ -44,7 +48,7 @@ export default function Today() {
           </Heading>
           <Body muted>
             {left > 0
-              ? `${due.length} exercises, about ${Math.max(5, Math.round(due.length * 2.5))} minutes.`
+              ? `${next.length} ${next.length === 1 ? 'exercise' : 'exercises'}, about ${minutes} minutes.`
               : `You finished ${done} ${done === 1 ? 'session' : 'sessions'} today. Nice work.`}
           </Body>
           <Button title={left > 0 ? 'Start session' : 'Do an extra session'} kind={left > 0 ? 'primary' : 'secondary'} onPress={start} />

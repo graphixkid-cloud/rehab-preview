@@ -15,7 +15,7 @@ const CHOICES = ['6:00 am', '7:00 am', '8:00 am', '9:00 am', '10:30 am', '12:00 
 function why(list: PlanExercise[]) {
   const freq = new Map<number, number>();
   for (const e of list) freq.set(e.timesPerDay ?? 2, (freq.get(e.timesPerDay ?? 2) ?? 0) + 1);
-  const parts = [...freq.entries()].sort((a, b) => b[0] - a[0]).map(([t, n]) => `${n} exercise${n > 1 ? 's' : ''} ${t} times a day`);
+  const parts = [...freq.entries()].sort((a, b) => b[0] - a[0]).map(([t, n]) => `${n} exercise${n > 1 ? 's' : ''} ${t === 1 ? 'once' : t === 2 ? 'twice' : `${t} times`} a day`);
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0];
 }
 
@@ -54,6 +54,15 @@ export default function Day() {
       <Body>
         Your sheet has <Body style={{ fontWeight: '700' }}>{n} sessions a day</Body> ({why(list)}). Pick times that fit your day. Each reminder is one quiet notification.
       </Body>
+      <Card>
+        <View style={styles.row}>
+          <View style={{ flex: 1 }}>
+            <Body style={{ fontWeight: '600' }}>Remind me</Body>
+            <Body muted>A quiet notification at each time.</Body>
+          </View>
+          <Switch value={remind} onValueChange={setRemind} trackColor={{ true: c.accent }} accessibilityLabel="Remind me" />
+        </View>
+      </Card>
       {times.map((t, k) => (
         <Card key={k}>
           <View style={styles.row}>
@@ -65,15 +74,6 @@ export default function Day() {
           <Body muted>{sessionExercises(list, k, n).map((e) => lib?.[e.libraryId ?? '']?.name ?? e.sheetName).join(', ')}</Body>
         </Card>
       ))}
-      <Card>
-        <View style={styles.row}>
-          <View style={{ flex: 1 }}>
-            <Body style={{ fontWeight: '600' }}>Remind me</Body>
-            <Body muted>A quiet notification at each time.</Body>
-          </View>
-          <Switch value={remind} onValueChange={setRemind} trackColor={{ true: c.accent }} accessibilityLabel="Remind me" />
-        </View>
-      </Card>
       <Body muted>{remind ? 'Next, your phone asks once to allow notifications. ' : ''}Times are a guide. A missed session isn’t counted against you.</Body>
     </Screen>
   );

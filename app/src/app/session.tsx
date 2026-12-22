@@ -41,6 +41,7 @@ function PainScale({ value, onPick }: { value: number | null; onPick(n: number):
             },
           ]}>
           <Text
+            maxFontSizeMultiplier={1.2}
             style={{
               color: value === n ? c.onAccent : c.text,
               fontWeight: '600',
@@ -79,7 +80,8 @@ export default function SessionPlayer() {
 
   const all = useMemo(() => (plan ? dueOn(plan) : []), [plan]);
   const total = sessionsPerDay(all);
-  const slot = Math.min(sessionsToday(logs), total - 1);
+  // Fixed when the session opens: logging the session moves sessionsToday on, which must not change this screen.
+  const [slot] = useState(() => Math.min(sessionsToday(logs), Math.max(0, total - 1)));
   const list = useMemo(() => sessionExercises(all, slot, total), [all, slot, total]);
   const timelines = useMemo(() => list.map((e) => segsOf(e, prefs.pace)), [list, prefs.pace]);
 
@@ -209,7 +211,7 @@ export default function SessionPlayer() {
   let body: React.ReactNode;
   let footer: React.ReactNode = null;
   const scroll = (children: React.ReactNode) => (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: space.md, paddingBottom: space.md }} showsVerticalScrollIndicator={false}>
+    <ScrollView key={`${phase}-${i}`} style={{ flex: 1 }} contentContainerStyle={{ gap: space.md, paddingBottom: space.md }} showsVerticalScrollIndicator={false}>
       {children}
     </ScrollView>
   );
@@ -241,7 +243,8 @@ export default function SessionPlayer() {
         </Row>
         {positions.length ? (
           <Row icon="sofa" title="Where you’ll be">
-            {positions.join(', then ')}. A bed or a firm sofa is fine.
+            {positions.map((p, n) => (n ? p.toLowerCase() : p)).join(', then ')}.
+            {positions.every((p) => /lying/i.test(p)) ? ' A bed or a firm sofa is fine.' : ''}
           </Row>
         ) : null}
         <Row icon={prefs.voice ? 'speaker.wave.2' : 'eye'} title="How it works">
@@ -283,6 +286,7 @@ export default function SessionPlayer() {
             {i === 0 ? 'First' : 'Next'} · exercise {i + 1} of {list.length}
           </Body>
           <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
+          <Body style={{ fontWeight: '600', color: c.accent }}>{doseLabel(cur) || cur.doseAsWritten}</Body>
         </View>
         <Demo exercise={ex} height={230} />
         {ex ? (
@@ -375,7 +379,7 @@ export default function SessionPlayer() {
             <Body style={{ textAlign: 'center' }}>{cur.doseAsWritten}</Body>
           ) : (
             <Ring frac={frac} size={150} color={calm ? c.accent : c.text} track={c.surfaceAlt}>
-              <Text style={[styles.big, { color: calm ? c.accent : c.text }]}>{timeLeft}</Text>
+              <Text maxFontSizeMultiplier={1} style={[styles.big, { color: calm ? c.accent : c.text }]}>{timeLeft}</Text>
             </Ring>
           )}
           <Text style={{ fontSize: 28, fontWeight: '700', color: c.text }}>{paused ? 'Paused' : word}</Text>
@@ -401,7 +405,9 @@ export default function SessionPlayer() {
             />
             <Button title="Skip" icon="forward.end.fill" kind="secondary" style={{ paddingHorizontal: 20 }} onPress={() => finishExercise(false)} />
           </View>
-          {calm ? <Button title="Skip the wait" kind="plain" onPress={() => enterSeg(k + 1)} /> : null}
+          <View style={{ opacity: calm ? 1 : 0 }} pointerEvents={calm ? 'auto' : 'none'} accessibilityElementsHidden={!calm}>
+            <Button title="Skip the wait" kind="plain" onPress={() => enterSeg(k + 1)} />
+          </View>
         </>
       );
   } else if (phase === 'painAfter') {
@@ -438,11 +444,16 @@ export default function SessionPlayer() {
         </Body>
       </View>,
     );
-    footer = prefs.accountAsked ? (
-      <Button title="Back to today" onPress={() => router.back()} />
-    ) : (
-      <Button title="Continue" onPress={() => router.replace('/save-plan')} />
-    );
+    const askAgain = prefs.accountAsked && !prefs.accountAskedAgain && logs.length >= 3 && store.session?.kind !== 'apple' && store.session?.kind !== 'dev';
+    footer =
+      !prefs.accountAsked || askAgain ? (
+        <Button
+          title="Continue"
+          onPress={() => router.replace({ pathname: '/save-plan', params: askAgain ? { again: '1' } : {} })}
+        />
+      ) : (
+        <Button title="Back to today" onPress={() => router.back()} />
+      );
   }
 
   const inPlayer = phase === 'prep' || phase === 'run';
@@ -538,8 +549,8 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   banner: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 12, borderRadius: radius.md, borderCurve: 'continuous' },
-  scale: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  dot: { width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  scale: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, maxWidth: 6 * 44 + 5 * 6 },
+  dot: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   big: { fontSize: 64, fontWeight: '700', fontVariant: ['tabular-nums'] },
   row: { flexDirection: 'row', gap: space.sm },
 });

@@ -25,10 +25,12 @@ export type Prefs = {
   voice: boolean;
   /** After the first session: asked to save the plan with an account (P12), reminders (P13), sharing with the PT (P14). */
   accountAsked: boolean;
+  /** Asked once more after session 3, if they still have no account. */
+  accountAskedAgain: boolean;
   shareAsked: boolean;
   shareEmail: string | null;
 };
-const DEFAULT_PREFS: Prefs = { demonstrator: 'w', whoDone: false, dayDone: false, times: [], reminders: false, pace: 'normal', voice: true, accountAsked: false, shareAsked: false, shareEmail: null };
+const DEFAULT_PREFS: Prefs = { demonstrator: 'w', whoDone: false, dayDone: false, times: [], reminders: false, pace: 'normal', voice: true, accountAsked: false, accountAskedAgain: false, shareAsked: false, shareEmail: null };
 
 type State = {
   ready: boolean;
@@ -136,7 +138,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const resetAll = useCallback(async () => {
     await Promise.all([SecureStore.deleteItemAsync(K.session), AsyncStorage.multiRemove([K.plan, K.logs, K.access, K.prefs])]);
-    await cancelReminders();
+    await cancelReminders(true);
     setState({ ready: true, prefs: DEFAULT_PREFS, session: null, plan: null, logs: [], access: { kind: 'none' } });
   }, []);
 

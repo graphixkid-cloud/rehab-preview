@@ -1,6 +1,6 @@
 // P12 · Save your plan (after the first session), and E07 if they skip the account.
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, useColorScheme, View } from 'react-native';
 
@@ -15,7 +15,12 @@ export default function SavePlan() {
   const [skipped, setSkipped] = useState(false);
   const devToken = __DEV__ ? process.env.EXPO_PUBLIC_DEV_TOKEN : undefined;
 
+  const { again } = useLocalSearchParams<{ again?: string }>();
   async function next() {
+    if (again) {
+      await setPrefs({ accountAskedAgain: true });
+      return router.dismissTo('/');
+    }
     await setPrefs({ accountAsked: true });
     router.replace({ pathname: '/day', params: { first: '1' } });
   }
@@ -46,7 +51,7 @@ export default function SavePlan() {
           <Bullet>No backup of your progress</Bullet>
           <Bullet>Your PT’s report can’t be sent automatically</Bullet>
         </Notice>
-        <Body muted>We’ll ask again after session 3.</Body>
+        {again ? null : <Body muted>We’ll ask again after session 3.</Body>}
       </Screen>
     );
   }
