@@ -3,9 +3,10 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Thumb } from '@/components/demo';
+import { Reading } from '@/components/reading';
 import { Badge, Body, Bullet, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
 import { readSheet, type ApiError } from '@/lib/api';
 import { useLibrary } from '@/lib/library';
@@ -143,14 +144,7 @@ export default function Scan() {
   if (phase === 'reading' || !result) {
     return (
       <Screen>
-        {thumbs}
-        <View style={{ alignItems: 'center', gap: space.md, marginTop: space.xl }}>
-          <ActivityIndicator size="large" color={c.accent} />
-          <Heading>Reading your sheet…</Heading>
-          <Body muted style={{ textAlign: 'center' }}>
-            About 15 seconds. Handwriting and checkmarks are read too.
-          </Body>
-        </View>
+        <Reading pages={pages} />
       </Screen>
     );
   }
