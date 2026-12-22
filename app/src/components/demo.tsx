@@ -6,12 +6,14 @@ import { StyleSheet, useColorScheme, View } from 'react-native';
 import { demoFor, type LibraryExercise } from '@/lib/library';
 import { useStore } from '@/lib/store';
 import { Badge } from './ui';
-import { radius, usePalette } from '@/theme';
+import { radius, useLayout, usePalette } from '@/theme';
 
 // Store builds (EXPO_PUBLIC_STORE_BUILD=1) show only PT-approved demos (Rick, 21 Dec). Test builds show every demo with a label.
 const STORE_BUILD = process.env.EXPO_PUBLIC_STORE_BUILD === '1';
 
-export function Demo({ exercise, height = 240 }: { exercise: LibraryExercise | undefined; height?: number }) {
+export function Demo({ exercise, height: asked }: { exercise: LibraryExercise | undefined; height?: number }) {
+  const { tablet } = useLayout();
+  const height = asked ?? (tablet ? 360 : 240);
   const dark = useColorScheme() === 'dark';
   const c = usePalette();
   const who = useStore().prefs.demonstrator;

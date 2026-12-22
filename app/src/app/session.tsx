@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View, ScrollView, useWindowDimensions } from 'react-native';
+import { Alert, Pressable, StyleSheet, View, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
@@ -17,7 +17,7 @@ import { countsAloud, cueFor, ENCOURAGE, LIFT, segsOf, sessionMinutes, VO, type 
 import { doseLabel, dueOn, sessionExercises, sessionsPerDay, todayKey, type PlanExercise } from '@/lib/plan';
 import { sessionsToday, useStore } from '@/lib/store';
 import { hush, say, setVoiceOn, warmUp } from '@/lib/voice';
-import { radius, space, usePalette } from '@/theme';
+import { COLUMN, radius, space, useLayout, usePalette } from '@/theme';
 
 const PAIN_STOP = 7;
 
@@ -83,8 +83,11 @@ export default function SessionPlayer() {
   useKeepAwake();
   const c = usePalette();
   const insets = useSafeAreaInsets();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, tablet, split } = useLayout();
   const big = fontScale > 1.3;
+  // Bigger demo and timer on iPad; iPad landscape puts the demo beside the timer.
+  const demoH = big ? 190 : tablet ? 380 : 230;
+  const ringSize = big ? 120 : tablet ? 220 : 150;
   const lib = useLibrary();
   const store = useStore();
   const { plan, prefs, logSession, logs, setPrefs } = store;
@@ -312,7 +315,7 @@ export default function SessionPlayer() {
           <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
           <Body style={{ fontWeight: '600', color: c.accent }}>{doseLabel(cur) || cur.doseAsWritten}</Body>
         </View>
-        <Demo exercise={ex} height={big ? 190 : 230} />
+        <Demo exercise={ex} height={demoH} />
         {ex ? (
           <Section label="GET IN POSITION">
             <Body>
@@ -401,14 +404,26 @@ export default function SessionPlayer() {
     const calm = seg.kind === 'rest' || seg.kind === 'ready' || seg.kind === 'switch';
     body = (
       // Scrolls only when large text makes it taller than the screen, so nothing hides behind the buttons.
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, gap: space.md }} showsVerticalScrollIndicator={false}>
-        <Demo exercise={ex} height={big ? 190 : 230} />
-        <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ flexGrow: 1, gap: space.md, flexDirection: split ? 'row' : 'column', alignItems: split ? 'center' : 'stretch' }}
+        showsVerticalScrollIndicator={false}>
+        {split ? (
+          <View style={{ flex: 1.3, gap: space.md }}>
+            <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
+            <Demo exercise={ex} height={420} />
+          </View>
+        ) : (
+          <>
+            <Demo exercise={ex} height={demoH} />
+            <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
+          </>
+        )}
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }} accessibilityLiveRegion="polite">
           {seg.kind === 'free' ? (
             <Body style={{ textAlign: 'center' }}>{cur.doseAsWritten}</Body>
           ) : (
-            <Ring frac={frac} size={big ? 120 : 150} color={calm ? c.accent : c.text} track={c.surfaceAlt}>
+            <Ring frac={frac} size={ringSize} color={calm ? c.accent : c.text} track={c.surfaceAlt}>
               <Text maxFontSizeMultiplier={1} style={[styles.big, { color: calm ? c.accent : c.text }]}>
                 {timeLeft}
               </Text>
@@ -509,30 +524,32 @@ export default function SessionPlayer() {
 
   const inPlayer = phase === 'prep' || phase === 'run';
   return (
-    <View style={[styles.root, { backgroundColor: c.canvas, paddingTop: insets.top, paddingBottom: insets.bottom + space.sm }]}>
-      <View style={styles.top}>
-        {inPlayer && i > 0 ? (
-          <IconButton icon="chevron.left" label="Back to the previous exercise" onPress={() => prep(i - 1, null)} />
-        ) : (
-          <View style={{ width: 44 }} />
-        )}
-        <Body muted style={{ fontWeight: '600' }}>
-          {inPlayer ? `${i + 1} of ${list.length}` : ''}
-        </Body>
-        <View style={{ flexDirection: 'row' }}>
-          <IconButton
-            icon={prefs.voice ? 'speaker.wave.2.fill' : 'speaker.slash.fill'}
-            label={prefs.voice ? 'Mute the voice' : 'Turn the voice on'}
-            onPress={() => {
-              hush();
-              setPrefs({ voice: !prefs.voice });
-            }}
-          />
-          <IconButton icon="xmark" label={phase === 'done' ? 'Close' : 'End session'} onPress={close} />
+    <View style={{ flex: 1, backgroundColor: c.canvas }}>
+      <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom + space.sm, maxWidth: split ? 1100 : COLUMN + 2 * space.md }]}>
+        <View style={styles.top}>
+          {inPlayer && i > 0 ? (
+            <IconButton icon="chevron.left" label="Back to the previous exercise" onPress={() => prep(i - 1, null)} />
+          ) : (
+            <View style={{ width: 44 }} />
+          )}
+          <Body muted style={{ fontWeight: '600' }}>
+            {inPlayer ? `${i + 1} of ${list.length}` : ''}
+          </Body>
+          <View style={{ flexDirection: 'row' }}>
+            <IconButton
+              icon={prefs.voice ? 'speaker.wave.2.fill' : 'speaker.slash.fill'}
+              label={prefs.voice ? 'Mute the voice' : 'Turn the voice on'}
+              onPress={() => {
+                hush();
+                setPrefs({ voice: !prefs.voice });
+              }}
+            />
+            <IconButton icon="xmark" label={phase === 'done' ? 'Close' : 'End session'} onPress={close} />
+          </View>
         </View>
+        {body}
+        {footer ? <View style={{ gap: space.xs, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>{footer}</View> : null}
       </View>
-      {body}
-      {footer ? <View style={{ gap: space.xs }}>{footer}</View> : null}
     </View>
   );
 }
@@ -596,7 +613,7 @@ function Ring({ frac, size, color, track, children }: { frac: number; size: numb
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, paddingHorizontal: space.md, gap: space.sm },
+  root: { flex: 1, paddingHorizontal: space.md, gap: space.sm, width: '100%', alignSelf: 'center' },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   banner: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 12, borderRadius: radius.md, borderCurve: 'continuous' },

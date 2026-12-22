@@ -16,7 +16,7 @@ import {
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { radius, space, usePalette, type Palette } from '@/theme';
+import { COLUMN, radius, space, usePalette, type Palette } from '@/theme';
 
 export function Screen({ children, footer, tabs }: { children: ReactNode; footer?: ReactNode; tabs?: boolean }) {
   const c = usePalette();
@@ -30,7 +30,11 @@ export function Screen({ children, footer, tabs }: { children: ReactNode; footer
         contentContainerStyle={[styles.screen, tabs && { paddingBottom: 120 }]}>
         {children}
       </ScrollView>
-      {footer ? <View style={[styles.footer, { borderColor: c.border, backgroundColor: c.canvas }]}>{footer}</View> : null}
+      {footer ? (
+        <View style={[styles.footer, { borderColor: c.border, backgroundColor: c.canvas }]}>
+          <View style={styles.footerInner}>{footer}</View>
+        </View>
+      ) : null}
     </KeyboardAvoidingView>
   );
 }
@@ -146,7 +150,8 @@ export function Notice({ title, children, kind = 'info' }: { title: string; chil
 }
 
 const styles = StyleSheet.create({
-  screen: { padding: space.md, gap: space.md, paddingBottom: space.xl },
+  screen: { padding: space.md, gap: space.md, paddingBottom: space.xl, width: '100%', maxWidth: COLUMN + 2 * space.md, alignSelf: 'center' },
+  footerInner: { width: '100%', maxWidth: COLUMN, alignSelf: 'center', gap: space.sm },
   footer: { padding: space.md, paddingBottom: space.xl, gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
   title: { fontSize: 30, fontWeight: '700', letterSpacing: -0.3 },
   heading: { fontSize: 19, fontWeight: '600' },

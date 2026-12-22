@@ -1,5 +1,5 @@
 // MendPace "Sage" palette, the same values as the test build (index.html .t-sage).
-import { useColorScheme } from 'react-native';
+import { useColorScheme, useWindowDimensions } from 'react-native';
 
 const light = {
   canvas: '#F5F3EE',
@@ -49,3 +49,13 @@ export function usePalette(): Palette {
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
 export const radius = { sm: 10, md: 16, lg: 24, pill: 999 };
+
+/** Readable column width. On iPad, screens centre a column this wide instead of stretching edge to edge. */
+export const COLUMN = 680;
+
+/** Layout facts for responsive screens: tablet = iPad-sized window (incl. Split View), split = wide enough for side-by-side panes. */
+export function useLayout() {
+  const { width, height, fontScale } = useWindowDimensions();
+  const tablet = Math.min(width, height) >= 600 && width >= 600;
+  return { width, height, fontScale, tablet, split: tablet && width >= 900 && width > height };
+}

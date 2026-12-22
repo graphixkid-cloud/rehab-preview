@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Body, Button, Text } from '@/components/ui';
 import { startSession } from '@/lib/api';
 import { useStore } from '@/lib/store';
-import { space, usePalette } from '@/theme';
+import { COLUMN, space, useLayout, usePalette } from '@/theme';
 
 const STEPS: [SFSymbol, string, string][] = [
   ['camera', 'Bring in your plan', 'Take a photo of the sheet your PT gave you.'],
@@ -28,6 +28,7 @@ export default function Welcome() {
   const { signIn, prefs } = useStore();
   const dark = useColorScheme() === 'dark';
   const who = prefs.demonstrator === 'm' ? 'm' : 'w';
+  const { width, height, tablet, split } = useLayout();
   // Simulator only: Apple sign-in can't finish there. Needs EXPO_PUBLIC_DEV_TOKEN in app/.env.local; never in release builds.
   const devToken = __DEV__ ? process.env.EXPO_PUBLIC_DEV_TOKEN : undefined;
 
@@ -47,50 +48,68 @@ export default function Welcome() {
     }
   }
 
+  // The welcome photo, faded into the page at the edge that meets the text.
+  function hero(style: object, fade: 'bottom' | 'right') {
+    return (
+      <View style={[style, split && { position: 'relative', flex: 1 }]}>
+        <Image
+          source={HERO[who][dark ? 'dark' : 'light']}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          accessible
+          contentPosition={{ left: '50%', top: '88%' }}
+          accessibilityLabel={`${who === 'm' ? 'A man' : 'A woman'} lying on a mat at home, doing a knee exercise`}
+        />
+        <View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              experimental_backgroundImage: `linear-gradient(${fade === 'right' ? '90deg' : '180deg'}, ${c.canvas}00 ${fade === 'right' ? 70 : 62}%, ${c.canvas} 100%)`,
+            },
+          ]}
+        />
+      </View>
+    );
+  }
+
   return (
-    <View style={{ flex: 1, backgroundColor: c.canvas }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: space.md }}>
-        <View style={{ aspectRatio: 16 / 10 }}>
-          <Image
-            source={HERO[who][dark ? 'dark' : 'light']}
-            style={StyleSheet.absoluteFill}
-            contentFit="cover"
-            accessible
-            contentPosition={{ left: '50%', top: '88%' }}
-            accessibilityLabel={`${who === 'm' ? 'A man' : 'A woman'} lying on a mat at home, doing a knee exercise`}
-          />
-          <View
-            pointerEvents="none"
-            style={[StyleSheet.absoluteFill, { experimental_backgroundImage: `linear-gradient(180deg, ${c.canvas}00 62%, ${c.canvas} 100%)` }]}
-          />
-        </View>
-        <View style={{ paddingHorizontal: space.lg, gap: space.lg, marginTop: -6 }}>
-          <Text style={[styles.h1, { color: c.text }]}>Your PT’s exercise plan, turned into guided sessions</Text>
-          <View style={{ gap: space.md }}>
-            {STEPS.map(([icon, t, b], i) => (
-              <View key={t} style={styles.step}>
-                <SymbolView name={icon} size={24} tintColor={c.accent} style={{ marginTop: 2 }} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Body style={{ fontWeight: '600' }}>
-                    {i + 1}. {t}
-                  </Body>
-                  <Body muted>{b}</Body>
+    // Phone: photo on top, steps, buttons at the bottom. iPad: the same in a centred column with a shorter photo;
+    // iPad landscape: photo on the left half, steps and buttons on the right.
+    <View style={{ flex: 1, backgroundColor: c.canvas, flexDirection: split ? 'row' : 'column' }}>
+      {split ? hero({}, 'right') : null}
+      <View style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={{ paddingBottom: space.md, paddingTop: split ? insets.top + space.xl : 0 }}>
+          {split ? null : hero(tablet ? { height: Math.min(width / 1.6, height * 0.42) } : { aspectRatio: 16 / 10 }, 'bottom')}
+          <View style={{ paddingHorizontal: space.lg, gap: space.lg, marginTop: split ? 0 : -6, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
+            <Text style={[styles.h1, { color: c.text }]}>Your PT’s exercise plan, turned into guided sessions</Text>
+            <View style={{ gap: space.md }}>
+              {STEPS.map(([icon, t, b], i) => (
+                <View key={t} style={styles.step}>
+                  <SymbolView name={icon} size={24} tintColor={c.accent} style={{ marginTop: 2 }} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Body style={{ fontWeight: '600' }}>
+                      {i + 1}. {t}
+                    </Body>
+                    <Body muted>{b}</Body>
+                  </View>
                 </View>
-              </View>
-            ))}
+              ))}
+            </View>
           </View>
-        </View>
-      </ScrollView>
-      <View style={{ paddingHorizontal: space.md, paddingBottom: insets.bottom + space.sm, gap: space.xs }}>
-        <Button title="Get started" onPress={() => router.push('/camera')} />
-        <Body muted style={{ textAlign: 'center', fontSize: 15 }}>
-          No account needed. Your first guided session is free; after that it’s a subscription or pass.
-        </Body>
-        <View style={styles.links}>
-          <Button title={devToken ? 'I have an account (test)' : 'I have an account'} kind="plain" onPress={haveAccount} />
-          {__DEV__ ? (
-            <Button title="I’m a PT" kind="plain" onPress={() => Alert.alert('Coming later', 'The free therapist mode isn’t in this test build yet.')} />
-          ) : null}
+        </ScrollView>
+        <View
+          style={{ paddingHorizontal: space.md, paddingBottom: insets.bottom + space.sm, gap: space.xs, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
+          <Button title="Get started" onPress={() => router.push('/camera')} />
+          <Body muted style={{ textAlign: 'center', fontSize: 15 }}>
+            No account needed. Your first guided session is free; after that it’s a subscription or pass.
+          </Body>
+          <View style={styles.links}>
+            <Button title={devToken ? 'I have an account (test)' : 'I have an account'} kind="plain" onPress={haveAccount} />
+            {__DEV__ ? (
+              <Button title="I’m a PT" kind="plain" onPress={() => Alert.alert('Coming later', 'The free therapist mode isn’t in this test build yet.')} />
+            ) : null}
+          </View>
         </View>
       </View>
     </View>
