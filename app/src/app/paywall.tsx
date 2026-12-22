@@ -7,7 +7,7 @@ import { Badge, Body, Bullet, Button, Notice, Screen, Title } from '@/components
 import { scheduleTrialReminder } from '@/lib/reminders';
 import { buy, loadProducts, restore, testMode, type Product } from '@/lib/purchases';
 import { useStore } from '@/lib/store';
-import { radius, space, usePalette } from '@/theme';
+import { DEVICE, radius, space, usePalette } from '@/theme';
 
 export default function Paywall() {
   const { then } = useLocalSearchParams<{ then?: string }>();
@@ -133,13 +133,14 @@ export default function Paywall() {
         </Body>
       ) : null}
       <Body muted style={{ fontSize: 15 }}>
-        Not now keeps your plan and history on this phone. Only guided sessions pause.
+        Not now keeps your plan and history on this {DEVICE}. Only guided sessions pause.
       </Body>
       {testMode ? (
         <Notice title="Test build">This purchase is pretend. No money moves and nothing is sent to Apple.</Notice>
       ) : (
         <Body muted style={{ fontSize: 13 }}>
-          Payment is charged to your Apple ID. The monthly plan renews unless you cancel at least 24 hours before the period ends, in your iPhone’s Settings.
+          Payment is charged to your Apple ID. The monthly plan renews unless you cancel at least 24 hours before the period ends, in your{' '}
+          {DEVICE === 'iPad' ? 'iPad' : 'iPhone'}’s Settings.
         </Body>
       )}
       <View style={{ flexDirection: 'row', gap: space.md }}>

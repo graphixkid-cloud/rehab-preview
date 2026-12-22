@@ -5,7 +5,7 @@ import { Body, Button, Card, Heading, Notice, Screen, Title } from '@/components
 import { WhoPicker } from '@/components/who-picker';
 import { restore, testMode } from '@/lib/purchases';
 import { useStore } from '@/lib/store';
-import { space } from '@/theme';
+import { DEVICE, space } from '@/theme';
 
 const ACCESS: Record<string, string> = {
   none: 'Free first session',
@@ -29,7 +29,7 @@ export default function Settings() {
   }
 
   function startOver() {
-    Alert.alert('Start over as a new customer?', 'This erases your plan, sessions and test purchase on this phone and signs you out.', [
+    Alert.alert('Start over as a new customer?', `This erases your plan, sessions and test purchase on this ${DEVICE} and signs you out.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Erase and start over',
@@ -52,7 +52,7 @@ export default function Settings() {
             ? 'Test account (Mac simulator only).'
             : session?.kind === 'apple'
               ? `Signed in with Apple${session?.name ? ` as ${session.name}` : ''}.`
-              : 'No account yet. Your plan is on this phone only.'}
+              : `No account yet. Your plan is on this ${DEVICE} only.`}
         </Body>
         {session?.kind !== 'apple' && session?.kind !== 'dev' ? (
           <Button title="Save my plan with an account" kind="secondary" onPress={() => router.push({ pathname: '/save-plan', params: { from: 'settings' } })} />

@@ -13,7 +13,7 @@ import { useLibrary } from '@/lib/library';
 import { buildPlan, diffPlans, doseLabel, type Change, type SheetResult, type Side, isUnsure, isTwoSided, NOT_SURE } from '@/lib/plan';
 import { canScan, pickPhotos, scanPages, type Page } from '@/lib/scan';
 import { useStore } from '@/lib/store';
-import { radius, space, usePalette } from '@/theme';
+import { DEVICE, radius, space, usePalette } from '@/theme';
 
 const MAX_PAGES = 4;
 type Phase = 'start' | 'reading' | 'unreadable' | 'notplan' | 'question' | 'check';
@@ -180,7 +180,7 @@ export default function Scan() {
             {why}
           </Notice>
         ) : null}
-        <Body>Tilt the phone a little so the light isn’t on the paper, hold it steady, then try again.</Body>
+        <Body>Tilt the {DEVICE} a little so the light isn’t on the paper, hold it steady, then try again.</Body>
       </Screen>
     );
   }

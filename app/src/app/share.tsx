@@ -5,7 +5,7 @@ import { TextInput } from 'react-native';
 
 import { Body, Bullet, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
 import { useStore } from '@/lib/store';
-import { radius, space, usePalette } from '@/theme';
+import { DEVICE, radius, space, usePalette } from '@/theme';
 
 export default function Share() {
   const c = usePalette();
@@ -46,7 +46,7 @@ export default function Share() {
         autoComplete="off"
         style={{ borderWidth: 1, borderColor: c.border, borderRadius: radius.md, padding: space.md, fontSize: 17, color: c.text, backgroundColor: c.surface }}
       />
-      <Notice title="Test build">Reports aren’t sent yet. The email is only saved on this phone.</Notice>
+      <Notice title="Test build">{`Reports aren’t sent yet. The email is only saved on this ${DEVICE}.`}</Notice>
     </Screen>
   );
 }
