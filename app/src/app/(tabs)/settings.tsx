@@ -39,7 +39,9 @@ export default function Settings() {
       <Title style={{ marginTop: space.xl }}>Settings</Title>
       <Card>
         <Heading>Account</Heading>
-        <Body muted>Signed in with Apple{session?.name ? ` as ${session.name}` : ''}.</Body>
+        <Body muted>
+          {session?.userId === 'dev' ? 'Test sign-in (Mac simulator only)' : `Signed in with Apple${session?.name ? ` as ${session.name}` : ''}`}.
+        </Body>
         <Body muted>{logs.length} sessions finished so far.</Body>
       </Card>
       <Card>
