@@ -67,10 +67,14 @@ export default function Scan() {
     } catch {
       setOpening(false);
       // E01: the camera is off for MendPace.
-      Alert.alert('The camera is off for MendPace', 'No problem. You can still bring in your plan from photos you already took. To scan instead, turn on the camera in Settings, then MendPace.', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Choose photos', onPress: () => add('photos', keep) },
-      ]);
+      Alert.alert(
+        'The camera is off for MendPace',
+        'No problem. You can still bring in your plan from photos you already took. To scan instead, turn on the camera in Settings, then MendPace.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Choose photos', onPress: () => add('photos', keep) },
+        ],
+      );
     }
   }
 
@@ -79,7 +83,10 @@ export default function Scan() {
     const id = ++readId.current;
     try {
       const s = await ensureSession();
-      const r = await readSheet(s.token, all.map((p) => p.image));
+      const r = await readSheet(
+        s.token,
+        all.map((p) => p.image),
+      );
       if (id !== readId.current) return false; // cancelled
       setWhy(r.reason);
       if (r.kind === 'unreadable') {
@@ -159,7 +166,11 @@ export default function Scan() {
           </>
         }>
         <Title>We couldn’t read this page</Title>
-        {why ? <Notice title="What we saw" kind="warn">{why}</Notice> : null}
+        {why ? (
+          <Notice title="What we saw" kind="warn">
+            {why}
+          </Notice>
+        ) : null}
         <Body>Tilt the phone a little so the light isn’t on the paper, hold it steady, then try again.</Body>
       </Screen>
     );
@@ -201,7 +212,12 @@ export default function Scan() {
       else setPhase('check');
     };
     return (
-      <Screen footer={<Body muted style={{ textAlign: 'center' }}>The app never guesses a number. You can change any answer later.</Body>}>
+      <Screen
+        footer={
+          <Body muted style={{ textAlign: 'center' }}>
+            The app never guesses a number. You can change any answer later.
+          </Body>
+        }>
         <Body muted style={{ fontWeight: '700', letterSpacing: 0.5 }}>
           QUESTION {q + 1} OF {result.questions.length}
         </Body>
@@ -209,7 +225,11 @@ export default function Scan() {
         <Body>{item.question}</Body>
         <Body muted>Tap the one your PT meant:</Body>
         {item.options.map((o) => (
-          <Pressable key={o} accessibilityRole="button" onPress={() => pickAnswer(o)} style={[styles.answer, { borderColor: answers[q] === o ? c.accent : c.border, backgroundColor: c.surface }]}>
+          <Pressable
+            key={o}
+            accessibilityRole="button"
+            onPress={() => pickAnswer(o)}
+            style={[styles.answer, { borderColor: answers[q] === o ? c.accent : c.border, backgroundColor: c.surface }]}>
             <Body style={{ fontWeight: '600', fontSize: 19 }}>{o}</Body>
           </Pressable>
         ))}
@@ -225,14 +245,19 @@ export default function Scan() {
   const needsSide = draft.exercises.some((e) => e.side == null) && draft.exercises.length > 0;
   // Exercises that name a side suggest the answer for the ones that don't.
   const sidePick = side ?? usualSide(draft.exercises);
-  const rows = diffPlans(plan, draft);
+  const shown = sidePick ? { ...draft, exercises: draft.exercises.map((e) => (e.side == null ? { ...e, side: sidePick } : e)) } : draft;
+  const rows = diffPlans(plan, shown);
   const from = [result.clinicName, result.therapistName].filter(Boolean).join(' · ');
 
   return (
     <Screen
       footer={
         <>
-          <Button title={plan ? 'Update my plan' : 'This matches my sheet'} onPress={save} disabled={draft.exercises.length === 0 || (needsSide && !sidePick)} />
+          <Button
+            title={plan ? 'Update my plan' : 'This matches my sheet'}
+            onPress={save}
+            disabled={draft.exercises.length === 0 || (needsSide && !sidePick)}
+          />
           <Button title="Scan again" kind="plain" onPress={() => add(canScan() ? 'scan' : 'photos', [])} />
         </>
       }>
@@ -250,12 +275,21 @@ export default function Scan() {
       {needsSide ? (
         <Card>
           <Heading>Which side is this plan for?</Heading>
-          {usualSide(draft.exercises) ? <Body muted style={{ fontSize: 15 }}>Some exercises don’t say. The others say this side, so it’s picked. Change it if that’s wrong.</Body> : null}
+          {usualSide(draft.exercises) ? (
+            <Body muted style={{ fontSize: 15 }}>
+              Some exercises don’t say. The others say this side, so it’s picked. Change it if that’s wrong.
+            </Body>
+          ) : null}
           <View style={styles.chips}>
             {(['left', 'right', 'both'] as Side[]).map((s) => {
               const on = sidePick === s;
               return (
-                <Pressable key={s} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setSide(s)} style={[styles.chip, { backgroundColor: on ? c.accent : c.accentSubtle }]}>
+                <Pressable
+                  key={s}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                  onPress={() => setSide(s)}
+                  style={[styles.chip, { backgroundColor: on ? c.accent : c.accentSubtle }]}>
                   <Body style={{ color: on ? c.onAccent : c.accent, fontWeight: '600' }}>{s[0].toUpperCase() + s.slice(1)}</Body>
                 </Pressable>
               );
@@ -274,7 +308,10 @@ export default function Scan() {
               <View style={{ flex: 1, gap: 4 }}>
                 <Body style={{ fontWeight: '600', textDecorationLine: change === 'removed' ? 'line-through' : 'none' }}>{ex?.name ?? e.sheetName}</Body>
                 <Body muted style={{ fontSize: 15 }}>
-                  {[doseLabel(e) || e.doseAsWritten, e.timesPerDay ? (e.timesPerDay === 1 ? 'once a day' : e.timesPerDay === 2 ? 'twice a day' : `${e.timesPerDay} times a day`) : null]
+                  {[
+                    doseLabel(e) || e.doseAsWritten,
+                    e.timesPerDay ? (e.timesPerDay === 1 ? 'once a day' : e.timesPerDay === 2 ? 'twice a day' : `${e.timesPerDay} times a day`) : null,
+                  ]
                     .filter(Boolean)
                     .join(' · ')}
                 </Body>
@@ -287,7 +324,11 @@ export default function Scan() {
                 We’ll keep the name exactly as written: “{e.sheetName}”. Bring it up at your next visit.
               </Body>
             ) : null}
-            {e.notes ? <Body muted style={{ fontSize: 15 }}>{e.notes}</Body> : null}
+            {e.notes ? (
+              <Body muted style={{ fontSize: 15 }}>
+                {e.notes}
+              </Body>
+            ) : null}
           </Card>
         );
       })}

@@ -131,7 +131,7 @@ export default function SessionPlayer() {
 
   function finishExercise(wasDone: boolean) {
     const name = nameOf(cur, ex);
-    setOutcome((o) => ({ ...o, [cur.key]: wasDone ? 'done' : 'skipped' }));
+    setOutcome((o) => ({ ...o, [cur.key]: wasDone || o[cur.key] === 'done' ? 'done' : 'skipped' }));
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     if (i + 1 < list.length) prep(i + 1, wasDone ? name : null);
     else {
@@ -212,7 +212,11 @@ export default function SessionPlayer() {
   let body: React.ReactNode;
   let footer: React.ReactNode = null;
   const scroll = (children: React.ReactNode) => (
-    <ScrollView key={`${phase}-${i}`} style={{ flex: 1 }} contentContainerStyle={{ gap: space.md, paddingBottom: space.md }} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      key={`${phase}-${i}`}
+      style={{ flex: 1 }}
+      contentContainerStyle={{ gap: space.md, paddingBottom: space.md }}
+      showsVerticalScrollIndicator={false}>
       {children}
     </ScrollView>
   );
@@ -380,14 +384,13 @@ export default function SessionPlayer() {
             <Body style={{ textAlign: 'center' }}>{cur.doseAsWritten}</Body>
           ) : (
             <Ring frac={frac} size={150} color={calm ? c.accent : c.text} track={c.surfaceAlt}>
-              <Text maxFontSizeMultiplier={1} style={[styles.big, { color: calm ? c.accent : c.text }]}>{timeLeft}</Text>
+              <Text maxFontSizeMultiplier={1} style={[styles.big, { color: calm ? c.accent : c.text }]}>
+                {timeLeft}
+              </Text>
             </Ring>
           )}
           <Text style={{ fontSize: 28, fontWeight: '700', color: c.text }}>{paused ? 'Paused' : word}</Text>
-          {sub ? <Body muted>{sub}</Body> : null}
-          <Body muted style={{ opacity: paused ? 1 : 0 }}>
-            Tap anywhere to resume
-          </Body>
+          <Body muted>{paused ? 'Tap anywhere to resume' : sub || ' '}</Body>
         </View>
       </Pressable>
     );
@@ -432,9 +435,7 @@ export default function SessionPlayer() {
     body = scroll(
       <View style={{ alignItems: 'center', gap: space.md, marginTop: space.xl }}>
         <SymbolView name={done.length ? 'checkmark.seal.fill' : 'pause.circle'} size={84} tintColor={done.length ? c.ok : c.text2} />
-        <Title style={{ textAlign: 'center' }}>
-          {!done.length ? 'Session ended' : prefs.accountAsked ? `Session ${slot + 1} done` : 'First session done'}
-        </Title>
+        <Title style={{ textAlign: 'center' }}>{!done.length ? 'Session ended' : prefs.accountAsked ? `Session ${slot + 1} done` : 'First session done'}</Title>
         <Body style={{ textAlign: 'center' }}>
           {done.length} of {list.length} exercises
           {skipped.length ? `, ${skipped.length} skipped` : ''}.
@@ -445,21 +446,20 @@ export default function SessionPlayer() {
           </Body>
         ) : null}
         <Body muted style={{ textAlign: 'center' }}>
-          {streakDays > 1
-            ? `You’ve exercised on ${streakDays} days.`
-            : logs.length <= 1
-              ? 'Your first day of recovery work.'
-              : `${sessionsToday(logs)} ${sessionsToday(logs) === 1 ? 'session' : 'sessions'} today.`}
+          {!done.length
+            ? ''
+            : streakDays > 1
+              ? `You’ve exercised on ${streakDays} days.`
+              : logs.length <= 1
+                ? 'Your first day of recovery work.'
+                : `${sessionsToday(logs)} ${sessionsToday(logs) === 1 ? 'session' : 'sessions'} today.`}
         </Body>
       </View>,
     );
     const askAgain = prefs.accountAsked && !prefs.accountAskedAgain && logs.length >= 3 && store.session?.kind !== 'apple' && store.session?.kind !== 'dev';
     footer =
       !prefs.accountAsked || askAgain ? (
-        <Button
-          title="Continue"
-          onPress={() => router.replace({ pathname: '/save-plan', params: askAgain ? { again: '1' } : {} })}
-        />
+        <Button title="Continue" onPress={() => router.replace({ pathname: '/save-plan', params: askAgain ? { again: '1' } : {} })} />
       ) : (
         <Button title="Back to today" onPress={() => router.back()} />
       );
