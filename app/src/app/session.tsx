@@ -342,7 +342,7 @@ export default function SessionPlayer() {
           <Text style={{ fontSize: 64 }} accessibilityElementsHidden>
             🎉
           </Text>
-          <Title style={{ textAlign: 'center' }}>Session {slot + 1} done</Title>
+          <Title style={{ textAlign: 'center' }}>{prefs.accountAsked ? `Session ${slot + 1} done` : 'First session done'}</Title>
           <Body style={{ textAlign: 'center' }}>
             {done.length} of {list.length} exercises{skipped.length ? `, ${skipped.length} skipped` : ''}.
           </Body>
@@ -356,7 +356,11 @@ export default function SessionPlayer() {
           </Body>
         </View>
         <View style={{ flex: 1 }} />
-        <Button title="Back to today" onPress={() => router.back()} />
+        {prefs.accountAsked ? (
+          <Button title="Back to today" onPress={() => router.back()} />
+        ) : (
+          <Button title="Continue" onPress={() => router.replace('/save-plan')} />
+        )}
       </>
     );
   }

@@ -19,21 +19,7 @@ export default function Today() {
   const store = useStore();
   const lib = useLibrary();
   const { plan, session } = store;
-  if (!store.prefs.whoDone) return <Redirect href="/who" />;
-
-  if (!plan) {
-    return (
-      <Screen>
-        <Title style={{ marginTop: space.xl }}>{greeting(session?.name ?? null)}</Title>
-        <Body muted>Let’s set up your plan. Have your exercise sheet from your physical therapist ready.</Body>
-        <Card>
-          <Heading>Add your exercise sheet</Heading>
-          <Body muted>Lay it flat in good light. If it has more than one page, scan them all.</Body>
-          <Button title="Scan my sheet" onPress={() => router.push('/scan')} />
-        </Card>
-      </Screen>
-    );
-  }
+  if (!plan) return <Redirect href="/welcome" />;
 
   const due = dueOn(plan);
   const total = sessionsPerDay(due);

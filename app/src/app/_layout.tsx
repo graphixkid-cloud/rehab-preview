@@ -11,8 +11,10 @@ SplashScreen.preventAutoHideAsync();
 // Reloading the app still picks up new code. Other warnings still show.
 LogBox.ignoreLogs(['Cannot connect to Expo CLI']);
 
+// The order follows the Figma "Patient flow": no account up front. Scan, check, first session free,
+// then save the plan with an account, reminders, sharing with the PT, and the paywall before session 2.
 function Routes() {
-  const { ready, session } = useStore();
+  const { ready } = useStore();
   const c = usePalette();
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -23,20 +25,22 @@ function Routes() {
       screenOptions={{
         headerTintColor: c.accent,
         headerBackButtonDisplayMode: 'minimal',
+        headerShadowVisible: false,
+        headerStyle: { backgroundColor: c.canvas },
+        headerTitle: '',
         contentStyle: { backgroundColor: c.canvas },
       }}>
-      <Stack.Protected guard={!session}>
-        <Stack.Screen name="welcome" options={{ headerShown: false }} />
-      </Stack.Protected>
-      <Stack.Protected guard={!!session}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="who" options={{ headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="day" options={{ presentation: 'modal', title: 'Your day' }} />
-        <Stack.Screen name="scan" options={{ presentation: 'modal', title: 'Add your exercise sheet' }} />
-        <Stack.Screen name="paywall" options={{ presentation: 'modal', title: '' }} />
-        <Stack.Screen name="session" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="exercise/[id]" options={{ title: '' }} />
-      </Stack.Protected>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="welcome" options={{ headerShown: false, animation: 'fade' }} />
+      <Stack.Screen name="camera" />
+      <Stack.Screen name="scan" options={{ gestureEnabled: false }} />
+      <Stack.Screen name="setup" />
+      <Stack.Screen name="session" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
+      <Stack.Screen name="save-plan" options={{ headerShown: false, gestureEnabled: false }} />
+      <Stack.Screen name="day" />
+      <Stack.Screen name="share" />
+      <Stack.Screen name="paywall" options={{ presentation: 'modal', headerShown: false }} />
+      <Stack.Screen name="exercise/[id]" />
     </Stack>
   );
 }

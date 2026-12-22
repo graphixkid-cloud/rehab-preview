@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { Badge, Body, Button, Notice, Screen, Title } from '@/components/ui';
+import { Badge, Body, Bullet, Button, Notice, Screen, Title } from '@/components/ui';
 import { buy, loadProducts, restore, testMode, type Product } from '@/lib/purchases';
 import { useStore } from '@/lib/store';
 import { radius, space, usePalette } from '@/theme';
@@ -15,6 +15,7 @@ export default function Paywall() {
   const [products, setProducts] = useState<Product[]>([]);
   const [pick, setPick] = useState<Product['id']>('monthly');
   const [busy, setBusy] = useState(false);
+  const [started, setStarted] = useState<{ p: Product; at: number } | null>(null);
 
   useEffect(() => {
     loadProducts()
@@ -30,13 +31,45 @@ export default function Paywall() {
     try {
       if (!(await buy(chosen))) return;
       await grant(chosen.id === 'pass' ? 'pass' : chosen.trialDays ? 'trial' : 'monthly', testMode);
-      router.back();
-      if (then === 'session') router.push('/session');
+      setStarted({ p: chosen, at: Date.now() });
     } catch (e) {
       Alert.alert('Purchase failed', (e as Error).message);
     } finally {
       setBusy(false);
     }
+  }
+
+  // P15c · Purchase confirmed.
+  if (started) {
+    const day = (n: number) => new Date(started.at + n * 86400000).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    const trial = started.p.trialDays ?? 0;
+    return (
+      <Screen
+        footer={
+          <Button
+            title={then === 'session' ? 'Start session 2' : 'Done'}
+            onPress={() => {
+              router.back();
+              if (then === 'session') router.push('/session');
+            }}
+          />
+        }>
+        <Body muted style={{ fontWeight: '700', letterSpacing: 0.5, marginTop: space.xl }}>YOU’RE ALL SET</Body>
+        <Title>{trial ? 'Your free week has started' : 'Your Recovery Pass is active'}</Title>
+        <Body>Session 2 is ready whenever you are.</Body>
+        {trial ? (
+          <Notice title="What happens next">
+            <Bullet>We’ll remind you on {day(trial - 2)}.</Bullet>
+            <Bullet>
+              {started.p.price} a month starts {day(trial)}, unless you cancel before then.
+            </Bullet>
+          </Notice>
+        ) : (
+          <Body muted>Yours for this recovery. No renewals.</Body>
+        )}
+        {testMode ? <Notice title="Test build">This purchase was pretend. No money moved.</Notice> : null}
+      </Screen>
+    );
   }
 
   return (
@@ -49,8 +82,9 @@ export default function Paywall() {
             busy={busy}
             disabled={!chosen}
           />
+          <Button title="Not now" kind="plain" onPress={() => router.back()} />
           <Button
-            title="Restore purchases"
+            title="Restore purchase"
             kind="plain"
             onPress={async () => {
               if (await restore().catch(() => false)) {
@@ -61,11 +95,9 @@ export default function Paywall() {
           />
         </>
       }>
-      <Title>Keep your recovery on pace</Title>
-      <Body muted>
-        You finished your first session. Choose a plan to keep going with paced sessions, demos for every exercise and
-        plan updates when your PT changes your sheet.
-      </Body>
+      <Body muted style={{ fontWeight: '700', letterSpacing: 0.5 }}>BEFORE SESSION 2</Body>
+      <Title>Keep going with MendPace</Title>
+      <Body>Every session, reminders and reports for your PT, for as long as this recovery takes.</Body>
       {products.map((p) => {
         const on = p.id === pick;
         return (
@@ -88,6 +120,8 @@ export default function Paywall() {
           </Pressable>
         );
       })}
+      {chosen?.trialDays ? <Body muted style={{ fontSize: 15 }}>We’ll remind you 2 days before the free week ends. Cancel any time in Settings.</Body> : null}
+      <Body muted style={{ fontSize: 15 }}>Not now keeps your plan, history and reports. Only guided sessions pause.</Body>
       {testMode ? (
         <Notice title="Test build">This purchase is pretend. No money moves and nothing is sent to Apple.</Notice>
       ) : (

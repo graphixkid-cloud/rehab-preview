@@ -4,12 +4,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { deviceSession } from './api';
 import { configure, hasAccess } from './purchases';
 import type { Pace } from './pacing';
 import { cancelReminders } from './reminders';
 import { todayKey, type Plan } from './plan';
 
-type Session = { token: string; userId: string; name: string | null; expiresAt: number };
+type Session = { token: string; userId: string; name: string | null; expiresAt: number; kind: 'device' | 'apple' | 'dev' };
 type Access = { kind: 'none' } | { kind: 'trial' | 'monthly' | 'pass'; since: string; test: boolean };
 export type SessionLog = { date: string; at: string; done: number; skipped: number; painBefore: number | null; painAfter: number | null };
 
@@ -22,8 +23,12 @@ export type Prefs = {
   reminders: boolean;
   pace: Pace;
   voice: boolean;
+  /** After the first session: asked to save the plan with an account (P12), reminders (P13), sharing with the PT (P14). */
+  accountAsked: boolean;
+  shareAsked: boolean;
+  shareEmail: string | null;
 };
-const DEFAULT_PREFS: Prefs = { demonstrator: 'w', whoDone: false, dayDone: false, times: [], reminders: false, pace: 'normal', voice: true };
+const DEFAULT_PREFS: Prefs = { demonstrator: 'w', whoDone: false, dayDone: false, times: [], reminders: false, pace: 'normal', voice: true, accountAsked: false, shareAsked: false, shareEmail: null };
 
 type State = {
   ready: boolean;
@@ -36,6 +41,8 @@ type State = {
 
 type Actions = {
   signIn(s: Session): Promise<void>;
+  /** The current token, making a no-account one for this phone if needed. */
+  ensureSession(): Promise<Session>;
   signOut(): Promise<void>;
   savePlan(p: Plan): Promise<void>;
   logSession(l: SessionLog): Promise<void>;
@@ -61,9 +68,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ]);
       let session: Session | null = rawSession ? JSON.parse(rawSession) : null;
       if (session && session.expiresAt * 1000 < Date.now()) session = null;
+      if (session && !session.kind) session = { ...session, kind: session.userId === 'dev' ? 'dev' : 'apple' };
       let access: Access = rawAccess ? JSON.parse(rawAccess) : { kind: 'none' };
+      configure(session && session.kind === 'apple' ? session.userId : null);
       if (session) {
-        configure(session.userId);
         // A real subscription in RevenueCat wins over what's saved on the phone (e.g. a refund or a lapse).
         const paid = await hasAccess().catch(() => null);
         if (paid === false && access.kind !== 'none' && !access.test) access = { kind: 'none' };
@@ -81,9 +89,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (s: Session) => {
     await SecureStore.setItemAsync(K.session, JSON.stringify(s));
-    configure(s.userId);
+    if (s.kind === 'apple') configure(s.userId);
     setState((st) => ({ ...st, session: s }));
   }, []);
+
+  const ensureSession = useCallback(async () => {
+    if (state.session) return state.session;
+    const d = await deviceSession();
+    const s: Session = { token: d.token, expiresAt: d.expiresAt, userId: 'device', name: null, kind: 'device' };
+    await SecureStore.setItemAsync(K.session, JSON.stringify(s));
+    setState((st) => ({ ...st, session: s }));
+    return s;
+  }, [state.session]);
 
   const signOut = useCallback(async () => {
     await SecureStore.deleteItemAsync(K.session);
@@ -124,8 +141,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ ...state, signIn, signOut, savePlan, logSession, grant, setPrefs, resetAll }),
-    [state, signIn, signOut, savePlan, logSession, grant, setPrefs, resetAll],
+    () => ({ ...state, signIn, ensureSession, signOut, savePlan, logSession, grant, setPrefs, resetAll }),
+    [state, signIn, ensureSession, signOut, savePlan, logSession, grant, setPrefs, resetAll],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

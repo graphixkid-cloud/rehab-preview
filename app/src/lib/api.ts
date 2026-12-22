@@ -35,6 +35,19 @@ async function call<T>(path: string, token: string, body?: unknown): Promise<T> 
   return data as T;
 }
 
+/** A token for a phone with no account yet, so a new patient can scan before signing up. */
+export async function deviceSession() {
+  let res: Response;
+  try {
+    res = await fetch(API_BASE + '/v1/device', { method: 'POST' });
+  } catch {
+    throw new ApiError('offline', "You're offline. Your photos are saved; try again when you're back online.", 0);
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(data.error ?? 'server', data.message ?? 'Something went wrong. Try again.', res.status);
+  return data as { token: string; expiresAt: number };
+}
+
 /** Trades a Sign in with Apple identity token (valid ~10 minutes) for a MendPace session token. */
 export function startSession(appleIdentityToken: string) {
   return call<{ token: string; expiresAt: number }>('/v1/session', appleIdentityToken);

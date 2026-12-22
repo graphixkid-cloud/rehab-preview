@@ -1,21 +1,21 @@
-// Scan → read → review → save. The patient checks what was read before it becomes their plan,
-// and answers anything the reader wasn't sure about instead of the app guessing.
+// P05 Scan → P06 Check the numbers (one question at a time) → P07 Check your plan → save.
+// Edge cases from the Figma flow: E01 camera off (photos instead), E02 page not readable, E03 exercise not known, E04 offline.
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Thumb } from '@/components/demo';
-import { Badge, Body, Button, Card, Heading, Notice, Screen, Title, Bullet } from '@/components/ui';
-import { ApiError, readSheet } from '@/lib/api';
+import { Badge, Body, Bullet, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
+import { readSheet, type ApiError } from '@/lib/api';
 import { useLibrary } from '@/lib/library';
-import { buildPlan, diffPlans, doseLabel, type Change, type SheetResult } from '@/lib/plan';
+import { buildPlan, diffPlans, doseLabel, type Change, type SheetResult, type Side } from '@/lib/plan';
 import { canScan, pickPhotos, scanPages, type Page } from '@/lib/scan';
 import { useStore } from '@/lib/store';
 import { radius, space, usePalette } from '@/theme';
 
 const MAX_PAGES = 4;
-type Phase = 'start' | 'reading' | 'result';
+type Phase = 'start' | 'reading' | 'unreadable' | 'notplan' | 'question' | 'check';
 
 const CHANGE: Record<Change, { label: string; kind: 'ok' | 'warn' | 'bad' | 'info' }> = {
   new: { label: 'New', kind: 'ok' },
@@ -25,61 +25,84 @@ const CHANGE: Record<Change, { label: string; kind: 'ok' | 'warn' | 'bad' | 'inf
 };
 
 export default function Scan() {
+  const { go } = useLocalSearchParams<{ go?: 'scan' | 'photos' }>();
   const c = usePalette();
   const lib = useLibrary();
-  const { session, plan, savePlan, signOut, prefs } = useStore();
+  const { plan, savePlan, ensureSession, signOut } = useStore();
   const [phase, setPhase] = useState<Phase>('start');
   const [pages, setPages] = useState<Page[]>([]);
   const [result, setResult] = useState<SheetResult | null>(null);
   const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [q, setQ] = useState(0);
+  const [side, setSide] = useState<Side | null>(null);
+  const [tries, setTries] = useState(0);
+  const [why, setWhy] = useState<string | null>(null);
+  const started = useRef(false);
 
-  async function add(source: 'scan' | 'photos') {
+  useEffect(() => {
+    if (started.current || !go) return;
+    started.current = true;
+    add(go);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [go]);
+
+  async function add(source: 'scan' | 'photos', keep = pages) {
     try {
-      const room = MAX_PAGES - pages.length;
-      const more = source === 'scan' ? (await scanPages()).slice(0, room) : await pickPhotos(room);
+      const room = MAX_PAGES - keep.length;
+      const more = source === 'scan' && canScan() ? (await scanPages()).slice(0, room) : await pickPhotos(room);
       if (!more.length) return;
-      const all = [...pages, ...more];
+      const all = [...keep, ...more];
       setPages(all);
-      if (!(await read(all))) setPages(pages);
-    } catch (e) {
-      Alert.alert("Couldn't open the camera", (e as Error).message);
+      if (!(await read(all))) setPages(keep);
+    } catch {
+      // E01: the camera is off for MendPace.
+      Alert.alert('The camera is off for MendPace', 'No problem. You can still bring in your plan from photos you already took. To scan instead, turn on the camera in Settings, then MendPace.', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Choose photos', onPress: () => add('photos', keep) },
+      ]);
     }
   }
 
-  /** Reads all pages together, so a 2-page sheet becomes one plan. Returns false when it failed. */
   async function read(all: Page[]): Promise<boolean> {
-    if (!session) return false;
     setPhase('reading');
     try {
-      const r = await readSheet(session.token, all.map((p) => p.image));
+      const s = await ensureSession();
+      const r = await readSheet(s.token, all.map((p) => p.image));
+      setWhy(r.reason);
+      if (r.kind === 'unreadable') {
+        setTries((t) => t + 1);
+        setPhase('unreadable');
+        return false;
+      }
       setResult(r);
       setAnswers({});
-      setPhase('result');
+      setQ(0);
+      setSide(null);
+      if (r.kind === 'not_a_plan') setPhase('notplan');
+      else setPhase(r.questions.length ? 'question' : 'check');
       return true;
     } catch (e) {
-      setPhase(result ? 'result' : 'start');
       const err = e as ApiError;
-      if (err.code === 'signed_out') {
-        Alert.alert('Please sign in again', err.message, [{ text: 'OK', onPress: signOut }]);
-      } else {
-        Alert.alert("Couldn't read the sheet", err.message);
+      if (err.code === 'unreadable') {
+        setTries((t) => t + 1);
+        setPhase('unreadable');
+        return false;
       }
+      setPhase(result ? 'check' : 'start');
+      if (err.code === 'signed_out') Alert.alert('Please start again', err.message, [{ text: 'OK', onPress: signOut }]);
+      else Alert.alert(err.code === 'offline' ? 'You’re offline' : "Couldn't read the sheet", err.message);
       return false;
     }
   }
 
-  function startOver() {
-    setPages([]);
-    setResult(null);
-    setPhase('start');
-  }
-
   async function save() {
     if (!result) return;
-    await savePlan(buildPlan(result, answers));
-    router.back();
-    // First plan, or a new sheet changes how many sessions a day: show "Your day".
-    if (!prefs.dayDone || !plan) router.push('/day');
+    const first = !plan;
+    const next = buildPlan(result, answers);
+    if (side) next.exercises = next.exercises.map((e) => (e.side == null ? { ...e, side } : e));
+    await savePlan(next);
+    if (first) router.replace('/setup');
+    else router.dismissTo('/');
   }
 
   const thumbs = pages.length ? (
@@ -93,15 +116,26 @@ export default function Scan() {
   if (phase === 'start') {
     return (
       <Screen>
-        <Title>Add your exercise sheet</Title>
-        <Body muted>Lay the sheet flat in good light. The camera finds the edges for you. Scan every page.</Body>
-        {plan ? (
-          <Notice title="Updating your plan">
-            You’ll see what changed before anything replaces your current plan.
-          </Notice>
-        ) : null}
+        <Title>Scan your sheet</Title>
+        <Body muted>Lay each page flat in good light. The camera finds the edges for you.</Body>
         {canScan() ? <Button title="Scan with camera" onPress={() => add('scan')} /> : null}
         <Button title="Choose photos I already took" kind={canScan() ? 'secondary' : 'primary'} onPress={() => add('photos')} />
+      </Screen>
+    );
+  }
+
+  if (phase === 'unreadable') {
+    return (
+      <Screen
+        footer={
+          <>
+            <Button title="Try again" onPress={() => add(canScan() ? 'scan' : 'photos', [])} />
+            {tries >= 2 ? <Button title="Choose a photo instead" kind="plain" onPress={() => add('photos', [])} /> : null}
+          </>
+        }>
+        <Title>We couldn’t read this page</Title>
+        {why ? <Notice title="What we saw" kind="warn">{why}</Notice> : null}
+        <Body>Tilt the phone a little so the light isn’t on the paper, hold it steady, then try again.</Body>
       </Screen>
     );
   }
@@ -114,16 +148,16 @@ export default function Scan() {
           <ActivityIndicator size="large" color={c.accent} />
           <Heading>Reading your sheet…</Heading>
           <Body muted style={{ textAlign: 'center' }}>
-            This takes about 15 seconds. Handwriting and checkmarks are read too.
+            About 15 seconds. Handwriting and checkmarks are read too.
           </Body>
         </View>
       </Screen>
     );
   }
 
-  if (result.kind === 'not_a_plan') {
+  if (phase === 'notplan') {
     return (
-      <Screen footer={<Button title="Try a different page" onPress={startOver} />}>
+      <Screen footer={<Button title="Try a different page" onPress={() => add(canScan() ? 'scan' : 'photos', [])} />}>
         {thumbs}
         <Title>This doesn’t look like an exercise sheet</Title>
         <Body muted>{result.reason ?? "We couldn't find any exercises on it."}</Body>
@@ -131,25 +165,53 @@ export default function Scan() {
     );
   }
 
+  // P06 · Check the numbers: one question per screen; the app never guesses a number.
+  if (phase === 'question') {
+    const item = result.questions[q];
+    const ex = item.exerciseIndex != null ? result.exercises[item.exerciseIndex] : null;
+    const name = ex ? (lib?.[ex.libraryId ?? '']?.name ?? ex.sheetName) : null;
+    const pickAnswer = (o: string) => {
+      setAnswers((a) => ({ ...a, [q]: o }));
+      if (q + 1 < result.questions.length) setQ(q + 1);
+      else setPhase('check');
+    };
+    return (
+      <Screen footer={<Body muted style={{ textAlign: 'center' }}>The app never guesses a number. You can change any answer later.</Body>}>
+        <Body muted style={{ fontWeight: '700', letterSpacing: 0.5 }}>
+          QUESTION {q + 1} OF {result.questions.length}
+        </Body>
+        {name ? <Title>{name}</Title> : null}
+        <Body>{item.question}</Body>
+        <Body muted>Tap the one your PT meant:</Body>
+        {item.options.map((o) => (
+          <Pressable key={o} accessibilityRole="button" onPress={() => pickAnswer(o)} style={[styles.answer, { borderColor: answers[q] === o ? c.accent : c.border, backgroundColor: c.surface }]}>
+            <Body style={{ fontWeight: '600', fontSize: 19 }}>{o}</Body>
+          </Pressable>
+        ))}
+        <Button title="I’m not sure. Ask my PT" kind="plain" onPress={() => pickAnswer('Not sure, ask my PT')} />
+        {q > 0 ? <Button title="Back" kind="plain" onPress={() => setQ(q - 1)} /> : null}
+      </Screen>
+    );
+  }
+
+  // P07 · Check your plan.
   const missing = result.totalPages && result.totalPages > pages.length ? result.totalPages - pages.length : 0;
   const draft = buildPlan(result, answers);
+  const needsSide = draft.exercises.some((e) => e.side == null) && draft.exercises.length > 0;
   const rows = diffPlans(plan, draft);
-  const open = result.questions.filter((q, i) => !answers[i]).length;
+  const from = [result.clinicName, result.therapistName].filter(Boolean).join(' · ');
 
   return (
     <Screen
       footer={
         <>
-          <Button title={plan ? 'Update my plan' : 'Save my plan'} onPress={save} disabled={draft.exercises.length === 0} />
-          <Button title="Start over" kind="plain" onPress={startOver} />
+          <Button title={plan ? 'Update my plan' : 'This matches my sheet'} onPress={save} disabled={draft.exercises.length === 0 || (needsSide && !side)} />
+          <Button title="Scan again" kind="plain" onPress={() => add(canScan() ? 'scan' : 'photos', [])} />
         </>
       }>
       {thumbs}
-      <Title>{plan ? 'Here’s what changed' : 'Here’s your plan'}</Title>
-      <Body muted>
-        Check it against your sheet. {result.patientName ? `Sheet for ${result.patientName}. ` : ''}
-        {draft.exercises.length} exercises.
-      </Body>
+      <Title>{plan ? 'Here’s what changed' : 'Check your plan'}</Title>
+      {from ? <Body muted>From your sheet · {from}</Body> : null}
 
       {missing ? (
         <Notice title={`This sheet has ${result.totalPages} pages`} kind="warn">
@@ -158,48 +220,42 @@ export default function Scan() {
         </Notice>
       ) : null}
 
-      {result.questions.map((q, i) => (
-        <Card key={q.question + i} style={{ borderColor: answers[i] ? c.border : c.warn }}>
-          <Badge label="Please check" kind="warn" />
-          <Body style={{ fontWeight: '600' }}>{q.question}</Body>
+      {needsSide ? (
+        <Card>
+          <Heading>Which side is this plan for?</Heading>
           <View style={styles.chips}>
-            {[...q.options, 'Not sure, ask my PT'].map((o) => {
-              const on = answers[i] === o;
+            {(['left', 'right', 'both'] as Side[]).map((s) => {
+              const on = side === s;
               return (
-                <Pressable
-                  key={o}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: on }}
-                  onPress={() => setAnswers((a) => ({ ...a, [i]: o }))}
-                  style={[styles.chip, { backgroundColor: on ? c.accent : c.accentSubtle }]}>
-                  <Body style={{ color: on ? c.onAccent : c.accent, fontWeight: '600', fontSize: 15 }}>{o}</Body>
+                <Pressable key={s} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setSide(s)} style={[styles.chip, { backgroundColor: on ? c.accent : c.accentSubtle }]}>
+                  <Body style={{ color: on ? c.onAccent : c.accent, fontWeight: '600' }}>{s[0].toUpperCase() + s.slice(1)}</Body>
                 </Pressable>
               );
             })}
           </View>
         </Card>
-      ))}
-      {open ? <Body muted>{open === 1 ? 'One question' : `${open} questions`} above. You can still save and answer later with your PT.</Body> : null}
+      ) : null}
 
       {rows.map(({ exercise: e, change }) => {
         const ex = lib?.[e.libraryId ?? ''];
+        const known = !!ex;
         return (
           <Card key={e.key + change} style={change === 'removed' ? { opacity: 0.6 } : undefined}>
             <View style={styles.row}>
               <Thumb exercise={ex} />
               <View style={{ flex: 1, gap: 4 }}>
-                <Body style={{ fontWeight: '600', textDecorationLine: change === 'removed' ? 'line-through' : 'none' }}>
-                  {ex?.name ?? e.sheetName}
-                </Body>
-                <Badge label={CHANGE[change].label} kind={CHANGE[change].kind} />
+                <Body style={{ fontWeight: '600', textDecorationLine: change === 'removed' ? 'line-through' : 'none' }}>{ex?.name ?? e.sheetName}</Body>
+                <Body muted style={{ fontSize: 15 }}>{doseLabel(e) || e.doseAsWritten}</Body>
+                {plan ? <Badge label={CHANGE[change].label} kind={CHANGE[change].kind} /> : null}
+                {!known && change !== 'removed' ? <Badge label="Ask your PT · no film yet" kind="warn" /> : null}
               </View>
             </View>
-            <Body>{doseLabel(e) || e.doseAsWritten}</Body>
-            <Body muted style={{ fontSize: 15 }}>
-              On the sheet: “{e.sheetName}”, {e.doseAsWritten}
-            </Body>
+            {!known && change !== 'removed' ? (
+              <Body muted style={{ fontSize: 15 }}>
+                We’ll keep the name exactly as written: “{e.sheetName}”. Bring it up at your next visit.
+              </Body>
+            ) : null}
             {e.notes ? <Body muted style={{ fontSize: 15 }}>{e.notes}</Body> : null}
-            {!e.libraryId && change !== 'removed' ? <Badge label="New to MendPace: no demo yet" kind="warn" /> : null}
           </Card>
         );
       })}
@@ -225,6 +281,7 @@ export default function Scan() {
 const styles = StyleSheet.create({
   thumb: { width: 72, height: 96, borderRadius: radius.sm, borderWidth: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  chip: { paddingHorizontal: 20, paddingVertical: 10, borderRadius: radius.pill },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  answer: { borderWidth: 2, borderRadius: radius.md, padding: space.md, alignItems: 'center', borderCurve: 'continuous' },
 });

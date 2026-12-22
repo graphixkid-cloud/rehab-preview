@@ -23,10 +23,15 @@ const FALLBACK: Product[] = [
 
 let configured = false;
 
-export function configure(userId: string) {
-  if (testMode || configured) return;
-  Purchases.configure({ apiKey: IOS_KEY!, appUserID: userId });
-  configured = true;
+/** Anonymous until the patient makes an account; then purchases move to that account. */
+export function configure(userId: string | null) {
+  if (testMode) return;
+  if (!configured) {
+    Purchases.configure({ apiKey: IOS_KEY!, appUserID: userId ?? undefined });
+    configured = true;
+  } else if (userId) {
+    Purchases.logIn(userId).catch(() => {});
+  }
 }
 
 export async function loadProducts(): Promise<Product[]> {

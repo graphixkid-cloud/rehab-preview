@@ -26,9 +26,11 @@ export const SheetExercise = z.object({
 });
 
 export const SheetResult = z.object({
-  kind: z.enum(["plan", "not_a_plan"]),
-  reason: z.string().nullable().describe("When not_a_plan: what the paper is, in one plain sentence"),
+  kind: z.enum(["plan", "not_a_plan", "unreadable"]),
+  reason: z.string().nullable().describe("When not_a_plan: what the paper is. When unreadable: what is wrong with the photo (glare, blur, too dark, cut off), in one plain sentence"),
   patientName: z.string().nullable(),
+  clinicName: z.string().nullable().describe("The clinic or practice name printed on the sheet"),
+  therapistName: z.string().nullable().describe("The physical therapist's name and credentials as written, e.g. Dana Ruiz, PT, DPT"),
   page: z.number().nullable(),
   totalPages: z.number().nullable(),
   exercises: z.array(SheetExercise),
@@ -55,6 +57,7 @@ const SYSTEM = `You read photographs of physical therapy home exercise sheets fo
 Return only what the sheet says. Patients follow this plan, so never invent, merge or swap exercises.
 
 Rules:
+- If the photo is too blurred, dark, glared or cut off to read the exercises and numbers reliably, set kind to unreadable, say what is wrong in reason, and return no exercises. Never guess numbers from an unreadable photo.
 - If the paper is not a home exercise program (a letter, bill, appointment card), set kind to not_a_plan, give the reason, and return no exercises.
 - Match each exercise to the library below only when it is clearly the same movement in the same position. Clinic names, abbreviations and the "also" names count. If nothing fits, set libraryId to null and keep the PT's wording. Two exercises that differ in position (for example supine hip abduction and side-lying hip abduction) are different exercises.
 - On checklists or menus, include only the exercises the PT ticked or circled.

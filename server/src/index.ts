@@ -1,4 +1,5 @@
 // MendPace API (Cloudflare Worker). Holds the Anthropic key so it never ships in the app.
+//   POST /v1/device      (no account) -> { token, expiresAt }: lets a new patient scan before making an account
 //   POST /v1/session     Authorization: Bearer <Sign in with Apple identity token> -> { token, expiresAt }
 //   POST /v1/read-sheet  Authorization: Bearer <session token>  { images: [{ mediaType, data(base64) }] } -> SheetResult
 // Apple identity tokens only live about 10 minutes, so the app trades one for a MendPace session token once.
@@ -60,10 +61,7 @@ async function userId(req: Request, env: Env): Promise<string | null> {
   }
 }
 
-async function startSession(req: Request, env: Env): Promise<Response> {
-  const token = bearer(req);
-  const uid = token ? await appleUser(token, env) : null;
-  if (!uid) return json({ error: "signed_out", message: "Apple sign-in didn't go through. Try again." }, 401);
+async function issue(uid: string, env: Env): Promise<Response> {
   const expiresAt = Math.floor(Date.now() / 1000) + SESSION_DAYS * 86400;
   const session = await new SignJWT({})
     .setProtectedHeader({ alg: "HS256" })
@@ -75,11 +73,31 @@ async function startSession(req: Request, env: Env): Promise<Response> {
   return json({ token: session, expiresAt });
 }
 
+async function startSession(req: Request, env: Env): Promise<Response> {
+  const token = bearer(req);
+  const uid = token ? await appleUser(token, env) : null;
+  if (!uid) return json({ error: "signed_out", message: "Apple sign-in didn't go through. Try again." }, 401);
+  return issue(uid, env);
+}
+
+/** A token for a phone with no account yet. Capped per network address per day so it can't be farmed. */
+async function deviceSession(req: Request, env: Env): Promise<Response> {
+  const ip = req.headers.get("cf-connecting-ip") ?? "unknown";
+  if (env.USAGE) {
+    const key = `devices:${ip}:${new Date().toISOString().slice(0, 10)}`;
+    const used = Number((await env.USAGE.get(key)) ?? 0);
+    if (used >= 20) return json({ error: "limit", message: "Too many new setups from this network today. Try again tomorrow." }, 429);
+    await env.USAGE.put(key, String(used + 1), { expirationTtl: 60 * 60 * 48 });
+  }
+  return issue("device:" + crypto.randomUUID(), env);
+}
+
 async function underLimit(env: Env, uid: string): Promise<boolean> {
   if (!env.USAGE) return true;
   const key = `reads:${uid}:${new Date().toISOString().slice(0, 10)}`;
   const used = Number((await env.USAGE.get(key)) ?? 0);
-  if (used >= Number(env.DAILY_READS ?? 40)) return false;
+  const cap = uid.startsWith("device:") ? 15 : Number(env.DAILY_READS ?? 40);
+  if (used >= cap) return false;
   await env.USAGE.put(key, String(used + 1), { expirationTtl: 60 * 60 * 48 });
   return true;
 }
@@ -100,6 +118,7 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === "/health") return json({ ok: true });
     if (url.pathname === "/v1/session" && req.method === "POST") return startSession(req, env);
+    if (url.pathname === "/v1/device" && req.method === "POST") return deviceSession(req, env);
     if (url.pathname !== "/v1/read-sheet" || req.method !== "POST") return json({ error: "not_found" }, 404);
 
     const uid = await userId(req, env);

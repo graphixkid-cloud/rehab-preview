@@ -1,5 +1,5 @@
 // "Your day": how many short sessions, why (from the sheet), suggested times and optional reminders.
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActionSheetIOS, Alert, Pressable, StyleSheet, Switch, View } from 'react-native';
 
@@ -19,14 +19,16 @@ function why(list: PlanExercise[]) {
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0];
 }
 
+// P13 · Reminders. After the first session it is part of setup; later it opens from Settings.
 export default function Day() {
+  const { first } = useLocalSearchParams<{ first?: string }>();
   const c = usePalette();
   const lib = useLibrary();
   const { plan, prefs, setPrefs } = useStore();
   const list = plan ? dueOn(plan) : [];
   const n = sessionsPerDay(list);
   const [times, setTimes] = useState(prefs.times.length === n ? prefs.times : suggestedTimes(n));
-  const [remind, setRemind] = useState(prefs.reminders);
+  const [remind, setRemind] = useState(first ? true : prefs.reminders);
 
   function pick(k: number) {
     ActionSheetIOS.showActionSheetWithOptions({ title: `Session ${k + 1}`, options: [...CHOICES, 'Cancel'], cancelButtonIndex: CHOICES.length }, (i) => {
@@ -42,14 +44,15 @@ export default function Day() {
     }
     if (!reminders) await cancelReminders();
     await setPrefs({ times, reminders, dayDone: true });
-    router.back();
+    if (first) router.replace('/share');
+    else router.back();
   }
 
   return (
-    <Screen footer={<Button title="Done" onPress={done} />}>
-      <Title>Your day</Title>
+    <Screen footer={<Button title={first ? 'Continue' : 'Done'} onPress={done} />}>
+      <Title>When should we remind you?</Title>
       <Body>
-        <Body style={{ fontWeight: '700' }}>{n} short sessions</Body>, because your sheet asks for {why(list)}. Do the ones you can.
+        Your sheet has <Body style={{ fontWeight: '700' }}>{n} sessions a day</Body> ({why(list)}). Pick times that fit your day. Each reminder is one quiet notification.
       </Body>
       {times.map((t, k) => (
         <Card key={k}>
@@ -71,7 +74,7 @@ export default function Day() {
           <Switch value={remind} onValueChange={setRemind} trackColor={{ true: c.accent }} accessibilityLabel="Remind me" />
         </View>
       </Card>
-      <Body muted>Times are a guide. A missed session isn’t counted against you.</Body>
+      <Body muted>{remind ? 'Next, your phone asks once to allow notifications. ' : ''}Times are a guide. A missed session isn’t counted against you.</Body>
     </Screen>
   );
 }

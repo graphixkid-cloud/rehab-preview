@@ -1,0 +1,77 @@
+// P12 · Save your plan (after the first session), and E07 if they skip the account.
+import * as AppleAuthentication from 'expo-apple-authentication';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Alert, useColorScheme, View } from 'react-native';
+
+import { Body, Bullet, Button, Notice, Screen, Title } from '@/components/ui';
+import { startSession } from '@/lib/api';
+import { useStore } from '@/lib/store';
+import { space } from '@/theme';
+
+export default function SavePlan() {
+  const dark = useColorScheme() === 'dark';
+  const { signIn, setPrefs } = useStore();
+  const [skipped, setSkipped] = useState(false);
+  const devToken = __DEV__ ? process.env.EXPO_PUBLIC_DEV_TOKEN : undefined;
+
+  async function next() {
+    await setPrefs({ accountAsked: true });
+    router.replace({ pathname: '/day', params: { first: '1' } });
+  }
+
+  async function apple() {
+    try {
+      const cred = await AppleAuthentication.signInAsync({ requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME] });
+      if (!cred.identityToken) return;
+      const s = await startSession(cred.identityToken);
+      await signIn({ token: s.token, expiresAt: s.expiresAt, userId: cred.user, name: cred.fullName?.givenName ?? null, kind: 'apple' });
+      await next();
+    } catch (e) {
+      if ((e as { code?: string }).code !== 'ERR_REQUEST_CANCELED') Alert.alert("Couldn't sign in", (e as Error).message);
+    }
+  }
+
+  async function testAccount() {
+    await signIn({ token: devToken!, expiresAt: Math.floor(Date.now() / 1000) + 30 * 86400, userId: 'dev', name: 'Rick', kind: 'dev' });
+    await next();
+  }
+
+  if (skipped) {
+    return (
+      <Screen footer={<Button title="Continue" onPress={next} />}>
+        <Title style={{ marginTop: space.xl }}>Your plan is on this phone only</Title>
+        <Body>That’s fine for now. Without an account, a new or lost phone means scanning your sheet again.</Body>
+        <Notice title="WITHOUT AN ACCOUNT" kind="warn">
+          <Bullet>No backup of your progress</Bullet>
+          <Bullet>Your PT’s report can’t be sent automatically</Bullet>
+        </Notice>
+        <Body muted>We’ll ask again after session 3.</Body>
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      <Title style={{ marginTop: space.xl }}>Keep your plan safe</Title>
+      <Body>Save your plan and progress so a new phone, or a lost one, doesn’t mean starting over. It also lets you share progress with your PT.</Body>
+      <View style={{ gap: space.sm, marginTop: space.md }}>
+        <AppleAuthentication.AppleAuthenticationButton
+          buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+          buttonStyle={dark ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+          cornerRadius={16}
+          style={{ height: 54 }}
+          onPress={apple}
+        />
+        {devToken ? <Button title="Test account (Mac simulator only)" kind="secondary" onPress={testAccount} /> : null}
+        <Button
+          title="Use my email instead"
+          kind="plain"
+          onPress={() => Alert.alert('Not in this test build', 'Email sign-up with a 6-digit code needs an email service, which comes later. Use Continue with Apple, or Not now.')}
+        />
+        <Button title="Not now" kind="plain" onPress={() => setSkipped(true)} />
+      </View>
+      <Notice title="Test build">Your plan stays on this phone for now. Online backup comes in a later build.</Notice>
+    </Screen>
+  );
+}

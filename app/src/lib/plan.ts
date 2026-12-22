@@ -22,9 +22,11 @@ export type SheetExercise = {
 export type SheetQuestion = { exerciseIndex: number | null; question: string; options: string[] };
 
 export type SheetResult = {
-  kind: 'plan' | 'not_a_plan';
+  kind: 'plan' | 'not_a_plan' | 'unreadable';
   reason: string | null;
   patientName: string | null;
+  clinicName: string | null;
+  therapistName: string | null;
   page: number | null;
   totalPages: number | null;
   exercises: SheetExercise[];
@@ -37,6 +39,8 @@ export type PlanExercise = Omit<SheetExercise, 'status'> & { key: string };
 
 export type Plan = {
   exercises: PlanExercise[];
+  clinicName: string | null;
+  therapistName: string | null;
   safetyNotes: string[];
   otherNotes: string[];
   savedAt: string;
@@ -77,6 +81,8 @@ export function buildPlan(result: SheetResult, answers: Record<number, string>):
     .map(({ status: _status, ...e }) => ({ ...e, key: keyOf(e) }));
   return {
     exercises,
+    clinicName: result.clinicName ?? null,
+    therapistName: result.therapistName ?? null,
     safetyNotes: result.safetyNotes,
     otherNotes: result.otherNotes,
     savedAt: new Date().toISOString(),
