@@ -40,7 +40,11 @@ export function Demo({ exercise, height: asked }: { exercise: LibraryExercise | 
     <View style={{ gap: 6 }}>
       <View style={[styles.box, size, { backgroundColor: c.surfaceAlt }]}>
         {src.video ? (
-          <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={fit} nativeControls={false} />
+          <>
+            {/* Shows until the first video frame is ready, so the demo doesn't blink off between screens. */}
+            <Image source={src.poster} style={StyleSheet.absoluteFill} contentFit={fit} />
+            <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={fit} nativeControls={false} />
+          </>
         ) : (
           <Image source={src.poster} style={StyleSheet.absoluteFill} contentFit={fit} />
         )}

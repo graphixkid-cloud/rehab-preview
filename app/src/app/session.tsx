@@ -15,20 +15,15 @@ import { Body, Bullet, Button, Card, Notice, Title, Text } from '@/components/ui
 import { useLibrary, type LibraryExercise } from '@/lib/library';
 import { countsAloud, cueFor, ENCOURAGE, LIFT, segsOf, sessionMinutes, VO, type Seg } from '@/lib/pacing';
 import { doseLabel, dueOn, sessionExercises, sessionsPerDay, todayKey, type PlanExercise } from '@/lib/plan';
+import { forSide, prepLines } from '@/lib/spoken';
 import { sessionsToday, useStore } from '@/lib/store';
-import { hush, say, setVoiceOn, warmUp } from '@/lib/voice';
+import { hush, preload, release, say, setVoiceOn, warmUp } from '@/lib/voice';
 import { COLUMN, DEVICE, radius, space, useLayout, usePalette } from '@/theme';
 
 const PAIN_STOP = 7;
 
+type Outcome = 'done' | 'started' | 'skipped';
 type Phase = 'intro' | 'stop' | 'prep' | 'run' | 'painAfter' | 'done';
-
-// The library is written for the operated side. When the plan says both or each side, "operated" would contradict it.
-function forSide(ex: LibraryExercise | undefined, side: string | null | undefined): LibraryExercise | undefined {
-  if (!ex || (side !== 'both' && side !== 'each')) return ex;
-  const fix = (t: string) => t.replace(/\boperated\b/g, 'working').replace(/\bOperated\b/g, 'Working');
-  return { ...ex, setup: fix(ex.setup), steps: ex.steps.map(fix), script: fix(ex.script) };
-}
 
 function PainScale({ value, onPick }: { value: number | null; onPick(n: number): void }) {
   const c = usePalette();
@@ -67,27 +62,6 @@ function PainScale({ value, onPick }: { value: number | null; onPick(n: number):
 
 const nameOf = (e: PlanExercise, ex?: LibraryExercise) => ex?.name ?? e.sheetName;
 
-// The dose read aloud, worded like the recorded clips ("10 reps, holding 5 seconds each.") so the coach's voice can say it.
-function spokenDose(e: PlanExercise) {
-  const simple = e.reps && !e.durationSeconds && !(e.sets && e.sets > 1) && (!e.holdSeconds || e.holdSeconds < 60);
-  if (!simple) return doseLabel(e) || e.doseAsWritten;
-  const hold = e.holdSeconds ? `, holding ${e.holdSeconds} second${e.holdSeconds === 1 ? '' : 's'} each` : '';
-  return `${e.reps} rep${e.reps === 1 ? '' : 's'}${hold}`;
-}
-
-function prepLines(e: PlanExercise, ex: LibraryExercise | undefined, prevName: string | null) {
-  const dose = spokenDose(e);
-  return [
-    prevName ? `${prevName} done. Well done. Next:` : null,
-    `${nameOf(e, ex)}.`,
-    ex ? `${ex.position}.` : null,
-    ex?.setup,
-    ex ? ex.steps.join(' ') : "Your sheet doesn't describe this one. Do it the way your P T showed you, or skip it.",
-    `${dose}.`,
-    "Tap I'm ready when you are set.",
-  ];
-}
-
 export default function SessionPlayer() {
   useKeepAwake();
   const c = usePalette();
@@ -116,15 +90,26 @@ export default function SessionPlayer() {
   const [left, setLeft] = useState(0);
   const [paused, setPaused] = useState(false);
   // One outcome per exercise, so Back or Repeat last never counts an exercise twice.
-  const [outcome, setOutcome] = useState<Record<string, 'done' | 'skipped'>>({});
-  const done = Object.keys(outcome).filter((key) => outcome[key] === 'done');
-  const skipped = Object.keys(outcome).filter((key) => outcome[key] === 'skipped');
+  const [outcome, setOutcome] = useState<Record<string, Outcome>>({});
+  const withOutcome = (o: Outcome) => Object.keys(outcome).filter((key) => outcome[key] === o);
+  const done = withOutcome('done');
+  const started = withOutcome('started');
+  const skipped = withOutcome('skipped');
+  // Where Skip was tapped, so one tap goes back. Offered for a few seconds.
+  const [undo, setUndo] = useState<{ i: number; k: number; left: number; phase: Phase; outcome: Record<string, Outcome> } | null>(null);
 
   useEffect(() => {
     setVoiceOn(prefs.voice);
     warmUp();
     return () => hush();
   }, [prefs.voice]);
+  useEffect(() => release, []);
+
+  useEffect(() => {
+    if (!undo) return;
+    const id = setTimeout(() => setUndo(null), 5000);
+    return () => clearTimeout(id);
+  }, [undo]);
 
   const cur = list[i];
   const ex = cur ? forSide(lib?.[cur.libraryId ?? ''], cur.side) : undefined;
@@ -143,24 +128,55 @@ export default function SessionPlayer() {
     if (cue.length) say(cue);
   }
 
+  const prepOf = (n: number, prevName: string | null) => {
+    const e = list[n];
+    return e ? prepLines(e, forSide(lib?.[e.libraryId ?? ''], e.side), prevName) : [];
+  };
+
+  // The first exercise's lines load while the pain question is on screen.
+  const loadFirst = useEffectEvent(() => preload(prepOf(0, null)));
+  useEffect(() => {
+    if (lib) loadFirst();
+  }, [lib, prefs.voice]);
+
   function prep(n: number, prevName: string | null) {
     setI(n);
     setK(0);
     setPaused(false);
     setPhase('prep');
-    const e = list[n];
-    say(prepLines(e, forSide(lib?.[e.libraryId ?? ''], e.side), prevName));
+    say(prepOf(n, prevName));
   }
 
   function finishExercise(wasDone: boolean) {
-    const name = nameOf(cur, ex);
-    setOutcome((o) => ({ ...o, [cur.key]: wasDone || o[cur.key] === 'done' ? 'done' : 'skipped' }));
+    // Any rep or second counts as started. A better result from an earlier go is kept.
+    const begun = phase === 'run' && !!seg && seg.kind !== 'ready' && (k > 1 || left < seg.dur);
+    const now: Outcome = wasDone ? 'done' : begun ? 'started' : 'skipped';
+    const rank = { skipped: 0, started: 1, done: 2 };
+    setOutcome((o) => ({ ...o, [cur.key]: o[cur.key] && rank[o[cur.key]] > rank[now] ? o[cur.key] : now }));
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    if (i + 1 < list.length) prep(i + 1, wasDone ? name : null);
+    if (i + 1 < list.length) prep(i + 1, wasDone ? (ex?.name ?? '') : null);
     else {
       setPhase('painAfter');
-      say(wasDone ? ['That was the last one. Well done.'] : ['That’s the end of the session.']);
+      say(wasDone ? ['That was the last one. Well done.'] : ["That's the end of the session."]);
     }
+  }
+
+  function skip() {
+    setUndo({ i, k, left, phase, outcome });
+    finishExercise(false);
+  }
+
+  function undoSkip() {
+    if (!undo) return;
+    hush();
+    setOutcome(undo.outcome);
+    setI(undo.i);
+    setK(undo.k);
+    setLeft(undo.left);
+    setPhase(undo.phase);
+    // Mid-exercise it comes back paused, so the count doesn't run on before they're in position.
+    setPaused(undo.phase === 'run');
+    setUndo(null);
   }
 
   // One tick a second while a segment is playing.
@@ -169,9 +185,7 @@ export default function SessionPlayer() {
     const next = left - 1;
     if (next > 0) {
       setLeft(next);
-      const how = countsAloud(seg, lift);
-      if (how === 'down') say(String(next));
-      if (how === 'up') say(String(seg.dur - next));
+      if (countsAloud(seg, hasHold, lift, next)) say(String(next));
       return;
     }
     if (k + 1 < segs.length) enterSeg(k + 1);
@@ -191,6 +205,7 @@ export default function SessionPlayer() {
   }
 
   function ready() {
+    setUndo(null);
     setPhase('run');
     enterSeg(0);
   }
@@ -220,16 +235,19 @@ export default function SessionPlayer() {
   }
 
   async function finish() {
+    setUndo(null);
     await logSession({
       date: todayKey(),
       at: new Date().toISOString(),
       done: done.length,
+      started: started.length,
       skipped: skipped.length,
       painBefore,
       painAfter,
     });
     setPhase('done');
-    say(['Session complete.']);
+    if (done.length === list.length) say(['Every exercise done. Well done.']);
+    else if (done.length || started.length) say(['Well done for what you did today.']);
   }
 
   let body: React.ReactNode;
@@ -287,7 +305,9 @@ export default function SessionPlayer() {
           If an exercise hurts, pause or skip it.
         </Body>
         <Button title="Start" icon="play.fill" disabled={painBefore == null} onPress={start} />
-        {painBefore == null ? <Button title="Skip rating and start" kind="plain" onPress={start} /> : null}
+        <Fade shown={painBefore == null}>
+          <Button title="Skip rating and start" kind="plain" onPress={start} />
+        </Fade>
       </>
     );
   } else if (phase === 'stop') {
@@ -303,7 +323,6 @@ export default function SessionPlayer() {
   } else if (phase === 'prep' && cur) {
     const prev = i > 0 ? list[i - 1] : null;
     const prevDone = prev ? done.includes(prev.key) : false;
-    const reps = cur.reps ?? null;
     // In iPad landscape this sits above the instructions, so it doesn't push the demo off the screen.
     const cheer =
       prev && prevDone ? (
@@ -320,10 +339,11 @@ export default function SessionPlayer() {
     const heading = (
       <View>
         <Body muted style={{ fontWeight: '600' }}>
-          {i === 0 ? 'First' : 'Next'} · exercise {i + 1} of {list.length}
+          {i === 0 ? 'First exercise' : 'Next exercise'}
         </Body>
         <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
         <Body style={{ fontWeight: '600', color: c.accent }}>{doseLabel(cur) || cur.doseAsWritten}</Body>
+        {cur.reps == null && cur.doseAsWritten && doseLabel(cur) ? <Body muted>On your sheet: “{cur.doseAsWritten}”</Body> : null}
       </View>
     );
     const how = (
@@ -348,10 +368,6 @@ export default function SessionPlayer() {
             Your sheet names this exercise but doesn’t describe it. Do it the way your PT showed you. Not sure? Skip it and ask at your next visit.
           </Notice>
         )}
-        <Section label="YOU’LL DO">
-          <Body style={{ fontWeight: '700' }}>{doseLabel(cur) || cur.doseAsWritten}</Body>
-          {reps == null && cur.doseAsWritten ? <Body muted>On your sheet: “{cur.doseAsWritten}”</Body> : null}
-        </Section>
         {cur.notes ? (
           <Section label="FROM YOUR SHEET">
             <Body>{cur.notes}</Body>
@@ -389,7 +405,7 @@ export default function SessionPlayer() {
       <>
         <View style={styles.row}>
           <Button title="I’m ready" icon="play.fill" style={{ flex: 1 }} onPress={ready} />
-          <Button title="Skip exercise" kind="secondary" style={{ paddingHorizontal: 20 }} onPress={() => finishExercise(false)} />
+          <Button title="Skip exercise" kind="secondary" style={{ paddingHorizontal: 20 }} onPress={skip} />
         </View>
         <View style={styles.row}>
           <Button title="Replay instructions" icon="speaker.wave.2" kind="plain" style={{ flex: 1 }} onPress={() => say(prepLines(cur, ex, null))} />
@@ -496,7 +512,7 @@ export default function SessionPlayer() {
                 setPaused((p) => !p);
               }}
             />
-            <Button title="Skip exercise" kind="secondary" style={{ paddingHorizontal: 20 }} onPress={() => finishExercise(false)} />
+            <Button title="Skip exercise" kind="secondary" style={{ paddingHorizontal: 20 }} onPress={skip} />
           </View>
           <View style={[styles.row, { opacity: calm ? 1 : 0 }]} pointerEvents={calm ? 'auto' : 'none'} accessibilityElementsHidden={!calm}>
             <Button title="Start now" kind="plain" style={{ flex: 1 }} onPress={() => enterSeg(k + 1)} />
@@ -520,7 +536,9 @@ export default function SessionPlayer() {
     footer = (
       <>
         <Button title="Finish" disabled={painAfter == null} onPress={finish} />
-        {painAfter == null ? <Button title="Skip rating and finish" kind="plain" onPress={finish} /> : null}
+        <Fade shown={painAfter == null}>
+          <Button title="Skip rating and finish" kind="plain" onPress={finish} />
+        </Fade>
       </>
     );
   } else {
@@ -528,15 +546,16 @@ export default function SessionPlayer() {
     body = scroll(
       <View style={{ alignItems: 'center', gap: space.md, marginTop: space.xl }}>
         <SymbolView
-          name={!done.length ? 'pause.circle' : skipped.length ? 'checkmark.circle' : 'checkmark.seal.fill'}
+          name={!done.length ? 'pause.circle' : done.length < list.length ? 'checkmark.circle' : 'checkmark.seal.fill'}
           size={84}
           tintColor={done.length ? c.ok : c.text2}
         />
         <Title style={{ textAlign: 'center' }}>
-          {!done.length || skipped.length ? 'Session ended' : prefs.accountAsked ? `Session ${slot + 1} done` : 'First session done'}
+          {done.length < list.length ? 'Session ended' : prefs.accountAsked ? `Session ${slot + 1} done` : 'First session done'}
         </Title>
         <Body style={{ textAlign: 'center' }}>
           {done.length} of {list.length} exercises done
+          {started.length ? `, ${started.length} started` : ''}
           {skipped.length ? `, ${skipped.length} skipped` : ''}.
         </Body>
         <Body muted style={{ textAlign: 'center' }}>
@@ -544,13 +563,20 @@ export default function SessionPlayer() {
         </Body>
         <Body muted style={{ textAlign: 'center' }}>
           {!done.length
-            ? ''
+            ? started.length
+              ? 'What you did still counts.'
+              : ''
             : streakDays > 1
               ? `You’ve exercised on ${streakDays} days.`
               : logs.length <= 1
                 ? 'Your first session in MendPace.'
                 : `${sessionsToday(logs)} ${sessionsToday(logs) === 1 ? 'session' : 'sessions'} today.`}
         </Body>
+        {plan?.aftercareNotes?.length ? (
+          <View style={{ width: '100%' }}>
+            <Notice title="After each session">{plan.aftercareNotes.join('\n')}</Notice>
+          </View>
+        ) : null}
       </View>,
     );
     const askAgain = prefs.accountAsked && !prefs.accountAskedAgain && logs.length >= 3 && store.session?.kind !== 'apple' && store.session?.kind !== 'dev';
@@ -588,8 +614,33 @@ export default function SessionPlayer() {
           </View>
         </View>
         {body}
-        {footer ? <View style={{ gap: space.xs, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>{footer}</View> : null}
+        {footer ? (
+          <View style={{ gap: space.xs, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
+            {undo && (phase === 'prep' || phase === 'painAfter') ? (
+              <View style={[styles.undo, { backgroundColor: c.text }]} accessibilityLiveRegion="polite">
+                <Text style={{ flex: 1, fontSize: 17, color: c.canvas }}>{nameOf(list[undo.i], lib?.[list[undo.i].libraryId ?? ''])} skipped</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel="Undo skip" onPress={undoSkip} hitSlop={8} style={styles.undoBtn}>
+                  <Text style={{ fontSize: 17, fontWeight: '700', color: c.canvas, textDecorationLine: 'underline' }}>Undo</Text>
+                </Pressable>
+              </View>
+            ) : null}
+            {footer}
+          </View>
+        ) : null}
       </View>
+    </View>
+  );
+}
+
+/** Hides something but keeps its place, so the buttons around it don't move. */
+function Fade({ shown, children }: { shown: boolean; children: React.ReactNode }) {
+  return (
+    <View
+      style={{ opacity: shown ? 1 : 0 }}
+      pointerEvents={shown ? 'auto' : 'none'}
+      accessibilityElementsHidden={!shown}
+      importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}>
+      {children}
     </View>
   );
 }
@@ -657,6 +708,20 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   banner: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 12, borderRadius: radius.md, borderCurve: 'continuous' },
+  // Floats over the bottom of the page, so nothing moves when it comes and goes.
+  undo: {
+    position: 'absolute',
+    bottom: '100%',
+    left: 0,
+    right: 0,
+    marginBottom: space.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: space.md,
+    borderRadius: radius.md,
+    borderCurve: 'continuous',
+  },
+  undoBtn: { minHeight: 48, paddingHorizontal: space.md, justifyContent: 'center' },
   scale: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, maxWidth: 6 * 44 + 5 * 6 },
   dot: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   big: { fontSize: 64, fontWeight: '700', fontVariant: ['tabular-nums'] },

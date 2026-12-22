@@ -60,18 +60,30 @@ export function segsOf(e: PlanExercise, pace: Pace): Seg[] {
   return out;
 }
 
+/** After a held rep: "That's 3.", or "One more." when one is left. The last rep is followed by its own line. */
+function repDone(seg: Seg) {
+  const togo = seg.reps - seg.rep;
+  if (togo < 1) return null;
+  return togo === 1 ? 'One more.' : seg.rep <= 30 ? `That's ${seg.rep}.` : null;
+}
+
 /** What the voice says when a segment starts. Counting during holds and the get-ready countdown happens per second. */
 export function cueFor(seg: Seg, libraryId: string | null, hasHold: boolean): string[] {
   const vo = libraryId ? VO[libraryId] : undefined;
   const last = seg.rep === seg.reps && seg.set === seg.sets && seg.reps > 1 ? 'Last one.' : null;
   switch (seg.kind) {
+    case 'ready':
+      return [String(seg.dur)];
     case 'act':
-      if (hasHold) return [last, vo?.[0] ?? 'Hold'].filter(Boolean) as string[];
-      return [last, vo?.[0], String(seg.rep)].filter(Boolean) as string[];
+      if (hasHold) return [vo?.[0] ?? 'Hold'];
+      // "Last one." takes the number's place: there isn't time for both.
+      return [last, vo?.[0], last ? null : String(seg.rep)].filter(Boolean) as string[];
     case 'hold':
       return ['Hold'];
     case 'ret':
-      return hasHold ? [vo?.[1] ?? 'Relax'] : vo ? [vo[1]] : [];
+      // The hold's countdown leaves no room for the rep number, so it's said on the way back.
+      if (hasHold) return [vo?.[1] ?? 'Relax', repDone(seg)].filter(Boolean) as string[];
+      return vo ? [vo[1]] : [];
     case 'rest':
       return ['Rest'];
     case 'switch':
@@ -81,11 +93,11 @@ export function cueFor(seg: Seg, libraryId: string | null, hasHold: boolean): st
   }
 }
 
-/** Seconds a segment counts aloud each second: the get-ready countdown and holds up to 15 s (the recorded numbers). */
-export function countsAloud(seg: Seg, hasLift: boolean) {
-  if (seg.kind === 'ready') return 'down';
-  if (seg.kind === 'hold' || (seg.kind === 'act' && !hasLift && seg.dur > 3 && seg.dur <= 15)) return 'up';
-  return null;
+/** Whether to say how many seconds are left, the same number as on screen: the get-ready countdown and holds. */
+export function countsAloud(seg: Seg, hasHold: boolean, hasLift: boolean, left: number) {
+  const counting = seg.kind === 'ready' || seg.kind === 'hold' || (seg.kind === 'act' && hasHold && !hasLift);
+  // Long holds: every ten seconds, then the last fifteen.
+  return counting && (left <= 15 || (left % 10 === 0 && left <= 60));
 }
 
 export const ENCOURAGE = ["You're doing great.", 'Nicely done.', 'Good, steady work.', 'Well done. Keep it smooth.', "That's the way.", 'Looking good.'];

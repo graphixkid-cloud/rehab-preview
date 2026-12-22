@@ -12,7 +12,7 @@ import { todayKey, type Plan } from './plan';
 
 type Session = { token: string; userId: string; name: string | null; expiresAt: number; kind: 'device' | 'apple' | 'dev' };
 type Access = { kind: 'none' } | { kind: 'trial' | 'monthly' | 'pass'; since: string; test: boolean };
-export type SessionLog = { date: string; at: string; done: number; skipped: number; painBefore: number | null; painAfter: number | null };
+export type SessionLog = { date: string; at: string; done: number; started?: number; skipped: number; painBefore: number | null; painAfter: number | null };
 
 export type Demonstrator = 'w' | 'm';
 export type Prefs = {
