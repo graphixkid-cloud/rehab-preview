@@ -11,7 +11,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 
 import { Demo } from '@/components/demo';
-import { Body, Bullet, Button, Card, Heading, Notice, Title, Text } from '@/components/ui';
+import { Body, Bullet, Button, Card, Notice, Title, Text } from '@/components/ui';
 import { useLibrary, type LibraryExercise } from '@/lib/library';
 import { countsAloud, cueFor, ENCOURAGE, segsOf, sessionMinutes, VO, type Seg } from '@/lib/pacing';
 import { doseLabel, dueOn, sessionExercises, sessionsPerDay, todayKey, type PlanExercise } from '@/lib/plan';
