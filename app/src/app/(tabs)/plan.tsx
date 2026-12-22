@@ -3,7 +3,7 @@ import { Link, router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { Thumb } from '@/components/demo';
-import { Badge, Body, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
+import { Badge, Body, Button, Card, Heading, Notice, Screen, Title, Bullet } from '@/components/ui';
 import { useLibrary } from '@/lib/library';
 import { doseLabel } from '@/lib/plan';
 import { useStore } from '@/lib/store';
@@ -60,14 +60,14 @@ export default function MyPlan() {
       {plan.otherNotes.length ? (
         <Notice title="Also on your sheet">
           {plan.otherNotes.map((n) => (
-            <Body key={n}>• {n}</Body>
+            <Bullet key={n}>{n}</Bullet>
           ))}
         </Notice>
       ) : null}
       {plan.safetyNotes.length ? (
         <Notice title="Precautions" kind="warn">
           {plan.safetyNotes.map((n) => (
-            <Body key={n}>• {n}</Body>
+            <Bullet key={n}>{n}</Bullet>
           ))}
         </Notice>
       ) : null}

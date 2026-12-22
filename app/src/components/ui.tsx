@@ -113,3 +113,14 @@ const styles = StyleSheet.create({
   notice: { borderRadius: radius.md, padding: space.md, gap: space.xs, borderCurve: 'continuous' },
   noticeTitle: { fontSize: 15, fontWeight: '700' },
 });
+
+/** A bullet line with a hanging indent: wrapped lines start under the text, not under the bullet. */
+export function Bullet({ children }: { children: ReactNode }) {
+  const c = usePalette();
+  return (
+    <View style={{ flexDirection: 'row', gap: space.sm }}>
+      <Text style={[styles.body, { color: c.text }]}>•</Text>
+      <Text style={[styles.body, { color: c.text, flex: 1 }]}>{children}</Text>
+    </View>
+  );
+}

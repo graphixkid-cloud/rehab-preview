@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Thumb } from '@/components/demo';
-import { Badge, Body, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
+import { Badge, Body, Button, Card, Heading, Notice, Screen, Title, Bullet } from '@/components/ui';
 import { ApiError, readSheet } from '@/lib/api';
 import { useLibrary } from '@/lib/library';
 import { buildPlan, diffPlans, doseLabel, type Change, type SheetResult } from '@/lib/plan';
@@ -205,14 +205,14 @@ export default function Scan() {
       {result.otherNotes.length ? (
         <Notice title="Also on your sheet">
           {result.otherNotes.map((n) => (
-            <Body key={n}>• {n}</Body>
+            <Bullet key={n}>{n}</Bullet>
           ))}
         </Notice>
       ) : null}
       {result.safetyNotes.length ? (
         <Notice title="Precautions from your PT" kind="warn">
           {result.safetyNotes.map((n) => (
-            <Body key={n}>• {n}</Body>
+            <Bullet key={n}>{n}</Bullet>
           ))}
         </Notice>
       ) : null}
