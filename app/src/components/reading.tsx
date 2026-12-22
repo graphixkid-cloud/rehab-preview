@@ -9,7 +9,7 @@ import { Body, Button, Text, Title } from '@/components/ui';
 import { space, usePalette } from '@/theme';
 
 // What the app looks for. One request with no progress, so no ticks: the current line is highlighted, the rest wait.
-const STEPS = ['Looking for your exercises', 'Reading reps, sets and holds', 'Checking your PT’s handwriting', 'Matching each exercise to a demo'];
+const STEPS = ['Finding your exercises', 'Checking how many times and how long', 'Reading your PT’s handwriting', 'Matching each exercise to a demo'];
 const PAPER_W = 210;
 const PAPER_H = Math.round(PAPER_W * (11 / 8.5));
 
@@ -43,9 +43,7 @@ export function Reading({ pages, onCancel }: { pages: { uri: string }[]; onCance
     <View style={{ flex: 1, gap: space.lg, paddingTop: space.md }}>
       <View style={{ alignItems: 'center' }}>
         <View style={{ width: PAPER_W, height: PAPER_H }}>
-          {pages.length > 1 ? (
-            <View style={[styles.paper, styles.behind, { backgroundColor: c.surface, borderColor: c.border }]} />
-          ) : null}
+          {pages.length > 1 ? <View style={[styles.paper, styles.behind, { backgroundColor: c.surface, borderColor: c.border }]} /> : null}
           <View style={[styles.paper, { borderColor: c.border, backgroundColor: c.surface }]}>
             <Image source={pages[0]?.uri} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityIgnoresInvertColors />
             <Animated.View pointerEvents="none" style={[styles.beam, { transform: [{ translateY: y }] }]}>
@@ -69,9 +67,13 @@ export function Reading({ pages, onCancel }: { pages: { uri: string }[]; onCance
             return (
               <View key={t} style={styles.row} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
                 <View style={styles.mark}>
-                  {now ? <SymbolView name="sparkle.magnifyingglass" size={20} tintColor={c.accent} /> : <View style={[styles.dot, { backgroundColor: c.border }]} />}
+                  {now ? (
+                    <SymbolView name="sparkle.magnifyingglass" size={20} tintColor={c.accent} />
+                  ) : (
+                    <View style={[styles.dot, { backgroundColor: c.border }]} />
+                  )}
                 </View>
-                <Text style={{ flex: 1, fontSize: 17, color: now ? c.text : c.text2, fontWeight: now ? '600' : '400', opacity: now ? 1 : 0.7 }}>{t}</Text>
+                <Text style={{ flex: 1, fontSize: 17, color: now ? c.text : c.text2, fontWeight: now ? '600' : '400' }}>{t}</Text>
               </View>
             );
           })}
@@ -86,7 +88,14 @@ export function Reading({ pages, onCancel }: { pages: { uri: string }[]; onCance
 }
 
 const styles = StyleSheet.create({
-  paper: { position: 'absolute', inset: 0, borderRadius: 6, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', boxShadow: '0 10px 24px rgba(0,0,0,0.14)' },
+  paper: {
+    position: 'absolute',
+    inset: 0,
+    borderRadius: 6,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+    boxShadow: '0 10px 24px rgba(0,0,0,0.14)',
+  },
   behind: { transform: [{ rotate: '4deg' }, { translateX: 8 }] },
   beam: { position: 'absolute', left: 0, right: 0, top: -36, height: 40 },
   glow: { flex: 1 },

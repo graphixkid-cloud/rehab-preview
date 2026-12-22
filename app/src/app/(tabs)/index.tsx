@@ -36,7 +36,7 @@ export default function Today() {
   }
 
   return (
-    <Screen>
+    <Screen tabs>
       <Title style={{ marginTop: space.xl }}>{greeting(session?.name ?? null)}</Title>
       {due.length === 0 ? (
         <Notice title="Rest day">Your sheet has no exercises for today.</Notice>
@@ -62,7 +62,7 @@ export default function Today() {
         </Notice>
       ) : null}
       <View style={{ gap: space.sm }}>
-        <Heading>Today’s exercises</Heading>
+        <Heading>{left > 0 ? `Exercises for session ${done + 1}` : 'Today’s exercises'}</Heading>
         {due.map((e) => (
           <Card key={e.key} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
             <Thumb exercise={lib?.[e.libraryId ?? '']} />

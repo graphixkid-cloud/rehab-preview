@@ -1,7 +1,7 @@
 // Shown before the second session (the first one is free). Monthly with a 7-day trial, or the one-time Recovery Pass.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { Badge, Body, Bullet, Button, Notice, Screen, Title } from '@/components/ui';
 import { scheduleTrialReminder } from '@/lib/reminders';
@@ -57,7 +57,9 @@ export default function Paywall() {
             }}
           />
         }>
-        <Body muted style={{ fontWeight: '700', letterSpacing: 0.5, marginTop: space.xl }}>YOU’RE ALL SET</Body>
+        <Body muted style={{ fontWeight: '700', letterSpacing: 0.5, marginTop: space.xl }}>
+          YOU’RE ALL SET
+        </Body>
         <Title>{trial ? 'Your free week has started' : 'Your Recovery Pass is active'}</Title>
         <Body>Session 2 is ready whenever you are.</Body>
         {trial ? (
@@ -68,7 +70,7 @@ export default function Paywall() {
             </Bullet>
           </Notice>
         ) : (
-          <Body muted>Yours for this recovery. No renewals.</Body>
+          <Body muted>Guided sessions for 6 months. It doesn’t renew.</Body>
         )}
         {testMode ? <Notice title="Test build">This purchase was pretend. No money moved.</Notice> : null}
       </Screen>
@@ -98,9 +100,11 @@ export default function Paywall() {
           />
         </>
       }>
-      <Body muted style={{ fontWeight: '700', letterSpacing: 0.5 }}>BEFORE SESSION 2</Body>
+      <Body muted style={{ fontWeight: '700', letterSpacing: 0.5 }}>
+        BEFORE SESSION 2
+      </Body>
       <Title>Keep going with MendPace</Title>
-      <Body>Every session, reminders and reports for your PT, for as long as this recovery takes.</Body>
+      <Body>Your first guided session was free. Pick a plan to keep getting every guided session and reminders.</Body>
       {products.map((p) => {
         const on = p.id === pick;
         return (
@@ -123,16 +127,25 @@ export default function Paywall() {
           </Pressable>
         );
       })}
-      {chosen?.trialDays ? <Body muted style={{ fontSize: 15 }}>We’ll remind you 2 days before the free week ends. Cancel any time in Settings.</Body> : null}
-      <Body muted style={{ fontSize: 15 }}>Not now keeps your plan, history and reports. Only guided sessions pause.</Body>
+      {chosen?.trialDays ? (
+        <Body muted style={{ fontSize: 15 }}>
+          We’ll remind you 2 days before the free week ends. Cancel any time in Settings.
+        </Body>
+      ) : null}
+      <Body muted style={{ fontSize: 15 }}>
+        Not now keeps your plan and history on this phone. Only guided sessions pause.
+      </Body>
       {testMode ? (
         <Notice title="Test build">This purchase is pretend. No money moves and nothing is sent to Apple.</Notice>
       ) : (
         <Body muted style={{ fontSize: 13 }}>
-          Payment is charged to your Apple ID. The monthly plan renews unless you cancel at least 24 hours before the
-          period ends, in your iPhone’s Settings.
+          Payment is charged to your Apple ID. The monthly plan renews unless you cancel at least 24 hours before the period ends, in your iPhone’s Settings.
         </Body>
       )}
+      <View style={{ flexDirection: 'row', gap: space.md }}>
+        <Button title="Terms of Use" kind="plain" onPress={() => Linking.openURL('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/')} />
+        <Button title="Privacy" kind="plain" onPress={() => Linking.openURL('https://mendpace.com/privacy')} />
+      </View>
     </Screen>
   );
 }

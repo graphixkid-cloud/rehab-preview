@@ -17,8 +17,8 @@ export type Product = {
 };
 
 const FALLBACK: Product[] = [
-  { id: 'monthly', title: 'Monthly', price: '$7.99 / month', detail: '7 days free, then $7.99 a month. Cancel anytime.', trialDays: 7 },
-  { id: 'pass', title: 'Recovery Pass', price: '$29.99', detail: 'One payment for 6 months. No renewal.', trialDays: 0 },
+  { id: 'monthly', title: 'Monthly', price: '$7.99 / month', detail: '7 days free, then $7.99 a month. Renews automatically until you cancel.', trialDays: 7 },
+  { id: 'pass', title: 'Recovery Pass', price: '$29.99', detail: '6 months of guided sessions for one payment. Doesn’t renew.', trialDays: 0 },
 ];
 
 let configured = false;
@@ -49,7 +49,7 @@ export async function loadProducts(): Promise<Product[]> {
       title: monthly ? 'Monthly' : 'Recovery Pass',
       price: monthly ? `${pkg.product.priceString} / month` : pkg.product.priceString,
       detail: monthly
-        ? `${trial ? `${trial} days free, then ` : ''}${pkg.product.priceString} a month. Cancel anytime.`
+        ? `${trial ? `${trial} days free, then ` : ''}${pkg.product.priceString} a month. Renews automatically until you cancel.`
         : 'One payment for 6 months. No renewal.',
       trialDays: trial,
       pkg,

@@ -1,18 +1,33 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text as RNText, View, type TextProps as RNTextProps, type TextStyle, type ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text as RNText,
+  View,
+  type TextProps as RNTextProps,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, space, usePalette, type Palette } from '@/theme';
 
-export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+export function Screen({ children, footer, tabs }: { children: ReactNode; footer?: ReactNode; tabs?: boolean }) {
   const c = usePalette();
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={insets.top + 44} style={{ flex: 1, backgroundColor: c.canvas }}>
-      <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={styles.screen}>
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+        contentContainerStyle={[styles.screen, tabs && { paddingBottom: 120 }]}>
         {children}
       </ScrollView>
       {footer ? <View style={[styles.footer, { borderColor: c.border, backgroundColor: c.canvas }]}>{footer}</View> : null}
@@ -32,7 +47,9 @@ const FAMILY: Record<string, string> = {
 };
 export function Text({ style, ...rest }: RNTextProps) {
   const flat = StyleSheet.flatten(style) ?? {};
-  const w = String(flat.fontWeight ?? '400').replace('normal', '400').replace('bold', '700');
+  const w = String(flat.fontWeight ?? '400')
+    .replace('normal', '400')
+    .replace('bold', '700');
   const fontFamily = FAMILY[w] ?? FAMILY[Number(w) >= 600 ? '700' : '400'];
   return <RNText maxFontSizeMultiplier={1.6} {...rest} style={[style, { fontFamily, fontWeight: undefined }]} />;
 }
@@ -83,11 +100,7 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
         Haptics.selectionAsync();
         onPress();
       }}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.75 : 1 },
-        style,
-      ]}>
+      style={({ pressed }) => [styles.button, { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.75 : 1 }, style]}>
       {busy ? (
         <ActivityIndicator color={fg} />
       ) : (

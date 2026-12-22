@@ -59,7 +59,10 @@ export default function Welcome() {
             contentPosition={{ left: '50%', top: '88%' }}
             accessibilityLabel={`${who === 'm' ? 'A man' : 'A woman'} lying on a mat at home, doing a knee exercise`}
           />
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { experimental_backgroundImage: `linear-gradient(180deg, ${c.canvas}00 62%, ${c.canvas} 100%)` }]} />
+          <View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { experimental_backgroundImage: `linear-gradient(180deg, ${c.canvas}00 62%, ${c.canvas} 100%)` }]}
+          />
         </View>
         <View style={{ paddingHorizontal: space.lg, gap: space.lg, marginTop: -6 }}>
           <Text style={[styles.h1, { color: c.text }]}>Your PT’s exercise plan, turned into guided sessions</Text>
@@ -81,11 +84,13 @@ export default function Welcome() {
       <View style={{ paddingHorizontal: space.md, paddingBottom: insets.bottom + space.sm, gap: space.xs }}>
         <Button title="Get started" onPress={() => router.push('/camera')} />
         <Body muted style={{ textAlign: 'center', fontSize: 15 }}>
-          No account needed.
+          No account needed. Your first guided session is free; after that it’s a subscription or pass.
         </Body>
         <View style={styles.links}>
           <Button title={devToken ? 'I have an account (test)' : 'I have an account'} kind="plain" onPress={haveAccount} />
-          <Button title="I’m a PT" kind="plain" onPress={() => Alert.alert('Coming later', 'The free therapist mode isn’t in this test build yet.')} />
+          {__DEV__ ? (
+            <Button title="I’m a PT" kind="plain" onPress={() => Alert.alert('Coming later', 'The free therapist mode isn’t in this test build yet.')} />
+          ) : null}
         </View>
       </View>
     </View>

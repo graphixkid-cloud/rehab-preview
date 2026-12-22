@@ -16,7 +16,7 @@ export default function MyPlan() {
   const lib = useLibrary();
   if (!plan) {
     return (
-      <Screen>
+      <Screen tabs>
         <Title style={{ marginTop: space.xl }}>My plan</Title>
         <Body muted>No plan yet. Scan the sheet your physical therapist gave you.</Body>
         <Button title="Scan my sheet" onPress={() => router.push('/scan')} />
@@ -24,7 +24,7 @@ export default function MyPlan() {
     );
   }
   return (
-    <Screen>
+    <Screen tabs>
       <Title style={{ marginTop: space.xl }}>My plan</Title>
       <Body muted>From the sheet you scanned on {new Date(plan.savedAt).toLocaleDateString()}.</Body>
       <Button title="Scan an updated sheet" kind="secondary" onPress={() => router.push('/scan')} />

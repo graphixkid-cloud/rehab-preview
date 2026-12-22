@@ -43,7 +43,7 @@ export default function Settings() {
   }
 
   return (
-    <Screen>
+    <Screen tabs>
       <Title style={{ marginTop: space.xl }}>Settings</Title>
       <Card>
         <Heading>Account</Heading>
@@ -58,7 +58,8 @@ export default function Settings() {
           <Button title="Save my plan with an account" kind="secondary" onPress={() => router.push({ pathname: '/save-plan', params: { from: 'settings' } })} />
         ) : null}
         <Body muted>
-          {logs.length} {logs.length === 1 ? 'session' : 'sessions'} finished so far.
+          {logs.length} {logs.length === 1 ? 'session' : 'sessions'} so far
+          {logs.length ? ` · ${logs.reduce((n, l) => n + l.done, 0)} of ${logs.reduce((n, l) => n + l.done + l.skipped, 0)} exercises done` : ''}.
         </Body>
       </Card>
       <Card>

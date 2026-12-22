@@ -38,6 +38,8 @@ function PainScale({ value, onPick }: { value: number | null; onPick(n: number):
             styles.dot,
             {
               backgroundColor: value === n ? (n >= PAIN_STOP ? c.bad : c.accent) : c.surfaceAlt,
+              borderWidth: value === n ? 3 : 1,
+              borderColor: value === n ? c.text : c.border,
             },
           ]}>
           <Text
@@ -258,7 +260,15 @@ export default function SessionPlayer() {
         </Row>
       </>,
     );
-    footer = <Button title="Start" icon="play.fill" disabled={painBefore == null} onPress={start} />;
+    footer = (
+      <>
+        <Body muted style={{ fontSize: 15, textAlign: 'center' }}>
+          If an exercise hurts, pause or skip it.
+        </Body>
+        <Button title="Start" icon="play.fill" disabled={painBefore == null} onPress={start} />
+        {painBefore == null ? <Button title="Skip rating and start" kind="plain" onPress={start} /> : null}
+      </>
+    );
   } else if (phase === 'stop') {
     body = scroll(
       <>
@@ -324,7 +334,7 @@ export default function SessionPlayer() {
           </Section>
         ) : null}
         <Body muted style={{ fontSize: 15 }}>
-          Hurts or not possible today? Skip it. Nothing is marked as missed.
+          Hurts or not possible today? Skip it. Your summary will show it as skipped.
         </Body>
       </>,
     );
@@ -332,11 +342,11 @@ export default function SessionPlayer() {
       <>
         <View style={styles.row}>
           <Button title="I’m ready" icon="play.fill" style={{ flex: 1 }} onPress={ready} />
-          <Button title="Skip" icon="forward.end.fill" kind="secondary" style={{ paddingHorizontal: 20 }} onPress={() => finishExercise(false)} />
+          <Button title="Skip exercise" kind="secondary" style={{ paddingHorizontal: 20 }} onPress={() => finishExercise(false)} />
         </View>
         <View style={styles.row}>
-          <Button title="Hear it again" icon="speaker.wave.2" kind="plain" style={{ flex: 1 }} onPress={() => say(prepLines(cur, ex, null))} />
-          {i > 0 ? <Button title="Repeat last" icon="arrow.counterclockwise" kind="plain" style={{ flex: 1 }} onPress={() => prep(i - 1, null)} /> : null}
+          <Button title="Replay instructions" icon="speaker.wave.2" kind="plain" style={{ flex: 1 }} onPress={() => say(prepLines(cur, ex, null))} />
+          {i > 0 ? <Button title="Previous exercise" icon="arrow.counterclockwise" kind="plain" style={{ flex: 1 }} onPress={() => prep(i - 1, null)} /> : null}
         </View>
       </>
     );
@@ -358,9 +368,13 @@ export default function SessionPlayer() {
                   : seg.kind === 'act'
                     ? (vo?.[0] ?? 'Go')
                     : (vo?.[1] ?? (hasHold ? 'Relax' : 'Back'));
+    // Before the first rep and between sets, say what's next rather than "Rep 0".
+    const between = seg.kind === 'ready' || seg.kind === 'rest';
     const sub = [
-      seg.reps ? `Rep ${seg.rep} of ${seg.reps}` : null,
-      seg.sets > 1 ? `Set ${seg.set} of ${seg.sets}` : null,
+      between && seg.kind === 'rest' && seg.set > 1 ? `Set ${seg.set - 1} done. Next: set ${seg.set} of ${seg.sets}` : null,
+      between && seg.kind === 'ready' && seg.reps ? `${seg.reps} reps, starting soon` : null,
+      !between && seg.reps ? `Rep ${seg.rep} of ${seg.reps}` : null,
+      !between && seg.sets > 1 ? `Set ${seg.set} of ${seg.sets}` : null,
       seg.side ? (seg.side === 1 ? 'Operated side' : 'Other side') : null,
     ]
       .filter(Boolean)
@@ -369,14 +383,7 @@ export default function SessionPlayer() {
     const frac = seg.dur ? 1 - left / seg.dur : 0;
     const calm = seg.kind === 'rest' || seg.kind === 'ready' || seg.kind === 'switch';
     body = (
-      <Pressable
-        style={{ flex: 1, gap: space.md }}
-        accessibilityHint="Tap to pause or resume"
-        onPress={() => {
-          if (seg.kind === 'free') return;
-          if (!paused) hush();
-          setPaused((p) => !p);
-        }}>
+      <View style={{ flex: 1, gap: space.md }}>
         <Demo exercise={ex} height={230} />
         <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }} accessibilityLiveRegion="polite">
@@ -387,12 +394,19 @@ export default function SessionPlayer() {
               <Text maxFontSizeMultiplier={1} style={[styles.big, { color: calm ? c.accent : c.text }]}>
                 {timeLeft}
               </Text>
+              {seg.kind === 'timed' ? null : (
+                <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 13, color: c.text2 }}>
+                  {left === 1 ? 'second' : 'seconds'}
+                </Text>
+              )}
             </Ring>
           )}
-          <Text style={{ fontSize: 28, fontWeight: '700', color: c.text }}>{paused ? 'Paused' : word}</Text>
-          <Body muted>{paused ? 'Tap anywhere to resume' : sub || ' '}</Body>
+          <Text style={{ fontSize: 28, fontWeight: '700', color: c.text, textAlign: 'center' }}>{paused ? 'Paused' : word}</Text>
+          <Body muted style={{ textAlign: 'center' }}>
+            {paused ? `Paused · ${timeLeft}${seg.kind === 'timed' ? '' : ' seconds'} left. Tap Resume when ready.` : sub || ' '}
+          </Body>
         </View>
-      </Pressable>
+      </View>
     );
     footer =
       seg.kind === 'free' ? (
@@ -409,10 +423,11 @@ export default function SessionPlayer() {
                 setPaused((p) => !p);
               }}
             />
-            <Button title="Skip" icon="forward.end.fill" kind="secondary" style={{ paddingHorizontal: 20 }} onPress={() => finishExercise(false)} />
+            <Button title="Skip exercise" kind="secondary" style={{ paddingHorizontal: 20 }} onPress={() => finishExercise(false)} />
           </View>
-          <View style={{ opacity: calm ? 1 : 0 }} pointerEvents={calm ? 'auto' : 'none'} accessibilityElementsHidden={!calm}>
-            <Button title="Skip the wait" kind="plain" onPress={() => enterSeg(k + 1)} />
+          <View style={[styles.row, { opacity: calm ? 1 : 0 }]} pointerEvents={calm ? 'auto' : 'none'} accessibilityElementsHidden={!calm}>
+            <Button title="Start now" kind="plain" style={{ flex: 1 }} onPress={() => enterSeg(k + 1)} />
+            <Button title="More time" kind="plain" style={{ flex: 1 }} onPress={() => setLeft((l) => l + 15)} />
           </View>
         </>
       );
@@ -429,20 +444,31 @@ export default function SessionPlayer() {
         ) : null}
       </>,
     );
-    footer = <Button title="Finish" disabled={painAfter == null} onPress={finish} />;
+    footer = (
+      <>
+        <Button title="Finish" disabled={painAfter == null} onPress={finish} />
+        {painAfter == null ? <Button title="Skip rating and finish" kind="plain" onPress={finish} /> : null}
+      </>
+    );
   } else {
     const streakDays = new Set([...logs.map((l) => l.date), todayKey()]).size;
     body = scroll(
       <View style={{ alignItems: 'center', gap: space.md, marginTop: space.xl }}>
-        <SymbolView name={done.length ? 'checkmark.seal.fill' : 'pause.circle'} size={84} tintColor={done.length ? c.ok : c.text2} />
-        <Title style={{ textAlign: 'center' }}>{!done.length ? 'Session ended' : prefs.accountAsked ? `Session ${slot + 1} done` : 'First session done'}</Title>
+        <SymbolView
+          name={!done.length ? 'pause.circle' : skipped.length ? 'checkmark.circle' : 'checkmark.seal.fill'}
+          size={84}
+          tintColor={done.length ? c.ok : c.text2}
+        />
+        <Title style={{ textAlign: 'center' }}>
+          {!done.length || skipped.length ? 'Session ended' : prefs.accountAsked ? `Session ${slot + 1} done` : 'First session done'}
+        </Title>
         <Body style={{ textAlign: 'center' }}>
-          {done.length} of {list.length} exercises
+          {done.length} of {list.length} exercises done
           {skipped.length ? `, ${skipped.length} skipped` : ''}.
         </Body>
-        {painBefore != null && painAfter != null ? (
+        {painBefore != null || painAfter != null ? (
           <Body muted style={{ textAlign: 'center' }}>
-            Pain {painBefore} before, {painAfter} after.
+            Pain {painBefore ?? 'not rated'} before, {painAfter ?? 'not rated'} after.
           </Body>
         ) : null}
         <Body muted style={{ textAlign: 'center' }}>
@@ -451,7 +477,7 @@ export default function SessionPlayer() {
             : streakDays > 1
               ? `You’ve exercised on ${streakDays} days.`
               : logs.length <= 1
-                ? 'Your first day of recovery work.'
+                ? 'Your first session in MendPace.'
                 : `${sessionsToday(logs)} ${sessionsToday(logs) === 1 ? 'session' : 'sessions'} today.`}
         </Body>
       </View>,

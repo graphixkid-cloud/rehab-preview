@@ -44,7 +44,7 @@ export default function CameraIntro() {
       </View>
 
       <Title>Scan your exercise sheet</Title>
-      <Body>The app reads the exercises and numbers your PT wrote, even handwriting. Scan every page.</Body>
+      <Body>We’ll make a draft of your plan from it. You’ll check each exercise and number against your sheet. Scan every page.</Body>
 
       <View style={{ gap: space.md }}>
         {TIPS.map(([icon, t, b]) => (
@@ -65,7 +65,8 @@ export default function CameraIntro() {
       <View style={styles.tip}>
         <SymbolView name="lock.fill" size={16} tintColor={c.text2} style={{ marginTop: 3 }} />
         <Body muted style={{ flex: 1, fontSize: 15, lineHeight: 21 }}>
-          Photos are used only to set up your plan.
+          Your photo is sent securely to MendPace and read by Claude, an AI from Anthropic. It’s used only to set up your plan, and MendPace doesn’t keep it
+          after reading.
         </Body>
       </View>
     </Screen>
