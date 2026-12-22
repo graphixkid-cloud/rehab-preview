@@ -1,24 +1,33 @@
-// P03 · Welcome. No account and no questionnaire: the first thing a new patient does is scan their sheet.
+// Welcome, from the test build (Rick, 22 Dec): photo, three steps, Get started. No account needed; scanning comes next.
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { SymbolView, type SFSymbol } from 'expo-symbols';
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Body, Button, Title } from '@/components/ui';
+import { Body, Button } from '@/components/ui';
 import { startSession } from '@/lib/api';
 import { useStore } from '@/lib/store';
 import { space, usePalette } from '@/theme';
 
-const STEPS = [
-  'Scan the sheet your PT gave you',
-  'Check the numbers. If one is unclear, you pick the right one',
-  'Press start. A calm voice counts every rep and hold',
+const STEPS: [SFSymbol, string, string][] = [
+  ['camera', 'Bring in your plan', 'Take a photo of the sheet your PT gave you.'],
+  ['checklist', 'Answer any questions', 'If a number on your sheet is hard to read, the app asks you which it is.'],
+  ['speaker.wave.2', 'Follow along', 'Watch each exercise while a voice counts your reps.'],
 ];
+
+const HERO = {
+  w: { light: require('../../assets/images/welcome/heel-w-sage.jpg'), dark: require('../../assets/images/welcome/heel-w-night.jpg') },
+  m: { light: require('../../assets/images/welcome/heel-m-sage.jpg'), dark: require('../../assets/images/welcome/heel-m-night.jpg') },
+};
 
 export default function Welcome() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
-  const { signIn } = useStore();
+  const { signIn, prefs } = useStore();
+  const dark = useColorScheme() === 'dark';
+  const who = prefs.demonstrator === 'm' ? 'm' : 'w';
   // Simulator only: Apple sign-in can't finish there. Needs EXPO_PUBLIC_DEV_TOKEN in app/.env.local; never in release builds.
   const devToken = __DEV__ ? process.env.EXPO_PUBLIC_DEV_TOKEN : undefined;
 
@@ -39,28 +48,42 @@ export default function Welcome() {
   }
 
   return (
-    <View style={[styles.root, { backgroundColor: c.canvas, paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.md }]}>
-      <View style={{ gap: space.lg }}>
-        <Text style={[styles.brand, { color: c.accent }]}>MendPace</Text>
-        <Title style={{ fontSize: 34, lineHeight: 40 }}>Your PT’s exercises, guided out loud.</Title>
-        <View style={{ gap: space.md }}>
-          {STEPS.map((t, i) => (
-            <View key={t} style={styles.step}>
-              <View style={[styles.num, { backgroundColor: c.accentSubtle }]}>
-                <Text style={{ color: c.accent, fontWeight: '700', fontSize: 17 }}>{i + 1}</Text>
-              </View>
-              <Body style={{ flex: 1 }}>{t}</Body>
-            </View>
-          ))}
+    <View style={{ flex: 1, backgroundColor: c.canvas }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: space.md }}>
+        <View style={{ aspectRatio: 16 / 10 }}>
+          <Image
+            source={HERO[who][dark ? 'dark' : 'light']}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            contentPosition={{ left: '50%', top: '88%' }}
+            accessibilityLabel={`${who === 'm' ? 'A man' : 'A woman'} lying on a mat at home, doing a knee exercise`}
+          />
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { experimental_backgroundImage: `linear-gradient(180deg, transparent 62%, ${c.canvas} 100%)` }]} />
         </View>
-      </View>
-      <View style={{ gap: space.sm }}>
-        <Button title="Scan my exercise sheet" onPress={() => router.push('/camera')} />
+        <View style={{ paddingHorizontal: space.lg, gap: space.lg, marginTop: -6 }}>
+          <Text style={[styles.h1, { color: c.text }]}>Your PT’s exercise plan, turned into guided sessions</Text>
+          <View style={{ gap: space.md }}>
+            {STEPS.map(([icon, t, b], i) => (
+              <View key={t} style={styles.step}>
+                <SymbolView name={icon} size={24} tintColor={c.accent} style={{ marginTop: 2 }} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Body style={{ fontWeight: '600' }}>
+                    {i + 1}. {t}
+                  </Body>
+                  <Body muted>{b}</Body>
+                </View>
+              </View>
+            ))}
+          </View>
+        </View>
+      </ScrollView>
+      <View style={{ paddingHorizontal: space.md, paddingBottom: insets.bottom + space.sm, gap: space.xs }}>
+        <Button title="Get started" onPress={() => router.push('/camera')} />
         <Body muted style={{ textAlign: 'center', fontSize: 15 }}>
-          No account needed to start.
+          No account needed.
         </Body>
         <View style={styles.links}>
-          <Button title={devToken ? 'I already have an account (test)' : 'I already have an account'} kind="plain" onPress={haveAccount} />
+          <Button title={devToken ? 'I have an account (test)' : 'I have an account'} kind="plain" onPress={haveAccount} />
           <Button title="I’m a PT" kind="plain" onPress={() => Alert.alert('Coming later', 'The free therapist mode isn’t in this test build yet.')} />
         </View>
       </View>
@@ -69,9 +92,7 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, paddingHorizontal: space.lg, justifyContent: 'space-between' },
-  brand: { fontSize: 17, fontWeight: '700', letterSpacing: 0.3 },
+  h1: { fontSize: 32, lineHeight: 35, fontWeight: '500', letterSpacing: -0.8 },
   step: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
-  num: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   links: { flexDirection: 'row', justifyContent: 'center' },
 });
