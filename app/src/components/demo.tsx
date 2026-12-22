@@ -1,5 +1,6 @@
 // A looping, silent demo of one exercise from the library, or its still picture.
 import { Image } from 'expo-image';
+import { SymbolView } from 'expo-symbols';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { StyleSheet, useColorScheme, View } from 'react-native';
 
@@ -25,13 +26,8 @@ export function Demo({ exercise, height: asked }: { exercise: LibraryExercise | 
     p.muted = true;
     p.play();
   });
-  if (!src) {
-    return (
-      <View style={[styles.box, size, { backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }]}>
-        <Badge label="No demo yet. Follow your sheet." kind="warn" />
-      </View>
-    );
-  }
+  // Just the label: an empty box the size of a demo would push the sheet's own instructions off the screen.
+  if (!src) return <Badge label="No demo yet" kind="warn" />;
   // Short demos (large text) show the whole frame, with the review label under the picture instead of over it.
   const small = height < 220;
   const fit = small ? 'contain' : 'cover';
@@ -62,6 +58,7 @@ export function Demo({ exercise, height: asked }: { exercise: LibraryExercise | 
 const styles = StyleSheet.create({
   box: { width: '100%', borderRadius: radius.md, overflow: 'hidden', borderCurve: 'continuous' },
   tag: { position: 'absolute', left: 8, bottom: 8 },
+  thumb: { borderRadius: radius.sm, overflow: 'hidden', borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
 });
 
 /** Small still of an exercise for lists. Exercises not in the library get a plain placeholder. */
@@ -71,8 +68,12 @@ export function Thumb({ exercise, size = 64, who }: { exercise: LibraryExercise 
   const mine = useStore().prefs.demonstrator;
   const src = demoFor(exercise, dark, who ?? mine);
   return (
-    <View style={{ width: size, height: size, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: c.surfaceAlt, borderCurve: 'continuous' }}>
-      {src ? <Image source={src.poster} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} /> : null}
+    <View style={[styles.thumb, { width: size, height: size, backgroundColor: c.surfaceAlt }]}>
+      {src ? (
+        <Image source={src.poster} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+      ) : (
+        <SymbolView name="doc.text" size={size * 0.4} tintColor={c.text2} />
+      )}
     </View>
   );
 }

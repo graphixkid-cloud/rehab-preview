@@ -363,8 +363,8 @@ export default function SessionPlayer() {
               </Bullet>
             ))}
           </Section>
-        ) : (
-          <Notice title="HOW · NOT ON YOUR SHEET">
+        ) : cur.notes ? null : (
+          <Notice title="Not described on your sheet">
             Your sheet names this exercise but doesn’t describe it. Do it the way your PT showed you. Not sure? Skip it and ask at your next visit.
           </Notice>
         )}
@@ -451,6 +451,8 @@ export default function SessionPlayer() {
       .filter(Boolean)
       .join(' · ');
     const timeLeft = seg.kind === 'timed' ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : String(left);
+    // With no demo to follow, the sheet's own words stay on screen during the exercise.
+    const fromSheet = !ex && cur.notes ? <Body>{cur.notes}</Body> : null;
     const frac = seg.dur ? 1 - left / seg.dur : 0;
     const calm = seg.kind === 'rest' || seg.kind === 'ready' || seg.kind === 'switch';
     body = (
@@ -468,17 +470,17 @@ export default function SessionPlayer() {
           <View style={{ width: '55%', gap: space.md }}>
             <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
             <Demo exercise={ex} height={demoH} />
+            {fromSheet}
           </View>
         ) : (
           <>
             <Demo exercise={ex} height={demoH} />
             <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
+            {fromSheet}
           </>
         )}
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }} accessibilityLiveRegion="polite">
-          {seg.kind === 'free' ? (
-            <Body style={{ textAlign: 'center' }}>{cur.doseAsWritten}</Body>
-          ) : (
+          {seg.kind === 'free' ? null : (
             <Ring frac={frac} size={ringSize} color={calm ? c.accent : c.text} track={c.surfaceAlt}>
               <Text maxFontSizeMultiplier={1} style={[styles.big, { color: calm ? c.accent : c.text }]}>
                 {timeLeft}
@@ -490,16 +492,23 @@ export default function SessionPlayer() {
               )}
             </Ring>
           )}
-          <Text style={{ fontSize: 28, fontWeight: '700', color: c.text, textAlign: 'center' }}>{paused ? 'Paused' : word}</Text>
+          <Text style={{ fontSize: 28, fontWeight: '700', color: c.text, textAlign: 'center' }}>{paused && seg.kind !== 'free' ? 'Paused' : word}</Text>
           <Body muted style={{ textAlign: 'center' }}>
-            {paused ? `${timeLeft}${seg.kind === 'timed' ? '' : left === 1 ? ' second' : ' seconds'} left` : sub || ' '}
+            {seg.kind === 'free'
+              ? cur.doseAsWritten
+              : paused
+                ? `${timeLeft}${seg.kind === 'timed' ? '' : left === 1 ? ' second' : ' seconds'} left`
+                : sub || ' '}
           </Body>
         </View>
       </ScrollView>
     );
     footer =
       seg.kind === 'free' ? (
-        <Button title="Done" icon="checkmark" onPress={() => finishExercise(true)} />
+        <View style={styles.row}>
+          <Button title="Done" icon="checkmark" style={{ flex: 1 }} onPress={() => finishExercise(true)} />
+          <Button title="Skip exercise" kind="secondary" style={{ paddingHorizontal: 20 }} onPress={skip} />
+        </View>
       ) : (
         <>
           <View style={styles.row}>

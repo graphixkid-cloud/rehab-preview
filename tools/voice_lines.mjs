@@ -10,6 +10,7 @@ const none = { sets: null, reps: null, holdSeconds: null, durationSeconds: null,
 
 for (const ex of lib) for (const side of [null, 'left', 'right', 'both', 'each']) add(prepLines({ ...none, side }, forSide(ex, side), ex.name));
 add(prepLines(none, undefined, ''));
+add(prepLines({ ...none, notes: 'From the sheet' }, undefined, ''));
 
 const upTo = (n, ...more) => [...Array.from({ length: n }, (_, i) => i + 1), ...more];
 for (const reps of upTo(30, 35, 40, 45, 50, 60, 100)) add(doseLines({ ...none, reps }));

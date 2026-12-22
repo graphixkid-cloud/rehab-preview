@@ -5,7 +5,7 @@ import type { LibraryExercise } from './library';
 import type { PlanExercise } from './plan';
 
 type Worded = Pick<LibraryExercise, 'name' | 'position' | 'setup' | 'steps' | 'script'>;
-type Dose = Pick<PlanExercise, 'sets' | 'reps' | 'holdSeconds' | 'durationSeconds' | 'side'>;
+type Dose = Pick<PlanExercise, 'sets' | 'reps' | 'holdSeconds' | 'durationSeconds' | 'side'> & { notes?: string | null };
 
 // The library is written for the operated side. When the plan says both or each side, "operated" would contradict it.
 export function forSide<T extends Worded>(ex: T | undefined, side: string | null | undefined): T | undefined {
@@ -40,7 +40,11 @@ export function prepLines(e: Dose, ex: Worded | undefined, prevName: string | nu
     ex ? `${ex.name}.` : 'This one is from your sheet. Its name is on your screen.',
     ex ? `${ex.position}.` : null,
     ex?.setup,
-    ex ? ex.steps.join(' ') : "Your sheet doesn't describe this one. Do it the way your P T showed you, or skip it.",
+    ex
+      ? ex.steps.join(' ')
+      : e.notes
+        ? "Your sheet's instructions are on your screen."
+        : "Your sheet doesn't describe this one. Do it the way your P T showed you, or skip it.",
     ...doseLines(e),
     "Tap I'm ready when you are set.",
   ].filter((l): l is string => !!l);

@@ -557,4 +557,5 @@ export const CLIPS: Record<string, { file: number; secs: number }> = {
   "That's 28.": { file: require('../../assets/voice/586.mp3'), secs: 1.13 },
   "That's 29.": { file: require('../../assets/voice/587.mp3'), secs: 1.13 },
   "That's 30.": { file: require('../../assets/voice/588.mp3'), secs: 0.96 },
+  "Your sheet's instructions are on your screen.": { file: require('../../assets/voice/589.mp3'), secs: 2.21 },
 };
