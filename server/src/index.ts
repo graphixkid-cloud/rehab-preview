@@ -11,7 +11,8 @@ export interface Env {
   APPLE_BUNDLE_ID: string; // app.mendpace.patient
   SESSION_SECRET: string; // signs MendPace session tokens
   TEST_TOKEN?: string;
-  DEV_TOKEN?: string; // only in the simulator build on Rick's Mac (app/.env.local), where Apple sign-in can't complete // lets the answer-key test script call without an Apple token
+  DEV_TOKEN?: string;
+  DEV_TOKEN_SHA256?: string; // hex SHA-256 of the simulator's dev token, so the token itself never leaves Rick's Mac // only in the simulator build on Rick's Mac (app/.env.local), where Apple sign-in can't complete // lets the answer-key test script call without an Apple token
   DAILY_READS?: string; // per-person limit, default 40
   USAGE?: KVNamespace; // optional: counts reads per person per day
 }
@@ -53,6 +54,11 @@ async function userId(req: Request, env: Env): Promise<string | null> {
   if (!token) return null;
   if (env.TEST_TOKEN && token === env.TEST_TOKEN) return "test";
   if (env.DEV_TOKEN && token === env.DEV_TOKEN) return "dev";
+  if (env.DEV_TOKEN_SHA256) {
+    const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+    const hex = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    if (hex === env.DEV_TOKEN_SHA256.toLowerCase()) return "dev";
+  }
   try {
     const { payload } = await jwtVerify(token, sessionKey(env), { issuer: ISSUER });
     return payload.sub ?? null;
