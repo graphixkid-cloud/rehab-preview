@@ -1,12 +1,15 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { LogBox, useColorScheme } from 'react-native';
 
 import { StoreProvider, useStore } from '@/lib/store';
 import { usePalette } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
+// Dev builds only: the live-reload socket to Metro fails on Rick's Mac and its banner covers the tab bar.
+// Reloading the app still picks up new code. Other warnings still show.
+LogBox.ignoreLogs(['Cannot connect to Expo CLI']);
 
 function Routes() {
   const { ready, session } = useStore();
