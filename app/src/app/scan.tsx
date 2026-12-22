@@ -18,6 +18,11 @@ import { radius, space, usePalette } from '@/theme';
 const MAX_PAGES = 4;
 type Phase = 'start' | 'reading' | 'unreadable' | 'notplan' | 'question' | 'check';
 
+function usualSide(list: { side: Side | null }[]): Side | null {
+  const sided = list.map((e) => e.side).filter((x): x is Side => x != null);
+  return [...new Set(sided)].sort((a, b) => sided.filter((x) => x === b).length - sided.filter((x) => x === a).length)[0] ?? null;
+}
+
 const CHANGE: Record<Change, { label: string; kind: 'ok' | 'warn' | 'bad' | 'info' }> = {
   new: { label: 'New', kind: 'ok' },
   changed: { label: 'Changed', kind: 'warn' },
@@ -39,6 +44,7 @@ export default function Scan() {
   const [tries, setTries] = useState(0);
   const [why, setWhy] = useState<string | null>(null);
   const started = useRef(false);
+  const readId = useRef(0);
 
   useEffect(() => {
     if (started.current || !go) return;
@@ -66,9 +72,11 @@ export default function Scan() {
 
   async function read(all: Page[]): Promise<boolean> {
     setPhase('reading');
+    const id = ++readId.current;
     try {
       const s = await ensureSession();
       const r = await readSheet(s.token, all.map((p) => p.image));
+      if (id !== readId.current) return false; // cancelled
       setWhy(r.reason);
       if (r.kind === 'unreadable') {
         setTries((t) => t + 1);
@@ -83,6 +91,7 @@ export default function Scan() {
       else setPhase(r.questions.length ? 'question' : 'check');
       return true;
     } catch (e) {
+      if (id !== readId.current) return false;
       const err = e as ApiError;
       if (err.code === 'unreadable') {
         setTries((t) => t + 1);
@@ -100,7 +109,8 @@ export default function Scan() {
     if (!result) return;
     const first = !plan;
     const next = buildPlan(result, answers);
-    if (side) next.exercises = next.exercises.map((e) => (e.side == null ? { ...e, side } : e));
+    const fill = side ?? usualSide(next.exercises);
+    if (fill) next.exercises = next.exercises.map((e) => (e.side == null ? { ...e, side: fill } : e));
     await savePlan(next);
     if (first) router.replace('/setup');
     else router.dismissTo('/');
@@ -144,7 +154,14 @@ export default function Scan() {
   if (phase === 'reading' || !result) {
     return (
       <Screen>
-        <Reading pages={pages} />
+        <Reading
+          pages={pages}
+          onCancel={() => {
+            readId.current++;
+            setPages([]);
+            setPhase('start');
+          }}
+        />
       </Screen>
     );
   }
@@ -192,6 +209,8 @@ export default function Scan() {
   const missing = result.totalPages && result.totalPages > pages.length ? result.totalPages - pages.length : 0;
   const draft = buildPlan(result, answers);
   const needsSide = draft.exercises.some((e) => e.side == null) && draft.exercises.length > 0;
+  // Exercises that name a side suggest the answer for the ones that don't.
+  const sidePick = side ?? usualSide(draft.exercises);
   const rows = diffPlans(plan, draft);
   const from = [result.clinicName, result.therapistName].filter(Boolean).join(' · ');
 
@@ -199,7 +218,7 @@ export default function Scan() {
     <Screen
       footer={
         <>
-          <Button title={plan ? 'Update my plan' : 'This matches my sheet'} onPress={save} disabled={draft.exercises.length === 0 || (needsSide && !side)} />
+          <Button title={plan ? 'Update my plan' : 'This matches my sheet'} onPress={save} disabled={draft.exercises.length === 0 || (needsSide && !sidePick)} />
           <Button title="Scan again" kind="plain" onPress={() => add(canScan() ? 'scan' : 'photos', [])} />
         </>
       }>
@@ -217,9 +236,10 @@ export default function Scan() {
       {needsSide ? (
         <Card>
           <Heading>Which side is this plan for?</Heading>
+          {usualSide(draft.exercises) ? <Body muted style={{ fontSize: 15 }}>Some exercises don’t say. We picked the side the others use.</Body> : null}
           <View style={styles.chips}>
             {(['left', 'right', 'both'] as Side[]).map((s) => {
-              const on = side === s;
+              const on = sidePick === s;
               return (
                 <Pressable key={s} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setSide(s)} style={[styles.chip, { backgroundColor: on ? c.accent : c.accentSubtle }]}>
                   <Body style={{ color: on ? c.onAccent : c.accent, fontWeight: '600' }}>{s[0].toUpperCase() + s.slice(1)}</Body>

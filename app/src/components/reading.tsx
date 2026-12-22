@@ -3,22 +3,23 @@
 import { Image } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Animated, Easing, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
 
-import { Body, Text, Title } from '@/components/ui';
+import { Body, Button, Text, Title } from '@/components/ui';
 import { space, usePalette } from '@/theme';
 
-const STEPS = ['Finding the exercises', 'Reading reps, sets and holds', 'Checking handwriting and notes', 'Matching each exercise to a demo'];
+// What the app looks for. One request with no progress, so no ticks: the current line is highlighted, the rest wait.
+const STEPS = ['Looking for your exercises', 'Reading reps, sets and holds', 'Checking your PT’s handwriting', 'Matching each exercise to a demo'];
 const PAPER_W = 210;
 const PAPER_H = Math.round(PAPER_W * (11 / 8.5));
 
-export function Reading({ pages }: { pages: { uri: string }[] }) {
+export function Reading({ pages, onCancel }: { pages: { uri: string }[]; onCancel: () => void }) {
   const c = usePalette();
   const [step, setStep] = useState(0);
   const [sweep] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
-    const timers = [3500, 7500, 11500].map((ms, i) => setTimeout(() => setStep(i + 1), ms));
+    const timers = [4000, 8000, 12000, 25000].map((ms, i) => setTimeout(() => setStep(i + 1), ms));
     let loop: Animated.CompositeAnimation | null = null;
     AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
       if (reduce) return;
@@ -62,29 +63,23 @@ export function Reading({ pages }: { pages: { uri: string }[] }) {
 
       <View style={{ gap: space.sm, paddingHorizontal: space.sm }}>
         <Title style={{ fontSize: 26 }}>Reading your sheet…</Title>
-        <View style={{ gap: 12, marginTop: space.xs }} accessibilityLiveRegion="polite">
+        <View style={{ gap: 12, marginTop: space.xs }}>
           {STEPS.map((t, i) => {
-            const done = i < step;
-            const now = i === step;
+            const now = Math.min(step, STEPS.length - 1) === i;
             return (
-              <View key={t} style={styles.row} accessibilityLabel={`${t}${done ? ', done' : now ? ', in progress' : ''}`}>
+              <View key={t} style={styles.row} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
                 <View style={styles.mark}>
-                  {done ? (
-                    <SymbolView name="checkmark.circle.fill" size={22} tintColor={c.accent} />
-                  ) : now ? (
-                    <ActivityIndicator size="small" color={c.accent} />
-                  ) : (
-                    <View style={[styles.dot, { borderColor: c.border }]} />
-                  )}
+                  {now ? <SymbolView name="sparkle.magnifyingglass" size={20} tintColor={c.accent} /> : <View style={[styles.dot, { backgroundColor: c.border }]} />}
                 </View>
-                <Text style={{ fontSize: 17, color: done || now ? c.text : c.text2, fontWeight: now ? '600' : '400' }}>{t}</Text>
+                <Text style={{ fontSize: 17, color: now ? c.text : c.text2, fontWeight: now ? '600' : '400', opacity: now ? 1 : 0.7 }}>{t}</Text>
               </View>
             );
           })}
         </View>
         <Body muted style={{ fontSize: 15, marginTop: space.sm }}>
-          Usually about 15 seconds.
+          {step >= 4 ? 'Still reading. Handwriting can take a little longer.' : 'Usually about 15 seconds.'}
         </Body>
+        <Button title="Cancel" kind="plain" onPress={onCancel} />
       </View>
     </View>
   );
@@ -98,5 +93,5 @@ const styles = StyleSheet.create({
   line: { height: 3, borderRadius: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   mark: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
-  dot: { width: 18, height: 18, borderRadius: 9, borderWidth: 2 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
 });
