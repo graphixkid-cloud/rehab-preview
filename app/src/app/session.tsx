@@ -189,7 +189,7 @@ export default function SessionPlayer() {
   function close() {
     if (phase === 'done' || phase === 'stop' || phase === 'intro') {
       hush();
-      return router.back();
+      return router.dismissTo('/');
     }
     setPaused(true);
     hush();
@@ -204,7 +204,7 @@ export default function SessionPlayer() {
         style: 'destructive',
         onPress: () => {
           hush();
-          router.back();
+          router.dismissTo('/');
         },
       },
     ]);
@@ -290,7 +290,7 @@ export default function SessionPlayer() {
         </Notice>
       </>,
     );
-    footer = <Button title="Close" onPress={() => router.back()} />;
+    footer = <Button title="Close" onPress={() => router.dismissTo('/')} />;
   } else if (phase === 'prep' && cur) {
     const prev = i > 0 ? list[i - 1] : null;
     const prevDone = prev ? done.includes(prev.key) : false;
@@ -518,7 +518,7 @@ export default function SessionPlayer() {
       !prefs.accountAsked || askAgain ? (
         <Button title="Continue" onPress={() => router.replace({ pathname: '/save-plan', params: askAgain ? { again: '1' } : {} })} />
       ) : (
-        <Button title="Back to today" onPress={() => router.back()} />
+        <Button title="Back to today" onPress={() => router.dismissTo('/')} />
       );
   }
 
