@@ -89,10 +89,15 @@ export const isTwoSided = (e: { libraryId: string | null }) => !!e.libraryId && 
 export function valueFor(field: QuestionField, question: string, answer: string): number | null {
   const a = answer.toLowerCase();
   if (/\d\s*(-|–|—|to|or)\s*\d/.test(a)) return null;
-  const m = a.match(/^\s*(\d+(?:\.\d+)?)\b/);
+  const words: Record<string, string> = { once: '1 time', twice: '2 times', 'three times': '3 times' };
+  const b = a.replace(/^\s*(once|twice|three times)\b/, (w) => words[w]);
+  // "2 sets of 15 reps": take the number next to the field's own word.
+  const unit = field === 'reps' ? 'rep' : field === 'sets' ? 'set' : null;
+  const near = unit ? b.match(new RegExp(`(\\d+(?:\\.\\d+)?)\\s*${unit}`)) : null;
+  const m = near ?? b.match(/^\s*(\d+(?:\.\d+)?)\b/);
   if (!m) return null;
   const n = Number(m[1]);
-  if (field === 'timesPerDay') return /week|other day|every \d+ days|month/.test(a) ? null : n;
+  if (field === 'timesPerDay') return /week|other day|every \d+ days|month/.test(b) ? null : n;
   if (field === 'holdSeconds' || field === 'durationSeconds') {
     if (/\bmin/.test(a)) return n * 60;
     if (/\bsec|\bs\b/.test(a)) return n;
