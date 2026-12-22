@@ -215,13 +215,15 @@ export default function SessionPlayer() {
       hush();
       return router.dismissTo('/');
     }
+    // Already paused when they tapped close: Keep going leaves it paused.
+    const was = paused;
     setPaused(true);
     hush();
     Alert.alert('End this session?', "What you've done so far won't be saved.", [
       {
         text: 'Keep going',
         style: 'cancel',
-        onPress: () => setPaused(false),
+        onPress: () => setPaused(was),
       },
       {
         text: 'End session',
@@ -482,7 +484,13 @@ export default function SessionPlayer() {
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }} accessibilityLiveRegion="polite">
           {seg.kind === 'free' ? null : (
             <Ring frac={frac} size={ringSize} color={calm ? c.accent : c.text} track={c.surfaceAlt}>
-              <Text maxFontSizeMultiplier={1} style={[styles.big, { color: calm ? c.accent : c.text }]}>
+              <Text
+                maxFontSizeMultiplier={1}
+                style={[
+                  styles.big,
+                  { color: calm ? c.accent : c.text },
+                  { fontSize: Math.min(64, ringSize * (seg.kind === 'timed' ? 0.27 : big ? 0.36 : 1)) },
+                ]}>
                 {timeLeft}
               </Text>
               {seg.kind === 'timed' ? null : (
@@ -727,6 +735,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingLeft: space.md,
+    paddingVertical: 4,
     borderRadius: radius.md,
     borderCurve: 'continuous',
   },
