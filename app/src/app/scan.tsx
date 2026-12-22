@@ -361,6 +361,13 @@ export default function Scan() {
           ))}
         </Notice>
       ) : null}
+      {result.aftercareNotes?.length ? (
+        <Notice title="After each session">
+          {result.aftercareNotes.map((n) => (
+            <Bullet key={n}>{n}</Bullet>
+          ))}
+        </Notice>
+      ) : null}
       {result.safetyNotes.length ? (
         <Notice title="Precautions from your PT" kind="warn">
           {result.safetyNotes.map((n) => (

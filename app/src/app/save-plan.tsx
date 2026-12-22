@@ -69,7 +69,11 @@ export default function SavePlan() {
         />
       ) : null}
       <Title style={{ marginTop: from === 'settings' ? 0 : space.xl }}>Keep your plan safe</Title>
-      <Body>Save your plan and progress so a new {DEVICE}, or a lost one, doesn’t mean starting over. It also lets you share progress with your PT.</Body>
+      {/* Online backup isn't built yet, so the test build mustn't promise it (ChatGPT/Rick review, 22 Dec). */}
+      <Body>
+        With an account, a new {DEVICE}, or a lost one, won’t mean starting over, and you can share progress with your PT. In this test build you can sign in,
+        but online backup isn’t on yet, so your plan stays on this {DEVICE} for now.
+      </Body>
       <View style={{ gap: space.sm, marginTop: space.md }}>
         <AppleAuthentication.AppleAuthenticationButton
           buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
@@ -91,7 +95,6 @@ export default function SavePlan() {
         />
         <Button title="Not now" kind="plain" onPress={() => (from === 'settings' ? router.back() : setSkipped(true))} />
       </View>
-      <Notice title="Test build">{`Your plan stays on this ${DEVICE} for now. Online backup comes in a later build.`}</Notice>
     </Screen>
   );
 }

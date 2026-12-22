@@ -80,8 +80,16 @@ export default function Welcome() {
       {split ? hero({}, 'right') : null}
       <View style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ paddingBottom: space.md, paddingTop: split ? insets.top + space.xl : 0 }}>
-          {split ? null : hero(wide ? { height: Math.min(width / 1.6, height * 0.42) } : { aspectRatio: 16 / 10 }, 'bottom')}
-          <View style={{ paddingHorizontal: space.lg, gap: space.lg, marginTop: split ? 0 : -6, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
+          {split ? null : hero(wide ? { height: Math.min(width / 1.6, height * 0.42) } : { aspectRatio: height < 900 ? 2 : 16 / 10 }, 'bottom')}
+          <View
+            style={{
+              paddingHorizontal: space.lg,
+              gap: height < 900 ? space.md : space.lg,
+              marginTop: split ? 0 : -6,
+              width: '100%',
+              maxWidth: COLUMN,
+              alignSelf: 'center',
+            }}>
             <Text style={[styles.h1, { color: c.text }]}>Your PT’s exercise plan, turned into guided sessions</Text>
             <View style={{ gap: space.md }}>
               {STEPS.map(([icon, t, b], i) => (

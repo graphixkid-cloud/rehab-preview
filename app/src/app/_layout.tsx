@@ -40,7 +40,7 @@ function Routes() {
         contentStyle: { backgroundColor: c.canvas },
       }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="welcome" options={{ headerShown: false, animation: 'fade' }} />
+      <Stack.Screen name="welcome" options={{ headerShown: false, animation: 'none' }} />
       <Stack.Screen name="camera" />
       <Stack.Screen name="scan" options={{ gestureEnabled: false }} />
       <Stack.Screen name="setup" />

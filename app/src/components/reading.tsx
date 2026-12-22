@@ -45,7 +45,7 @@ export function Reading({ pages, onCancel }: { pages: { uri: string }[]; onCance
         <View style={{ width: PAPER_W, height: PAPER_H }}>
           {pages.length > 1 ? <View style={[styles.paper, styles.behind, { backgroundColor: c.surface, borderColor: c.border }]} /> : null}
           <View style={[styles.paper, { borderColor: c.border, backgroundColor: c.surface }]}>
-            <Image source={pages[0]?.uri} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityIgnoresInvertColors />
+            <Image source={pages[0]?.uri} style={StyleSheet.absoluteFill} contentFit="contain" accessibilityIgnoresInvertColors />
             <Animated.View pointerEvents="none" style={[styles.beam, { transform: [{ translateY: y }] }]}>
               <View style={[styles.glow, { experimental_backgroundImage: `linear-gradient(180deg, ${c.accent}00 0%, ${c.accent}33 100%)` }]} />
               <View style={[styles.line, { backgroundColor: c.accent }]} />
@@ -64,16 +64,19 @@ export function Reading({ pages, onCancel }: { pages: { uri: string }[]; onCance
         <View style={{ gap: 12, marginTop: space.xs }}>
           {STEPS.map((t, i) => {
             const now = Math.min(step, STEPS.length - 1) === i;
+            const done = i < Math.min(step, STEPS.length - 1);
             return (
               <View key={t} style={styles.row} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
                 <View style={styles.mark}>
                   {now ? (
                     <SymbolView name="sparkle.magnifyingglass" size={20} tintColor={c.accent} />
+                  ) : done ? (
+                    <SymbolView name="checkmark.circle.fill" size={20} tintColor={c.ok} />
                   ) : (
                     <View style={[styles.dot, { backgroundColor: c.border }]} />
                   )}
                 </View>
-                <Text style={{ flex: 1, fontSize: 17, color: now ? c.text : c.text2, fontWeight: now ? '600' : '400' }}>{t}</Text>
+                <Text style={{ flex: 1, fontSize: 17, color: now || done ? c.text : c.text2, fontWeight: now ? '600' : '400' }}>{t}</Text>
               </View>
             );
           })}

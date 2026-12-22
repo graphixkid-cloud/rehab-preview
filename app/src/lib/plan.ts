@@ -33,6 +33,8 @@ export type SheetResult = {
   exercises: SheetExercise[];
   questions: SheetQuestion[];
   safetyNotes: string[];
+  /** After-session care from the sheet (ice, elevate). Older plans and server replies may lack it. */
+  aftercareNotes?: string[];
   otherNotes: string[];
 };
 
@@ -44,6 +46,8 @@ export type Plan = {
   therapistName: string | null;
   patientName?: string | null;
   safetyNotes: string[];
+  /** After-session care from the sheet (ice, elevate). Older plans and server replies may lack it. */
+  aftercareNotes?: string[];
   otherNotes: string[];
   savedAt: string;
 };
@@ -205,6 +209,7 @@ export function buildPlan(result: SheetResult, answers: Record<number, string>):
     therapistName: result.therapistName ?? null,
     patientName: result.patientName ?? null,
     safetyNotes: result.safetyNotes,
+    aftercareNotes: result.aftercareNotes ?? [],
     otherNotes: result.otherNotes,
     savedAt: new Date().toISOString(),
   };

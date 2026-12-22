@@ -65,6 +65,13 @@ export default function MyPlan() {
           ))}
         </Notice>
       ) : null}
+      {plan.aftercareNotes?.length ? (
+        <Notice title="After each session">
+          {plan.aftercareNotes.map((n) => (
+            <Bullet key={n}>{n}</Bullet>
+          ))}
+        </Notice>
+      ) : null}
       {plan.safetyNotes.length ? (
         <Notice title="Precautions" kind="warn">
           {plan.safetyNotes.map((n) => (

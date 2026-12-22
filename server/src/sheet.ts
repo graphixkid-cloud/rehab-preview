@@ -22,7 +22,10 @@ export const SheetExercise = z.object({
   everyOtherDay: z.boolean(),
   doseAsWritten: z.string().describe("The dose text as the PT wrote it, including handwritten changes"),
   status: z.enum(["unchanged", "new", "changed", "removed"]).describe("Against handwritten edits on this sheet"),
-  notes: z.string().nullable(),
+  notes: z
+    .string()
+    .nullable()
+    .describe("Only extra instructions the PT wrote for this exercise, word for word (e.g. \"keep knee straight\"). Never your own remarks about reading the photo, matching, or defaults; null when the PT wrote none"),
 });
 
 export const SheetResult = z.object({
@@ -50,7 +53,10 @@ export const SheetResult = z.object({
       }),
     )
     .describe("Ask instead of guessing when a mark is ambiguous"),
-  safetyNotes: z.array(z.string()).describe("Precautions, pain limits, lifting limits, icing and similar"),
+  safetyNotes: z.array(z.string()).describe("Precautions and limits: pain limits, lifting limits, movements to avoid, when to stop and call"),
+  aftercareNotes: z
+    .array(z.string())
+    .describe("What to do after each session, word for word, e.g. ice 15 minutes, elevate the leg. Not in safetyNotes too"),
   otherNotes: z.array(z.string()).describe("Instructions that are not exercises, e.g. walk 10 minutes"),
 });
 export type SheetResult = z.infer<typeof SheetResult>;
@@ -72,9 +78,11 @@ Rules:
 - "3 x 10" or "3 × 10" means 3 sets of 10 reps. A hold written in minutes is minutes: convert to seconds.
 - Apply plan-wide instructions ("all 2x a day", "LEFT leg") to every exercise they cover, unless an exercise says otherwise.
 - Ignore blank rows.
-- When a mark is ambiguous (two values circled, unreadable number, "as tolerated", a missing frequency with no plan-wide default), leave that field null and add a question with the likely options. Do not guess. Set field to the value the answer fills in. Options for number questions are plain numbers with a unit ("10 seconds", "15 reps"). Don't add an "ask my therapist" option; the app adds its own. For a side question about several exercises, list in appliesTo only the exercises done on one side (never two-leg moves like mini squats or a stationary bike). Exercises that use both legs or arms at once or alternate sides (mini squats, sit to stand, wall sits, bridges, the bike, marching, pelvic tilts, cane or pulley shoulder work) always get side "both"; never ask which side for them. Times in questions and options always carry a unit ("30 seconds", "1 minute"); never offer a range as one option.
+- When a mark is ambiguous (two values circled, unreadable number, "as tolerated", a missing frequency with no plan-wide default), leave that field null and add a question with the likely options. Do not guess. Set field to the value the answer fills in. Options for number questions are plain numbers with a unit ("10 seconds", "15 reps"). Don't add an "ask my therapist" option; the app adds its own. For a side question about several exercises, list in appliesTo only the exercises done on one side (never two-leg moves like mini squats or a stationary bike). Exercises that use both legs or arms at once or alternate sides (ankle pumps, mini squats, sit to stand, wall sits, bridges, the bike, marching, pelvic tilts, cane or pulley shoulder work) always get side "both"; never ask which side for them. Times in questions and options always carry a unit ("30 seconds", "1 minute"); never offer a range as one option.
+- A side in the diagnosis or header (for example "R total knee replacement", "L shoulder") is the plan-wide side for exercises done on one side. Use it and do not ask which side.
 - Note "Page 1 of 2" style markers in page and totalPages.
-- Keep safety instructions word for word in safetyNotes.
+- Keep safety instructions word for word in safetyNotes, and after-session care in aftercareNotes. Icing or elevating after exercise is always aftercare, never a safety note.
+- Everything you return is shown to the patient as the PT's own words. Never put your reading remarks, confidence, or reasoning in notes or any other field.
 
 Exercise library (id | name | body area | position | other names):
 ${LIBRARY_TEXT}`;
