@@ -13,7 +13,7 @@ import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Demo } from '@/components/demo';
 import { Body, Bullet, Button, Card, Notice, Title, Text } from '@/components/ui';
 import { useLibrary, type LibraryExercise } from '@/lib/library';
-import { countsAloud, cueFor, ENCOURAGE, segsOf, sessionMinutes, VO, type Seg } from '@/lib/pacing';
+import { countsAloud, cueFor, ENCOURAGE, LIFT, segsOf, sessionMinutes, VO, type Seg } from '@/lib/pacing';
 import { doseLabel, dueOn, sessionExercises, sessionsPerDay, todayKey, type PlanExercise } from '@/lib/plan';
 import { sessionsToday, useStore } from '@/lib/store';
 import { hush, say, setVoiceOn, warmUp } from '@/lib/voice';
@@ -353,7 +353,7 @@ export default function SessionPlayer() {
               ? 'Keep going'
               : seg.kind === 'free'
                 ? 'Your sheet says'
-                : seg.kind === 'hold' || (seg.kind === 'act' && hasHold)
+                : seg.kind === 'hold' || (seg.kind === 'act' && hasHold && !(cur.libraryId && LIFT.has(cur.libraryId)))
                   ? 'Hold'
                   : seg.kind === 'act'
                     ? (vo?.[0] ?? 'Go')

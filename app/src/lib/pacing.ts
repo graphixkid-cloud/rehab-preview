@@ -20,7 +20,7 @@ export const VO: Record<string, [string, string]> = {
   'p-bend': ['Bend', 'Release'],
 };
 /** These move into position, hold, then come back: the move, hold and return are timed separately. */
-const LIFT = new Set(['p-slr', 'p-saq', 'p-bend']);
+export const LIFT = new Set(['p-slr', 'p-saq', 'p-bend']);
 
 export type Seg = {
   kind: 'ready' | 'act' | 'hold' | 'ret' | 'rest' | 'switch' | 'timed' | 'free';

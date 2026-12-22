@@ -58,6 +58,25 @@ const SIDES: Record<string, Side> = {
   each: 'each',
 };
 
+/** "How long should you hold?" + "10 seconds" sets the hold. Returns false when the answer isn't a single number for a known field. */
+function applyNumber(ex: SheetExercise, question: string, answer: string): boolean {
+  const m = answer.match(/^\s*(\d+(?:\.\d+)?)\s*(s|sec|secs|seconds?|min|mins|minutes?|reps?|sets?|times?(?: a day)?|x)?\s*$/i);
+  if (!m) return false;
+  const n = Number(m[1]);
+  const unit = (m[2] ?? '').toLowerCase();
+  const q = question.toLowerCase();
+  if (/min/.test(unit) || (/minute/.test(q) && !unit)) return ((ex.durationSeconds = n * 60), true);
+  if (/set/.test(unit) || (!unit && /\bsets?\b/.test(q))) return ((ex.sets = n), true);
+  if (/^s$|sec/.test(unit) || /hold|second/.test(q)) return ((ex.holdSeconds = n), true);
+  if (/time/.test(unit) || /times a day|per day|a day/.test(q)) return ((ex.timesPerDay = n), true);
+  if (/rep|^x$/.test(unit) || /\breps?\b|repetition|how many times/.test(q)) return ((ex.reps = n), true);
+  return false;
+}
+
+/** The patient's "I don't know" answer, in the app's words or the reader's ("Ask my therapist"). */
+export const NOT_SURE = 'Not sure, ask my PT';
+export const isUnsure = (a: string) => /not sure|ask my (pt|therapist|physical therapist)|don.?t know/i.test(a);
+
 /** Reads a side out of an answer like "Both legs" or "Right (operated) leg only". */
 export function sideOf(answer: string): Side | null {
   const a = answer.trim().toLowerCase();
@@ -79,11 +98,25 @@ export function applyAnswers(result: SheetResult, answers: Record<number, string
   const list = result.exercises.map((e) => ({ ...e }));
   result.questions.forEach((q, i) => {
     const a = answers[i];
-    if (!a || q.exerciseIndex == null || !list[q.exerciseIndex]) return;
-    const ex = list[q.exerciseIndex];
+    if (!a) return;
     const side = sideOf(a);
+    // A question about the whole plan ("Which leg should these exercises be done with?")
+    // applies to every exercise that doesn't already say.
+    if (q.exerciseIndex == null || !list[q.exerciseIndex]) {
+      for (const ex of list) {
+        if (ex.side != null) continue;
+        if (side) ex.side = side;
+        else if (isUnsure(a)) ex.notes = [ex.notes, NOT_SURE].filter(Boolean).join(' · ');
+      }
+      return;
+    }
+    const ex = list[q.exerciseIndex];
+    if (!side && isUnsure(a)) {
+      ex.notes = [ex.notes, NOT_SURE].filter(Boolean).join(' · ');
+      return;
+    }
     if (side) ex.side = side;
-    else ex.notes = [ex.notes, `${q.question} ${a}`].filter(Boolean).join(' · ');
+    else if (!applyNumber(ex, q.question, a)) ex.notes = [ex.notes, `${q.question} ${a}`].filter(Boolean).join(' · ');
   });
   return list;
 }

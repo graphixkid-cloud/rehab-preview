@@ -10,7 +10,7 @@ import { Reading } from '@/components/reading';
 import { Badge, Body, Bullet, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
 import { readSheet, type ApiError } from '@/lib/api';
 import { useLibrary } from '@/lib/library';
-import { buildPlan, diffPlans, doseLabel, type Change, type SheetResult, type Side } from '@/lib/plan';
+import { buildPlan, diffPlans, doseLabel, type Change, type SheetResult, type Side, isUnsure, NOT_SURE } from '@/lib/plan';
 import { canScan, pickPhotos, scanPages, type Page } from '@/lib/scan';
 import { useStore } from '@/lib/store';
 import { radius, space, usePalette } from '@/theme';
@@ -25,7 +25,7 @@ function usualSide(list: { side: Side | null }[]): Side | null {
 }
 
 // "I'm not sure. Ask my PT": never fill in a side for that exercise.
-const unsure = (e: { notes?: string | null }) => !!e.notes?.includes('Not sure, ask my PT');
+const unsure = (e: { notes?: string | null }) => !!e.notes?.includes(NOT_SURE);
 
 const CHANGE: Record<Change, { label: string; kind: 'ok' | 'warn' | 'bad' | 'info' }> = {
   new: { label: 'New', kind: 'ok' },
@@ -227,7 +227,7 @@ export default function Scan() {
         {name ? <Title>{name}</Title> : null}
         <Body>{item.question}</Body>
         <Body muted>Tap the one your PT meant:</Body>
-        {item.options.map((o) => (
+        {item.options.filter((o) => !isUnsure(o)).map((o) => (
           <Pressable
             key={o}
             accessibilityRole="button"
@@ -236,7 +236,7 @@ export default function Scan() {
             <Body style={{ fontWeight: '600', fontSize: 19 }}>{o}</Body>
           </Pressable>
         ))}
-        <Button title="I’m not sure. Ask my PT" kind="plain" onPress={() => pickAnswer('Not sure, ask my PT')} />
+        <Button title="I’m not sure. Ask my PT" kind="plain" onPress={() => pickAnswer(NOT_SURE)} />
         {q > 0 ? <Button title="Back" kind="plain" onPress={() => setQ(q - 1)} /> : null}
       </Screen>
     );
