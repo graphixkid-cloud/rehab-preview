@@ -86,7 +86,7 @@ async function deviceSession(req: Request, env: Env): Promise<Response> {
   if (env.USAGE) {
     const key = `devices:${ip}:${new Date().toISOString().slice(0, 10)}`;
     const used = Number((await env.USAGE.get(key)) ?? 0);
-    if (used >= 20) return json({ error: "limit", message: "Too many new setups from this network today. Try again tomorrow." }, 429);
+    if (used >= 60) return json({ error: "limit", message: "Too many new setups from this network today. Try again tomorrow." }, 429);
     await env.USAGE.put(key, String(used + 1), { expirationTtl: 60 * 60 * 48 });
   }
   return issue("device:" + crypto.randomUUID(), env);

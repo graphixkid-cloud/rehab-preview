@@ -26,7 +26,7 @@ type Phase = 'intro' | 'stop' | 'prep' | 'run' | 'painAfter' | 'done';
 // The library is written for the operated side. When the plan says both or each side, "operated" would contradict it.
 function forSide(ex: LibraryExercise | undefined, side: string | null | undefined): LibraryExercise | undefined {
   if (!ex || (side !== 'both' && side !== 'each')) return ex;
-  const fix = (t: string) => t.replace(/\boperated\b/g, 'working');
+  const fix = (t: string) => t.replace(/\boperated\b/g, 'working').replace(/\bOperated\b/g, 'Working');
   return { ...ex, setup: fix(ex.setup), steps: ex.steps.map(fix), script: fix(ex.script) };
 }
 
@@ -84,6 +84,7 @@ export default function SessionPlayer() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
   const { fontScale } = useWindowDimensions();
+  const big = fontScale > 1.3;
   const lib = useLibrary();
   const store = useStore();
   const { plan, prefs, logSession, logs, setPrefs } = store;
@@ -311,7 +312,7 @@ export default function SessionPlayer() {
           <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
           <Body style={{ fontWeight: '600', color: c.accent }}>{doseLabel(cur) || cur.doseAsWritten}</Body>
         </View>
-        <Demo exercise={ex} height={230} />
+        <Demo exercise={ex} height={big ? 190 : 230} />
         {ex ? (
           <Section label="GET IN POSITION">
             <Body>
@@ -383,7 +384,15 @@ export default function SessionPlayer() {
       between && seg.kind === 'ready' && seg.reps ? `${seg.reps} reps, starting soon` : null,
       !between && seg.reps ? `Rep ${seg.rep} of ${seg.reps}` : null,
       !between && seg.sets > 1 ? `Set ${seg.set} of ${seg.sets}` : null,
-      seg.side ? (seg.side === 1 ? 'Operated side' : 'Other side') : null,
+      seg.side
+        ? cur.side === 'each' || cur.side === 'both'
+          ? seg.side === 1
+            ? 'First side'
+            : 'Second side'
+          : seg.side === 1
+            ? 'Operated side'
+            : 'Other side'
+        : null,
     ]
       .filter(Boolean)
       .join(' · ');
@@ -391,14 +400,15 @@ export default function SessionPlayer() {
     const frac = seg.dur ? 1 - left / seg.dur : 0;
     const calm = seg.kind === 'rest' || seg.kind === 'ready' || seg.kind === 'switch';
     body = (
-      <View style={{ flex: 1, gap: space.md }}>
-        <Demo exercise={ex} height={fontScale > 1.3 ? 190 : 230} />
+      // Scrolls only when large text makes it taller than the screen, so nothing hides behind the buttons.
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, gap: space.md }} showsVerticalScrollIndicator={false}>
+        <Demo exercise={ex} height={big ? 190 : 230} />
         <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }} accessibilityLiveRegion="polite">
           {seg.kind === 'free' ? (
             <Body style={{ textAlign: 'center' }}>{cur.doseAsWritten}</Body>
           ) : (
-            <Ring frac={frac} size={150} color={calm ? c.accent : c.text} track={c.surfaceAlt}>
+            <Ring frac={frac} size={big ? 120 : 150} color={calm ? c.accent : c.text} track={c.surfaceAlt}>
               <Text maxFontSizeMultiplier={1} style={[styles.big, { color: calm ? c.accent : c.text }]}>
                 {timeLeft}
               </Text>
@@ -414,7 +424,7 @@ export default function SessionPlayer() {
             {paused ? `${timeLeft}${seg.kind === 'timed' ? '' : left === 1 ? ' second' : ' seconds'} left` : sub || ' '}
           </Body>
         </View>
-      </View>
+      </ScrollView>
     );
     footer =
       seg.kind === 'free' ? (
