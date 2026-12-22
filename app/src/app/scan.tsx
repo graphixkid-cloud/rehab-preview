@@ -241,7 +241,7 @@ export default function Scan() {
               accessibilityRole="button"
               onPress={() => pickAnswer(o)}
               style={[styles.answer, { borderColor: answers[q] === o ? c.accent : c.border, backgroundColor: c.surface }]}>
-              <Body style={{ fontWeight: '600', fontSize: 19 }}>{o}</Body>
+              <Body style={{ fontWeight: '600', fontSize: 19 }}>{o === 'each' ? 'Each side' : o.charAt(0).toUpperCase() + o.slice(1)}</Body>
             </Pressable>
           ))}
         <Button title="I’m not sure. Ask my PT" kind="plain" onPress={() => pickAnswer(NOT_SURE)} />
@@ -252,6 +252,8 @@ export default function Scan() {
 
   // P07 · Check your plan.
   const missing = result.totalPages && result.totalPages > pages.length ? result.totalPages - pages.length : 0;
+  const norm = (n?: string | null) => (n ?? '').toLowerCase().replace(/[^a-z]/g, '');
+  const differentPerson = !!plan?.patientName && !!result.patientName && norm(plan.patientName) !== norm(result.patientName);
   const draft = buildPlan(result, answers);
   const needsSide = draft.exercises.some((e) => e.side == null && !unsure(e));
   // Exercises that name a side suggest the answer for the ones that don't.
@@ -275,6 +277,11 @@ export default function Scan() {
       {thumbs}
       <Title>{plan ? 'Here’s what changed' : 'Check your plan'}</Title>
       {from ? <Body muted>From your sheet · {from}</Body> : null}
+      {plan && differentPerson ? (
+        <Notice title="This sheet may be for someone else" kind="warn">
+          <Body>{`Your plan is for ${plan.patientName}, but this sheet says ${result.patientName}. Saving replaces your whole plan. Check it’s your sheet first.`}</Body>
+        </Notice>
+      ) : null}
 
       {missing ? (
         <Notice title={`This sheet has ${result.totalPages} pages`} kind="warn">

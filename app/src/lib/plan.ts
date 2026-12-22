@@ -42,6 +42,7 @@ export type Plan = {
   exercises: PlanExercise[];
   clinicName: string | null;
   therapistName: string | null;
+  patientName?: string | null;
   safetyNotes: string[];
   otherNotes: string[];
   savedAt: string;
@@ -202,6 +203,7 @@ export function buildPlan(result: SheetResult, answers: Record<number, string>):
     exercises,
     clinicName: result.clinicName ?? null,
     therapistName: result.therapistName ?? null,
+    patientName: result.patientName ?? null,
     safetyNotes: result.safetyNotes,
     otherNotes: result.otherNotes,
     savedAt: new Date().toISOString(),
