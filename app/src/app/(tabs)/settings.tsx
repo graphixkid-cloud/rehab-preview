@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Alert } from 'react-native';
+import { Alert, Linking } from 'react-native';
 
 import { Body, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
 import { WhoPicker } from '@/components/who-picker';
@@ -55,7 +55,7 @@ export default function Settings() {
               : 'No account yet. Your plan is on this phone only.'}
         </Body>
         {session?.kind !== 'apple' && session?.kind !== 'dev' ? (
-          <Button title="Save my plan with an account" kind="secondary" onPress={() => router.push({ pathname: '/save-plan', params: { again: '1' } })} />
+          <Button title="Save my plan with an account" kind="secondary" onPress={() => router.push({ pathname: '/save-plan', params: { from: 'settings' } })} />
         ) : null}
         <Body muted>
           {logs.length} {logs.length === 1 ? 'session' : 'sessions'} finished so far.
@@ -75,6 +75,23 @@ export default function Settings() {
       <Card>
         <Heading>Subscription</Heading>
         <Body>{ACCESS[access.kind]}</Body>
+        {access.kind === 'trial' ? (
+          <Body muted>
+            Free until {new Date(new Date(access.since).getTime() + 7 * 86400000).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}, then $7.99
+            a month.
+          </Body>
+        ) : null}
+        {access.kind === 'trial' || access.kind === 'monthly' ? (
+          <Button
+            title="Manage or cancel"
+            kind="secondary"
+            onPress={() =>
+              testMode
+                ? Alert.alert('Test build', 'In the real app this opens your Apple subscriptions, where you can cancel.')
+                : Linking.openURL('https://apps.apple.com/account/subscriptions')
+            }
+          />
+        ) : null}
         {access.kind === 'none' ? <Button title="See plans" kind="secondary" onPress={() => router.push('/paywall')} /> : null}
         <Button title="Restore purchases" kind="plain" onPress={doRestore} />
       </Card>
@@ -83,14 +100,16 @@ export default function Settings() {
         <Heading>Testing</Heading>
         <Body muted>Go back to the very first screen, like someone who just downloaded the app.</Body>
         <Button title="Erase and start over" kind="secondary" onPress={startOver} />
-        <Button
-          title="Sign out"
-          kind="plain"
-          onPress={async () => {
-            await signOut();
-            router.replace('/welcome');
-          }}
-        />
+        {session?.kind === 'apple' || session?.kind === 'dev' ? (
+          <Button
+            title="Sign out"
+            kind="plain"
+            onPress={async () => {
+              await signOut();
+              router.replace('/welcome');
+            }}
+          />
+        ) : null}
       </Card>
     </Screen>
   );

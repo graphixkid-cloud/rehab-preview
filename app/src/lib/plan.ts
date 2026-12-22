@@ -132,6 +132,7 @@ export function doseLabel(e: Pick<PlanExercise, 'sets' | 'reps' | 'holdSeconds' 
   if (!parts.length) return '';
   if (e.side === 'left' || e.side === 'right') parts.push(`${e.side} side`);
   if (e.side === 'each') parts.push('each side');
+  if (e.side === 'both') parts.push('both sides');
   return parts.join(', ');
 }
 

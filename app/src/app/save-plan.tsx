@@ -15,8 +15,9 @@ export default function SavePlan() {
   const [skipped, setSkipped] = useState(false);
   const devToken = __DEV__ ? process.env.EXPO_PUBLIC_DEV_TOKEN : undefined;
 
-  const { again } = useLocalSearchParams<{ again?: string }>();
+  const { again, from } = useLocalSearchParams<{ again?: string; from?: string }>();
   async function next() {
+    if (from === 'settings') return router.back();
     if (again) {
       await setPrefs({ accountAskedAgain: true });
       return router.dismissTo('/');
@@ -58,7 +59,10 @@ export default function SavePlan() {
 
   return (
     <Screen>
-      <Title style={{ marginTop: space.xl }}>Keep your plan safe</Title>
+      {from === 'settings' ? (
+        <Button title="Close" kind="plain" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} onPress={() => router.back()} />
+      ) : null}
+      <Title style={{ marginTop: from === 'settings' ? 0 : space.xl }}>Keep your plan safe</Title>
       <Body>Save your plan and progress so a new phone, or a lost one, doesn’t mean starting over. It also lets you share progress with your PT.</Body>
       <View style={{ gap: space.sm, marginTop: space.md }}>
         <AppleAuthentication.AppleAuthenticationButton
@@ -72,9 +76,14 @@ export default function SavePlan() {
         <Button
           title="Use my email instead"
           kind="plain"
-          onPress={() => Alert.alert('Not in this test build', 'Email sign-up with a 6-digit code needs an email service, which comes later. Use Continue with Apple, or Not now.')}
+          onPress={() =>
+            Alert.alert(
+              'Not in this test build',
+              'Email sign-up with a 6-digit code needs an email service, which comes later. Use Continue with Apple, or Not now.',
+            )
+          }
         />
-        <Button title="Not now" kind="plain" onPress={() => setSkipped(true)} />
+        <Button title="Not now" kind="plain" onPress={() => (from === 'settings' ? router.back() : setSkipped(true))} />
       </View>
       <Notice title="Test build">Your plan stays on this phone for now. Online backup comes in a later build.</Notice>
     </Screen>

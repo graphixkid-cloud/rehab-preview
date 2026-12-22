@@ -11,11 +11,12 @@ export default function Share() {
   const c = usePalette();
   const { plan, setPrefs } = useStore();
   const [email, setEmail] = useState('');
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
   const pt = plan?.therapistName ?? 'your PT';
   const from = [plan?.therapistName, plan?.clinicName].filter(Boolean).join(' · ');
 
   async function done(save: boolean) {
-    await setPrefs({ shareAsked: true, shareEmail: save && email.includes('@') ? email.trim() : null });
+    await setPrefs({ shareAsked: true, shareEmail: save && valid ? email.trim() : null });
     router.dismissTo('/');
   }
 
@@ -23,7 +24,7 @@ export default function Share() {
     <Screen
       footer={
         <>
-          <Button title="Share with my PT" onPress={() => done(true)} disabled={!email.includes('@')} />
+          <Button title="Share with my PT" onPress={() => done(true)} disabled={!valid} />
           <Button title="Later" kind="plain" onPress={() => done(false)} />
         </>
       }>

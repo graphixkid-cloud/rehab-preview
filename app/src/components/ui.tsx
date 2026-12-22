@@ -3,13 +3,15 @@ import type { ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text as RNText, View, type TextProps as RNTextProps, type TextStyle, type ViewStyle } from 'react-native';
 
 import { SymbolView, type SFSymbol } from 'expo-symbols';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, space, usePalette, type Palette } from '@/theme';
 
 export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const c = usePalette();
+  const insets = useSafeAreaInsets();
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.canvas }}>
+    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={insets.top + 44} style={{ flex: 1, backgroundColor: c.canvas }}>
       <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={styles.screen}>
         {children}
       </ScrollView>

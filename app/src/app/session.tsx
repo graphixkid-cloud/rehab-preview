@@ -92,8 +92,10 @@ export default function SessionPlayer() {
   const [k, setK] = useState(0); // segment
   const [left, setLeft] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [done, setDone] = useState<string[]>([]);
-  const [skipped, setSkipped] = useState<string[]>([]);
+  // One outcome per exercise, so Back or Repeat last never counts an exercise twice.
+  const [outcome, setOutcome] = useState<Record<string, 'done' | 'skipped'>>({});
+  const done = Object.keys(outcome).filter((key) => outcome[key] === 'done');
+  const skipped = Object.keys(outcome).filter((key) => outcome[key] === 'skipped');
 
   useEffect(() => {
     setVoiceOn(prefs.voice);
@@ -129,13 +131,12 @@ export default function SessionPlayer() {
 
   function finishExercise(wasDone: boolean) {
     const name = nameOf(cur, ex);
-    if (wasDone) setDone((d) => [...d, cur.key]);
-    else setSkipped((d) => [...d, cur.key]);
+    setOutcome((o) => ({ ...o, [cur.key]: wasDone ? 'done' : 'skipped' }));
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     if (i + 1 < list.length) prep(i + 1, wasDone ? name : null);
     else {
       setPhase('painAfter');
-      say(wasDone ? ['That was the last one. Well done.'] : ['Every exercise done. Well done.']);
+      say(wasDone ? ['That was the last one. Well done.'] : ['That’s the end of the session.']);
     }
   }
 
@@ -384,7 +385,9 @@ export default function SessionPlayer() {
           )}
           <Text style={{ fontSize: 28, fontWeight: '700', color: c.text }}>{paused ? 'Paused' : word}</Text>
           {sub ? <Body muted>{sub}</Body> : null}
-          {paused ? <Body muted>Tap anywhere to resume</Body> : null}
+          <Body muted style={{ opacity: paused ? 1 : 0 }}>
+            Tap anywhere to resume
+          </Body>
         </View>
       </Pressable>
     );
@@ -428,8 +431,10 @@ export default function SessionPlayer() {
     const streakDays = new Set([...logs.map((l) => l.date), todayKey()]).size;
     body = scroll(
       <View style={{ alignItems: 'center', gap: space.md, marginTop: space.xl }}>
-        <SymbolView name="checkmark.seal.fill" size={84} tintColor={c.ok} />
-        <Title style={{ textAlign: 'center' }}>{prefs.accountAsked ? `Session ${slot + 1} done` : 'First session done'}</Title>
+        <SymbolView name={done.length ? 'checkmark.seal.fill' : 'pause.circle'} size={84} tintColor={done.length ? c.ok : c.text2} />
+        <Title style={{ textAlign: 'center' }}>
+          {!done.length ? 'Session ended' : prefs.accountAsked ? `Session ${slot + 1} done` : 'First session done'}
+        </Title>
         <Body style={{ textAlign: 'center' }}>
           {done.length} of {list.length} exercises
           {skipped.length ? `, ${skipped.length} skipped` : ''}.
@@ -440,7 +445,11 @@ export default function SessionPlayer() {
           </Body>
         ) : null}
         <Body muted style={{ textAlign: 'center' }}>
-          {streakDays === 1 ? 'Your first day of recovery work.' : `You’ve exercised on ${streakDays} days.`}
+          {streakDays > 1
+            ? `You’ve exercised on ${streakDays} days.`
+            : logs.length <= 1
+              ? 'Your first day of recovery work.'
+              : `${sessionsToday(logs)} ${sessionsToday(logs) === 1 ? 'session' : 'sessions'} today.`}
         </Body>
       </View>,
     );

@@ -71,7 +71,7 @@ export function Reading({ pages, onCancel }: { pages: { uri: string }[]; onCance
                 <View style={styles.mark}>
                   {now ? <SymbolView name="sparkle.magnifyingglass" size={20} tintColor={c.accent} /> : <View style={[styles.dot, { backgroundColor: c.border }]} />}
                 </View>
-                <Text style={{ fontSize: 17, color: now ? c.text : c.text2, fontWeight: now ? '600' : '400', opacity: now ? 1 : 0.7 }}>{t}</Text>
+                <Text style={{ flex: 1, fontSize: 17, color: now ? c.text : c.text2, fontWeight: now ? '600' : '400', opacity: now ? 1 : 0.7 }}>{t}</Text>
               </View>
             );
           })}

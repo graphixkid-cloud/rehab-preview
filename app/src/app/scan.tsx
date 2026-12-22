@@ -46,7 +46,7 @@ export default function Scan() {
   const [why, setWhy] = useState<string | null>(null);
   const started = useRef(false);
   const readId = useRef(0);
-  const [pickerDone, setPickerDone] = useState(false);
+  const [opening, setOpening] = useState(!!go);
 
   useEffect(() => {
     if (started.current || !go) return;
@@ -59,13 +59,13 @@ export default function Scan() {
     try {
       const room = MAX_PAGES - keep.length;
       const more = source === 'scan' && canScan() ? (await scanPages()).slice(0, room) : await pickPhotos(room);
-      setPickerDone(true);
+      setOpening(false);
       if (!more.length) return;
       const all = [...keep, ...more];
       setPages(all);
       if (!(await read(all))) setPages(keep);
     } catch {
-      setPickerDone(true);
+      setOpening(false);
       // E01: the camera is off for MendPace.
       Alert.alert('The camera is off for MendPace', 'No problem. You can still bring in your plan from photos you already took. To scan instead, turn on the camera in Settings, then MendPace.', [
         { text: 'Cancel', style: 'cancel' },
@@ -128,7 +128,7 @@ export default function Scan() {
     </ScrollView>
   ) : null;
 
-  if (phase === 'start' && go && pages.length === 0 && !result && started.current && !pickerDone) {
+  if (phase === 'start' && opening) {
     return (
       <Screen>
         <Body muted style={{ textAlign: 'center', marginTop: space.xl }}>
