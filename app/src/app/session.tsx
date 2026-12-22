@@ -378,7 +378,7 @@ export default function SessionPlayer() {
                     ? (vo?.[0] ?? 'Go')
                     : (vo?.[1] ?? (hasHold ? 'Relax' : 'Back'));
     // Before the first rep and between sets, say what's next rather than "Rep 0".
-    const between = seg.kind === 'ready' || seg.kind === 'rest';
+    const between = seg.kind === 'ready' || seg.kind === 'rest' || seg.kind === 'switch';
     const sub = [
       between && seg.kind === 'rest' && seg.set > 1 ? `Set ${seg.set - 1} done. Next: set ${seg.set} of ${seg.sets}` : null,
       between && seg.kind === 'ready' && seg.reps ? `${seg.reps} reps, starting soon` : null,
