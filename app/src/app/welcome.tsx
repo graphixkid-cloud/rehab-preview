@@ -28,7 +28,9 @@ export default function Welcome() {
   const { signIn, prefs } = useStore();
   const dark = useColorScheme() === 'dark';
   const who = prefs.demonstrator === 'm' ? 'm' : 'w';
-  const { width, height, wide, split } = useLayout();
+  const { width, height, wide, split, fontScale } = useLayout();
+  // Short phones and larger text sizes: a shorter photo, so the three steps fit above the buttons.
+  const tight = height < 900 || fontScale > 1.1;
   // Simulator only: Apple sign-in can't finish there. Needs EXPO_PUBLIC_DEV_TOKEN in app/.env.local; never in release builds.
   const devToken = __DEV__ ? process.env.EXPO_PUBLIC_DEV_TOKEN : undefined;
 
@@ -80,11 +82,11 @@ export default function Welcome() {
       {split ? hero({}, 'right') : null}
       <View style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ paddingBottom: space.md, paddingTop: split ? insets.top + space.xl : 0 }}>
-          {split ? null : hero(wide ? { height: Math.min(width / 1.6, height * 0.42) } : { aspectRatio: height < 900 ? 2 : 16 / 10 }, 'bottom')}
+          {split ? null : hero(wide ? { height: Math.min(width / 1.6, height * 0.42) } : { aspectRatio: tight ? 2.4 : 16 / 10 }, 'bottom')}
           <View
             style={{
               paddingHorizontal: space.lg,
-              gap: height < 900 ? space.md : space.lg,
+              gap: tight ? space.md : space.lg,
               marginTop: split ? 0 : -6,
               width: '100%',
               maxWidth: COLUMN,
@@ -107,7 +109,27 @@ export default function Welcome() {
           </View>
         </ScrollView>
         <View
-          style={{ paddingHorizontal: space.md, paddingBottom: insets.bottom + space.sm, gap: space.xs, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
+          style={{
+            paddingHorizontal: space.md,
+            paddingTop: space.md,
+            paddingBottom: insets.bottom + space.sm,
+            gap: space.xs,
+            width: '100%',
+            maxWidth: COLUMN,
+            alignSelf: 'center',
+          }}>
+          {/* Text that scrolls under the buttons fades out here instead of being cut off at the button's edge. */}
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: -space.lg,
+              height: space.lg,
+              experimental_backgroundImage: `linear-gradient(180deg, ${c.canvas}00 0%, ${c.canvas} 100%)`,
+            }}
+          />
           <Button title="Get started" onPress={() => router.push('/camera')} />
           <Body muted style={{ textAlign: 'center', fontSize: 15 }}>
             No account needed. Your first guided session is free; after that it’s a subscription or pass.
