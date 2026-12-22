@@ -74,7 +74,7 @@ export default function CameraIntro() {
 
 const styles = StyleSheet.create({
   stage: { height: 190, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', borderCurve: 'continuous', overflow: 'hidden' },
-  paperWrap: { width: 116, height: 142, transform: [{ rotate: '-4deg' }] },
+  paperWrap: { width: 116, height: 150, transform: [{ rotate: '-4deg' }] },
   paper: { width: '100%', height: '100%', borderRadius: 4, boxShadow: '0 6px 16px rgba(0,0,0,0.18)' },
   corner: { position: 'absolute', width: 26, height: 26, borderRadius: 4 },
   tip: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
