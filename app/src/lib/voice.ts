@@ -33,7 +33,8 @@ async function init() {
   if (ready) return;
   ready = true;
   // Plays with the ringer switch on silent, and lowers music or podcasts instead of stopping them.
-  await setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'duckOthers' }).catch(() => {});
+  // Keeps talking when the phone locks (Rick, 22 Dec). Without shouldPlayInBackground, the line being said is cut off.
+  await setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'duckOthers', shouldPlayInBackground: true }).catch(() => {});
 }
 
 // Clips stay loaded so they start on time, oldest out first: a session uses more of them than a phone should hold open.
