@@ -163,18 +163,18 @@ const styles = StyleSheet.create({
   thumb: { borderRadius: radius.sm, overflow: 'hidden', borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
 });
 
-/** Small still of an exercise for lists. Exercises not in the library get a plain placeholder. */
-export function Thumb({ exercise, size = 64, who }: { exercise: LibraryExercise | undefined; size?: number; who?: 'w' | 'm' }) {
+/** Small still of an exercise for lists, in the picture's own 4:3 shape: a square cut heads and feet off. Exercises not in the library get a plain placeholder. */
+export function Thumb({ exercise, size = 84, who }: { exercise: LibraryExercise | undefined; size?: number; who?: 'w' | 'm' }) {
   const dark = useColorScheme() === 'dark';
   const c = usePalette();
   const mine = useStore().prefs.demonstrator;
   const src = demoFor(exercise, dark, who ?? mine);
   return (
-    <View style={[styles.thumb, { width: size, height: size, backgroundColor: c.surfaceAlt }]}>
+    <View style={[styles.thumb, { width: size, height: size * 0.75, backgroundColor: c.surfaceAlt }]}>
       {src ? (
         <Image source={src.poster} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
       ) : (
-        <SymbolView name="doc.text" size={size * 0.4} tintColor={c.text2} />
+        <SymbolView name="doc.text" size={size * 0.3} tintColor={c.text2} />
       )}
     </View>
   );
