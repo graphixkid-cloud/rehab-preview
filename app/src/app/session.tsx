@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 
-import { Demo } from '@/components/demo';
+import { Demo, type Cue } from '@/components/demo';
 import { Body, Bullet, Button, Card, Notice, Title, Text } from '@/components/ui';
 import { useLibrary, type LibraryExercise } from '@/lib/library';
 import { countsAloud, cueFor, ENCOURAGE, LIFT, segsOf, sessionMinutes, VO, type Seg } from '@/lib/pacing';
@@ -69,9 +69,11 @@ export default function SessionPlayer() {
   const { height, fontScale, tablet, wide, windowed, split } = useLayout();
   const big = fontScale > 1.3;
   // Bigger demo and timer on iPad; iPad landscape puts the demo beside the instructions or the timer.
-  const demoH = tablet ? Math.min(510, height * (split ? 0.54 : 0.46)) : big ? 190 : wide ? height * 0.36 : 230;
+  const demoH = tablet ? Math.min(510, height * (split ? 0.54 : 0.46)) : big ? 190 : wide ? height * 0.36 : Math.min(278, height * 0.3);
   // Slightly larger text on a phone: a little less demo and ring, so the rep count stays above the buttons.
   const snug = !tablet && fontScale > 1.1;
+  // During the exercise a name that needs two lines takes its second line from the demo, not from the rep count.
+  const runDemoH = (name: string) => (tablet || wide || big || name.length <= 22 ? demoH : demoH - 34 * fontScale);
   const ringSize = tablet ? 220 : big ? 120 : snug ? 130 : 150;
   const lib = useLibrary();
   const store = useStore();
@@ -389,7 +391,7 @@ export default function SessionPlayer() {
           <View style={{ flexDirection: 'row', gap: space.xl }}>
             <View style={{ width: '55%', gap: space.md }}>
               {heading}
-              <Demo exercise={ex} height={demoH} />
+              <Demo exercise={ex} height={demoH} holds={hasHold} />
             </View>
             <View style={{ flex: 1, gap: space.md }}>
               {cheer}
@@ -399,7 +401,7 @@ export default function SessionPlayer() {
         ) : (
           <>
             {heading}
-            <Demo exercise={ex} height={demoH} />
+            <Demo exercise={ex} height={demoH} holds={hasHold} />
             {how}
           </>
         )}
@@ -419,6 +421,25 @@ export default function SessionPlayer() {
     );
   } else if (phase === 'run' && cur && seg) {
     const vo = cur.libraryId ? VO[cur.libraryId] : undefined;
+    // The demo does what the count says: moves on a move, stays still through a hold.
+    const cue: Cue = {
+      key: `${i}-${k}`,
+      kind:
+        seg.kind === 'act'
+          ? hasHold && !lift
+            ? 'squeeze'
+            : 'move'
+          : seg.kind === 'ret'
+            ? 'back'
+            : seg.kind === 'hold'
+              ? 'hold'
+              : seg.kind === 'timed' || seg.kind === 'free'
+                ? 'loop'
+                : 'still',
+      seconds: seg.dur,
+      elapsed: Math.max(0, seg.dur - left),
+      paused,
+    };
     const word =
       seg.kind === 'ready'
         ? 'Get ready'
@@ -473,12 +494,12 @@ export default function SessionPlayer() {
         {split ? (
           <View style={{ width: '55%', gap: space.md }}>
             <Title style={{ fontSize: snug ? 25 : 28 }}>{nameOf(cur, ex)}</Title>
-            <Demo exercise={ex} height={snug && !big && !wide ? 220 : demoH} />
+            <Demo exercise={ex} height={runDemoH(nameOf(cur, ex))} cue={cue} />
             {fromSheet}
           </View>
         ) : (
           <>
-            <Demo exercise={ex} height={snug && !big && !wide ? 220 : demoH} />
+            <Demo exercise={ex} height={runDemoH(nameOf(cur, ex))} cue={cue} />
             <Title style={{ fontSize: snug ? 25 : 28 }}>{nameOf(cur, ex)}</Title>
             {fromSheet}
           </>
