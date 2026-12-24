@@ -7,10 +7,17 @@ import type { PlanExercise } from './plan';
 type Worded = Pick<LibraryExercise, 'name' | 'position' | 'setup' | 'steps' | 'script'>;
 type Dose = Pick<PlanExercise, 'sets' | 'reps' | 'holdSeconds' | 'durationSeconds' | 'side'> & { notes?: string | null };
 
-// The library is written for the operated side. When the plan says both or each side, "operated" would contradict it.
+// The library is written for the operated side. When the plan names the side, say it: "the right knee". When it says both or
+// each side, "operated" would contradict it. With no side in the plan, "operated" stays.
 export function forSide<T extends Worded>(ex: T | undefined, side: string | null | undefined): T | undefined {
-  if (!ex || (side !== 'both' && side !== 'each')) return ex;
-  const fix = (t: string) => t.replace(/\boperated\b/g, 'working').replace(/\bOperated\b/g, 'Working');
+  if (!ex || !side) return ex;
+  const word = side === 'left' || side === 'right' ? side : 'working';
+  const Word = word[0].toUpperCase() + word.slice(1);
+  const fix = (t: string) =>
+    // "Right side up" would sound like "the right way up".
+    (word === 'working' ? t : t.replace(/\bOperated side up\b/g, `${Word} side on top`))
+      .replace(/\boperated\b/g, word)
+      .replace(/\bOperated\b/g, Word);
   return { ...ex, setup: fix(ex.setup), steps: ex.steps.map(fix), script: fix(ex.script) };
 }
 

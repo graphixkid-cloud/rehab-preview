@@ -4,6 +4,7 @@ import { Demo } from '@/components/demo';
 import { Body, Bullet, Card, Heading, Screen, Title } from '@/components/ui';
 import { useLibrary } from '@/lib/library';
 import { doseLabel } from '@/lib/plan';
+import { forSide } from '@/lib/spoken';
 import { useStore } from '@/lib/store';
 import { useLayout } from '@/theme';
 
@@ -12,8 +13,8 @@ export default function ExerciseDetail() {
   const lib = useLibrary();
   const { plan } = useStore();
   const { wide } = useLayout();
-  const ex = lib?.[id];
   const mine = plan?.exercises.find((e) => e.libraryId === id);
+  const ex = forSide(lib?.[id], mine?.side);
   if (!ex)
     return (
       <Screen>
