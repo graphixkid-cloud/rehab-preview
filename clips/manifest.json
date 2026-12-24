@@ -14,7 +14,7 @@
   "width": 960,
   "height": 720
  },
- "bytes": 90659220,
+ "bytes": 90713724,
  "exercises": [
   {
    "id": "p-quad",
@@ -1651,26 +1651,26 @@
     },
     "m-sage": {
      "video": {
-      "file": "media/smarch-m-sage.910d26b4d6.mp4",
-      "bytes": 1579191,
-      "sha256": "910d26b4d63084663a90e1cda150e968d54ecdf61f7290d3fafd284ba174da02"
+      "file": "media/smarch-m-sage.616c1a6cff.mp4",
+      "bytes": 1588780,
+      "sha256": "616c1a6cffa5703b317b2d064d22eea83490ce96a670fc6bafc380ceea3f6126"
      },
      "poster": {
-      "file": "media/smarch-m-sage.043593c698.jpg",
+      "file": "media/smarch-m-sage.a55f461b4c.jpg",
       "bytes": 36978,
-      "sha256": "043593c69895438efc7b80cfac7cdf5cbeb40da1595761cb773b57988df2a1e0"
+      "sha256": "a55f461b4ce0b7f6bcc8e1013557984807b8661f66f6bf04d1fb1817d9223663"
      }
     },
     "m-night": {
      "video": {
-      "file": "media/smarch-m-night.2e261d2239.mp4",
-      "bytes": 1484539,
-      "sha256": "2e261d223908882d63da8b0e346dec2b14be5cb5262d722474a26a637c0763fb"
+      "file": "media/smarch-m-night.d85ab7fbf8.mp4",
+      "bytes": 1491154,
+      "sha256": "d85ab7fbf877750bab746c0b9a2f523d2c9e5e3398ad323ff6a6c0aa9213731e"
      },
      "poster": {
-      "file": "media/smarch-m-night.339254a441.jpg",
+      "file": "media/smarch-m-night.c97421bf03.jpg",
       "bytes": 32046,
-      "sha256": "339254a441c59105b266c5dbef65ac0bb61d179001d8f970b6b27e8155f0582c"
+      "sha256": "c97421bf0388921b3c898945febdb3f562025c3bf134bccd8fa0bddde629b9dd"
      }
     }
    }
@@ -1724,26 +1724,26 @@
     },
     "m-sage": {
      "video": {
-      "file": "media/march-m-sage.c91386ab6c.mp4",
-      "bytes": 1645040,
-      "sha256": "c91386ab6c1701762f52c7cabbcf3249ff51e2956638b841fda4dd94b1e828dd"
+      "file": "media/march-m-sage.a7cb3b3fe0.mp4",
+      "bytes": 1630551,
+      "sha256": "a7cb3b3fe06e408c17ef1311e27e1142c055a187172519992bab85ba65a36aa0"
      },
      "poster": {
-      "file": "media/march-m-sage.2c34b65bab.jpg",
+      "file": "media/march-m-sage.5dbda60fbc.jpg",
       "bytes": 35273,
-      "sha256": "2c34b65babc43fcd0c005091206b0b4457a228f795e6731fb4b7e1de56376c46"
+      "sha256": "5dbda60fbcc18fc8132935dde50700b89998dcad397eb1f7eb1ff0ac9b7f7546"
      }
     },
     "m-night": {
      "video": {
-      "file": "media/march-m-night.fb18783236.mp4",
-      "bytes": 1532591,
-      "sha256": "fb18783236c2dcccbea418e184cd79b0771dc6ae367dc6640aee8fa2603f4024"
+      "file": "media/march-m-night.d98761641c.mp4",
+      "bytes": 1516784,
+      "sha256": "d98761641c9cf9452a84e6e5e5fa11b8e4e6dbf283fa6d71b13319a74a3eacbe"
      },
      "poster": {
-      "file": "media/march-m-night.e1931036f5.jpg",
+      "file": "media/march-m-night.1f15d8b5ee.jpg",
       "bytes": 30583,
-      "sha256": "e1931036f5b3189040e2d0d34973bee7f8500fa857927559c776270190dd26dc"
+      "sha256": "1f15d8b5ee0f2e4f166486b51478fe65dac4bccae8e4ede1dbb1906e81813127"
      }
     }
    }
@@ -3100,26 +3100,26 @@
     },
     "m-sage": {
      "video": {
-      "file": "media/towel-m-sage.7ac05a0f82.mp4",
-      "bytes": 650522,
-      "sha256": "7ac05a0f8230908888c1fbbb02d206602f4b1ef41caacefaff740573d37d4be3"
+      "file": "media/towel-m-sage.f70b8692d2.mp4",
+      "bytes": 696848,
+      "sha256": "f70b8692d24ef1f83249527c405b287c3ab187d3e4fe9c1aca6ec6db81079b11"
      },
      "poster": {
-      "file": "media/towel-m-sage.376c9eb2a9.jpg",
-      "bytes": 24928,
-      "sha256": "376c9eb2a9bb0503883e1a0d89a1eb26b8a8f666a58b7f1edee77c50480e896d"
+      "file": "media/towel-m-sage.3e0804e855.jpg",
+      "bytes": 25628,
+      "sha256": "3e0804e8554dc0cada74ee867d61018de537ca703fd829ab1cd6def2aaa89e11"
      }
     },
     "m-night": {
      "video": {
-      "file": "media/towel-m-night.0f87b8d13e.mp4",
-      "bytes": 659802,
-      "sha256": "0f87b8d13e798bcd95f68515820dc85cb0640e0723e22b33c71b5e9e3ad9017d"
+      "file": "media/towel-m-night.e1b130a3b3.mp4",
+      "bytes": 677677,
+      "sha256": "e1b130a3b3b96cd2a0a72953c92c97f9908545d6a869060e54999dcb865ec994"
      },
      "poster": {
-      "file": "media/towel-m-night.90d46e8f7e.jpg",
-      "bytes": 23773,
-      "sha256": "90d46e8f7e58109fbc51346cc6c6c8666d9e8872d4f709578a002a9c3afefdf6"
+      "file": "media/towel-m-night.1605ae0020.jpg",
+      "bytes": 24006,
+      "sha256": "1605ae0020ca1cc8f9c050d4e434273197a25a4c97c83de845f2e876b168d8af"
      }
     }
    }
@@ -3933,26 +3933,26 @@
     },
     "m-sage": {
      "video": {
-      "file": "media/ltr-m-sage.2f9d05628f.mp4",
-      "bytes": 1792497,
-      "sha256": "2f9d05628fe6204ae232b95b7c638bbab861061468f4b7dd519bc1b4a377c6f2"
+      "file": "media/ltr-m-sage.750583815a.mp4",
+      "bytes": 1797540,
+      "sha256": "750583815ad8cbac41a9c1248c11ec97446110a69a01b76e03df1ba5a82f709d"
      },
      "poster": {
-      "file": "media/ltr-m-sage.5452ce9422.jpg",
+      "file": "media/ltr-m-sage.4b1513a677.jpg",
       "bytes": 41883,
-      "sha256": "5452ce94224faca86386c1b1edbeca20ee3c7e2f60f166c313d59dfac21d42d3"
+      "sha256": "4b1513a677005df913ea8a6ffcde6c5a910c30899644501bb7764d1fd0d3079e"
      }
     },
     "m-night": {
      "video": {
-      "file": "media/ltr-m-night.5ca79eecee.mp4",
-      "bytes": 1572940,
-      "sha256": "5ca79eecee3c3e3b86a8f10cf9fa582ffd8fa662d0e17277f3c67daca0884fc0"
+      "file": "media/ltr-m-night.984e00ab34.mp4",
+      "bytes": 1571359,
+      "sha256": "984e00ab34b346346e8c83894ffa3a0d3be17a58372c0d7c1e402bbee29cff9d"
      },
      "poster": {
-      "file": "media/ltr-m-night.6d2b53ab9b.jpg",
+      "file": "media/ltr-m-night.c056093179.jpg",
       "bytes": 34552,
-      "sha256": "6d2b53ab9bda1f40c74b57b3f2188da86fc58ecbbcb87c12124afd32d484cf97"
+      "sha256": "c056093179aa16245210f762c9f7d725ad993c8c2f470973e977282c1478be11"
      }
     }
    }
