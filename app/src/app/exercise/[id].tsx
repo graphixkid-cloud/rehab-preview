@@ -24,7 +24,7 @@ export default function ExerciseDetail() {
   return (
     <Screen>
       <Stack.Screen options={{ title: ex.name }} />
-      <Demo exercise={ex} height={wide ? undefined : 280} />
+      <Demo exercise={ex} side={mine?.side} height={wide ? undefined : 280} />
       <Title>{ex.name}</Title>
       {mine ? (
         <Card>

@@ -325,7 +325,7 @@ export default function Scan() {
         return (
           <Card key={e.key + change} style={change === 'removed' ? { opacity: 0.6 } : undefined}>
             <View style={styles.row}>
-              <Thumb exercise={ex} />
+              <Thumb exercise={ex} side={e.side} />
               <View style={{ flex: 1, gap: 4 }}>
                 <Body style={{ fontWeight: '600', textDecorationLine: change === 'removed' ? 'line-through' : 'none' }}>{ex?.name ?? e.sheetName}</Body>
                 <Body muted style={{ fontSize: 15 }}>

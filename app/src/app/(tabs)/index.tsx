@@ -65,7 +65,7 @@ export default function Today() {
         <Heading>{left > 0 ? `Exercises for session ${done + 1}` : 'Today’s exercises'}</Heading>
         {due.map((e) => (
           <Card key={e.key} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-            <Thumb exercise={lib?.[e.libraryId ?? '']} />
+            <Thumb exercise={lib?.[e.libraryId ?? '']} side={e.side} />
             <View style={{ flex: 1, gap: 2 }}>
               <Body style={{ fontWeight: '600' }}>{lib?.[e.libraryId ?? '']?.name ?? e.sheetName}</Body>
               <Body muted>{doseLabel(e) || e.doseAsWritten}</Body>

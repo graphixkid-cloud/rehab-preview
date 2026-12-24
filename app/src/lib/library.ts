@@ -47,9 +47,55 @@ export function useLibrary() {
   return lib;
 }
 
-export function demoFor(ex: LibraryExercise | undefined, dark: boolean, who: 'w' | 'm' = 'w') {
+// The side each demo was filmed on: the person's own left or right, checked frame by frame. When the plan names the other side,
+// the picture is mirrored. A demo that isn't here is never mirrored: it uses both sides, or doesn't show one side clearly.
+// Check this list again whenever a clip is replaced.
+type Filmed = 'left' | 'right';
+const FILMED: Record<string, Filmed | { w: Filmed; m: Filmed }> = {
+  'p-quad': 'right',
+  'p-heel': 'right',
+  'p-slr': { w: 'right', m: 'left' },
+  'p-saq': 'right',
+  'p-bend': 'right',
+  laq: 'right',
+  tke: 'right',
+  hcurl: 'left',
+  prone: 'right',
+  hams: 'right',
+  step: { w: 'left', m: 'right' },
+  kstretch: 'right',
+  abd: 'left',
+  clam: 'left',
+  habd: 'right',
+  slabd: 'right',
+  hext: 'left',
+  hflex: 'left',
+  quad: 'right',
+  ankle: 'right',
+  calf: 'right',
+  sls: 'right',
+  pend: 'left',
+  slide: 'right',
+  wwalk: 'right',
+  bir: 'left',
+  towel: 'right',
+  elbow: 'right',
+  isoflex: 'right',
+  isoabd: 'left',
+  iso: 'right',
+  cer: 'left',
+  sler: 'left',
+  grip: 'right',
+};
+
+export function demoFor(ex: LibraryExercise | undefined, dark: boolean, who: 'w' | 'm' = 'w', side?: string | null) {
   if (!ex) return null;
-  const m = ex.media[`${who}-${dark ? 'night' : 'sage'}`] ?? ex.media[`w-${dark ? 'night' : 'sage'}`] ?? ex.media['w-sage'];
+  const light = dark ? 'night' : 'sage';
+  const key = ([`${who}-${light}`, `w-${light}`, 'w-sage'] as const).find((k) => ex.media[k]);
+  const m = key && ex.media[key];
   if (!m) return null;
-  return { video: m.video ? CLIP_BASE + m.video.file : null, poster: CLIP_BASE + m.poster.file };
+  const filmed = FILMED[ex.id];
+  const shows = typeof filmed === 'object' ? filmed[key[0] as 'w' | 'm'] : filmed;
+  const mirrored = !!shows && (side === 'left' || side === 'right') && side !== shows;
+  return { video: m.video ? CLIP_BASE + m.video.file : null, poster: CLIP_BASE + m.poster.file, mirrored };
 }

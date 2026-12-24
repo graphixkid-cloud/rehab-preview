@@ -40,7 +40,7 @@ export default function MyPlan() {
         const card = (
           <Card>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-              <Thumb exercise={ex} size={96} />
+              <Thumb exercise={ex} side={e.side} size={96} />
               <Body style={{ fontWeight: '600', flex: 1 }}>{ex?.name ?? e.sheetName}</Body>
             </View>
             {ex && ex.name.toLowerCase() !== e.sheetName.toLowerCase() ? <Body muted>On your sheet: “{e.sheetName}”</Body> : null}

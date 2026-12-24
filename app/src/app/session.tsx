@@ -391,7 +391,7 @@ export default function SessionPlayer() {
           <View style={{ flexDirection: 'row', gap: space.xl }}>
             <View style={{ width: '55%', gap: space.md }}>
               {heading}
-              <Demo exercise={ex} height={demoH} holds={hasHold} />
+              <Demo exercise={ex} side={cur.side} height={demoH} holds={hasHold} />
             </View>
             <View style={{ flex: 1, gap: space.md }}>
               {cheer}
@@ -401,7 +401,7 @@ export default function SessionPlayer() {
         ) : (
           <>
             {heading}
-            <Demo exercise={ex} height={demoH} holds={hasHold} />
+            <Demo exercise={ex} side={cur.side} height={demoH} holds={hasHold} />
             {how}
           </>
         )}
@@ -496,12 +496,12 @@ export default function SessionPlayer() {
         {split ? (
           <View style={{ width: '55%', gap: space.md }}>
             <Title style={{ fontSize: snug ? 25 : 28 }}>{nameOf(cur, ex)}</Title>
-            <Demo exercise={ex} height={runDemoH(nameOf(cur, ex))} cue={cue} />
+            <Demo exercise={ex} side={cur.side} height={runDemoH(nameOf(cur, ex))} cue={cue} />
             {fromSheet}
           </View>
         ) : (
           <>
-            <Demo exercise={ex} height={runDemoH(nameOf(cur, ex))} cue={cue} />
+            <Demo exercise={ex} side={cur.side} height={runDemoH(nameOf(cur, ex))} cue={cue} />
             <Title style={{ fontSize: snug ? 25 : 28 }}>{nameOf(cur, ex)}</Title>
             {fromSheet}
           </>
