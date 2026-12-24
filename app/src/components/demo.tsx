@@ -38,9 +38,20 @@ function filmOf(id: string, duration: number): Film {
 // Clips with no single out-and-back: they loop, and a hold stops on this second.
 const LOOPS: Record<string, number> = { tandem: 0, shift: 0, ltr: 0, smarch: 0, march: 0, bike: 0, pend: 0 };
 const SQUEEZE = 1.2;
+// Each move ends this long before the count does: time to stop and get to the start of the next one.
+const SPARE = 0.3;
+// How long a jump gets to land before the clip plays, in ms.
+const LAND = 150;
 
-/** Points the player at the part of the clip for this cue. Returns the second to stop at, or null to leave it playing or still. */
-function aim(p: VideoPlayer, id: string, cue: Cue): number | null {
+// The second to stop at, where the next part starts, and what sets it going at the right speed.
+type Stop = { at: number; next: number; play: () => void };
+
+/**
+ * Points the player at the part of the clip for this cue. Returns the part to play, or null to leave it playing or still.
+ * It never jumps and plays at once: on an iPhone that can leave the picture frozen while the clip runs on, until the next jump.
+ * So the jump is made at the end of the part before, while the picture is still. When it can't be, `landing` says to wait before playing.
+ */
+function aim(p: VideoPlayer, id: string, cue: Cue): (Stop & { landing: boolean }) | null {
   const loops = id in LOOPS;
   const holding = cue.kind === 'hold' || cue.kind === 'squeeze';
   p.loop = cue.kind === 'loop' || loops;
@@ -51,52 +62,75 @@ function aim(p: VideoPlayer, id: string, cue: Cue): number | null {
   const film = filmOf(id, p.duration);
   if (cue.kind === 'hold' || cue.kind === 'still' || loops) {
     p.pause();
-    const at = loops ? LOOPS[id] : film.move[holding ? 1 : 0];
-    // Already there after the move: another jump would only flicker.
+    // Held where the way back starts: the same position, and the move before has already gone there.
+    const at = loops ? LOOPS[id] : holding ? film.back[0] : film.move[0];
     if (Math.abs(p.currentTime - at) > 0.1) p.currentTime = at;
     return null;
   }
   const [from, to] = cue.kind === 'back' ? film.back : film.move;
-  const seconds = cue.kind === 'squeeze' ? Math.min(SQUEEZE, cue.seconds / 2) : cue.seconds * 0.95;
+  const seconds = cue.kind === 'squeeze' ? Math.min(SQUEEZE, cue.seconds / 2) : cue.seconds - SPARE;
   const part = Math.min(1, cue.elapsed / seconds);
   const at = from + (to - from) * part;
-  // Jumping to where it already is, just as it starts, can leave the picture frozen while the clip runs on.
-  if (Math.abs(p.currentTime - at) > 0.05) p.currentTime = at;
-  p.playbackRate = (to - from) / seconds;
-  if (part === 1) {
-    p.pause();
-    return null;
-  }
-  if (cue.paused) p.pause();
-  else p.play();
-  return to;
+  const jump = Math.abs(p.currentTime - at) > 0.05;
+  const play = () => {
+    p.playbackRate = (to - from) / seconds;
+    p.play();
+  };
+  if (jump || part === 1 || cue.paused) p.pause();
+  if (jump) p.currentTime = at;
+  if (part === 1) return null;
+  return { at: to, next: cue.kind === 'back' ? film.move[0] : film.back[0], play, landing: jump };
+}
+
+/** The end of a part: stop, and while the picture is still, go to where the next one starts. */
+function settle(p: VideoPlayer, stop: Stop) {
+  p.pause();
+  if (Math.abs(stop.next - stop.at) > 0.05) p.currentTime = stop.next;
 }
 
 function useCue(player: VideoPlayer, id: string, cue: Cue) {
-  const stopAt = useRef<number | null>(null);
+  const stop = useRef<Stop | null>(null);
+  const landing = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [loaded, setLoaded] = useState<VideoPlayer | null>(null);
   const ready = loaded === player;
-  const start = useEffectEvent(() => {
-    if (player.status === 'readyToPlay') stopAt.current = aim(player, id, cue);
+  // Plays the current part, unless a jump is still landing: then its timer does.
+  const go = () => {
+    if (landing.current == null && !cue.paused) stop.current?.play();
+  };
+  const land = useEffectEvent(() => {
+    landing.current = undefined;
+    go();
   });
+  const start = useEffectEvent(() => {
+    clearTimeout(landing.current);
+    landing.current = undefined;
+    if (player.status !== 'readyToPlay') return;
+    const part = aim(player, id, cue);
+    stop.current = part;
+    if (part?.landing) landing.current = setTimeout(() => land(), LAND);
+    else go();
+  });
+  useEffect(() => () => clearTimeout(landing.current), [player]);
   useEventListener(player, 'statusChange', ({ status }) => {
     if (status === 'readyToPlay') setLoaded(player);
   });
   useEventListener(player, 'timeUpdate', ({ currentTime }) => {
     // Well past the stop is a late report from before the jump back to the start: stopping on it would freeze the next rep.
-    if (stopAt.current == null || currentTime < stopAt.current - 0.03 || currentTime > stopAt.current + 0.5) return;
-    stopAt.current = null;
-    player.pause();
+    const s = stop.current;
+    if (!s || currentTime < s.at - 0.03 || currentTime > s.at + 0.5) return;
+    stop.current = null;
+    settle(player, s);
   });
   // Something else stopped it mid-move (an interruption, a slow connection): carry on.
   useEventListener(player, 'playingChange', ({ isPlaying }) => {
-    if (!isPlaying && stopAt.current != null && !cue.paused) player.play();
+    if (!isPlaying) go();
   });
   // After the listeners: a clip that loaded before they were attached is caught here.
   useEffect(() => start(), [player, id, cue.key, ready]);
   const resume = useEffectEvent(() => {
     if (cue.paused) player.pause();
-    else if (stopAt.current != null || cue.kind === 'loop' || (id in LOOPS && cue.kind !== 'hold' && cue.kind !== 'squeeze')) player.play();
+    else if (stop.current) go();
+    else if (cue.kind === 'loop' || (id in LOOPS && cue.kind !== 'hold' && cue.kind !== 'squeeze')) player.play();
   });
   useEffect(() => resume(), [player, cue.paused]);
 }
