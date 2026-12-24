@@ -93,6 +93,9 @@ function useCue(player: VideoPlayer, id: string, cue: Cue) {
   const landing = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [loaded, setLoaded] = useState<VideoPlayer | null>(null);
   const ready = loaded === player;
+  // A step that began while the clip was loading: it starts, part way in, as soon as the clip is ready.
+  const missed = useRef(false);
+  const [retry, setRetry] = useState(0);
   // Plays the current part, unless a jump is still landing: then its timer does.
   const go = () => {
     if (landing.current == null && !cue.paused) stop.current?.play();
@@ -104,7 +107,8 @@ function useCue(player: VideoPlayer, id: string, cue: Cue) {
   const start = useEffectEvent(() => {
     clearTimeout(landing.current);
     landing.current = undefined;
-    if (player.status !== 'readyToPlay') return;
+    missed.current = player.status !== 'readyToPlay';
+    if (missed.current) return;
     const part = aim(player, id, cue);
     stop.current = part;
     if (part?.landing) landing.current = setTimeout(() => land(), LAND);
@@ -112,7 +116,9 @@ function useCue(player: VideoPlayer, id: string, cue: Cue) {
   });
   useEffect(() => () => clearTimeout(landing.current), [player]);
   useEventListener(player, 'statusChange', ({ status }) => {
-    if (status === 'readyToPlay') setLoaded(player);
+    if (status !== 'readyToPlay') return;
+    setLoaded(player);
+    if (missed.current) setRetry((n) => n + 1);
   });
   useEventListener(player, 'timeUpdate', ({ currentTime }) => {
     // Well past the stop is a late report from before the jump back to the start: stopping on it would freeze the next rep.
@@ -126,7 +132,7 @@ function useCue(player: VideoPlayer, id: string, cue: Cue) {
     if (!isPlaying) go();
   });
   // After the listeners: a clip that loaded before they were attached is caught here.
-  useEffect(() => start(), [player, id, cue.key, ready]);
+  useEffect(() => start(), [player, id, cue.key, ready, retry]);
   const resume = useEffectEvent(() => {
     if (cue.paused) player.pause();
     else if (stop.current) go();
