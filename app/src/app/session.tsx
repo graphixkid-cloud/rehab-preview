@@ -439,6 +439,8 @@ export default function SessionPlayer() {
       seconds: seg.dur,
       elapsed: Math.max(0, seg.dur - left),
       paused,
+      rep: seg.rep,
+      side: seg.side,
     };
     const word =
       seg.kind === 'ready'

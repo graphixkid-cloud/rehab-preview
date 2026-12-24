@@ -22,21 +22,27 @@ export type Cue = {
   seconds: number;
   elapsed: number;
   paused: boolean;
+  rep: number;
+  side: 1 | 2 | null;
 };
 
-// Which seconds of a clip show the move and the way back. Most run from rest to the working position in the middle, then back.
+// Which seconds of a clip show the move and the way back: from rest to the working position in the middle, then back.
 type Film = { move: [number, number]; back: [number, number] };
-function filmOf(id: string, duration: number): Film {
-  // Two squats in one clip: down with the second, up with the first, which joins up at both ends.
-  if (id === 'squat') return { move: [3, 4.7], back: [1.3, 3] };
+// These clips show two reps, one with each leg (or to each side).
+const PAIRS = new Set(['smarch', 'march', 'ltr']);
+function filmOf(id: string, duration: number, rep: number, side: 1 | 2 | null): Film {
   // Two lifts in one clip: out with the first, back with the second.
   if (id === 'hext') return { move: [0, 1.4], back: [2.95, duration - 0.1] };
-  const mid = id === 'abd' || id === 'er' ? 1.6 : duration / 2;
+  const length = PAIRS.has(id) ? duration / 2 : duration;
+  // One side at a time: that side's half for every rep. Otherwise the reps take turns.
+  const second = PAIRS.has(id) && (side ? side === 2 : rep > 0 && rep % 2 === 0);
+  const start = second ? length : 0;
+  const mid = start + length / 2;
   // Just short of the last frame: the player's own stop at the end can arrive late and freeze the next rep.
-  return { move: [0, mid], back: [mid, duration - 0.1] };
+  return { move: [start, mid], back: [mid, start + length - 0.1] };
 }
 // Clips with no single out-and-back: they loop, and a hold stops on this second.
-const LOOPS: Record<string, number> = { tandem: 0, shift: 0, ltr: 0, smarch: 0, march: 0, bike: 0, pend: 0 };
+const LOOPS: Record<string, number> = { tandem: 0, bike: 0, pend: 0 };
 const SQUEEZE = 1.2;
 // Each move ends this long before the count does: time to stop and get to the start of the next one.
 const SPARE = 0.3;
@@ -59,7 +65,7 @@ function aim(p: VideoPlayer, id: string, cue: Cue): (Stop & { landing: boolean }
     if (!cue.paused) p.play();
     return null;
   }
-  const film = filmOf(id, p.duration);
+  const film = filmOf(id, p.duration, cue.rep, cue.side);
   if (cue.kind === 'hold' || cue.kind === 'still' || loops) {
     p.pause();
     // Held where the way back starts: the same position, and the move before has already gone there.
@@ -79,7 +85,7 @@ function aim(p: VideoPlayer, id: string, cue: Cue): (Stop & { landing: boolean }
   if (jump || part === 1 || cue.paused) p.pause();
   if (jump) p.currentTime = at;
   if (part === 1) return null;
-  return { at: to, next: cue.kind === 'back' ? film.move[0] : film.back[0], play, landing: jump };
+  return { at: to, next: cue.kind === 'back' ? filmOf(id, p.duration, cue.rep + 1, cue.side).move[0] : film.back[0], play, landing: jump };
 }
 
 /** The end of a part: stop, and while the picture is still, go to where the next one starts. */
@@ -157,7 +163,8 @@ function usePreview(on: boolean): Cue {
     const id = setTimeout(() => setN((v) => v + 1), step.seconds * 1000);
     return () => clearTimeout(id);
   }, [on, n, step.seconds]);
-  return on ? { key: `p${n}`, ...step, elapsed: 0, paused: false } : { key: 'loop', kind: 'loop', seconds: 0, elapsed: 0, paused: false };
+  const base = { elapsed: 0, paused: false, rep: Math.floor(n / PREVIEW.length) + 1, side: null };
+  return on ? { key: `p${n}`, ...step, ...base } : { key: 'loop', kind: 'loop', seconds: 0, ...base };
 }
 
 export function Demo({ exercise, height: asked, cue, holds = false }: { exercise: LibraryExercise | undefined; height?: number; cue?: Cue; holds?: boolean }) {

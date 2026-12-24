@@ -26,6 +26,8 @@ export const VO: Record<string, [string, string]> = {
   elbow: ['Bend', 'Straighten'],
   bridge: ['Lift', 'Lower'],
   abd: ['Lift', 'Lower'],
+  smarch: ['Lift', 'Lower'],
+  march: ['Lift', 'Lower'],
   clam: ['Lift', 'Lower'],
   slabd: ['Lift', 'Lower'],
   heelr: ['Lift', 'Lower'],
@@ -39,7 +41,7 @@ export const VO: Record<string, [string, string]> = {
  */
 export const LIFT = new Set([
   ...Object.keys(VO).filter((id) => id !== 'p-quad'),
-  ...['hams', 'step', 'sts', 'habd', 'hext', 'press', 'strap', 'slide', 'pulley', 'wwalk', 'er', 'bir', 'rows', 'towel'],
+  ...['hams', 'step', 'sts', 'habd', 'hext', 'press', 'strap', 'slide', 'pulley', 'wwalk', 'er', 'bir', 'rows', 'towel', 'shift', 'ltr'],
 ]);
 
 export type Seg = {
