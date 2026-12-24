@@ -3,12 +3,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActionSheetIOS, Alert, Pressable, StyleSheet, Switch, View } from 'react-native';
 
+import { ChoiceSheet } from '@/components/choice-sheet';
 import { Body, Button, Card, Heading, Screen, Title } from '@/components/ui';
 import { useLibrary } from '@/lib/library';
 import { dueOn, sessionExercises, sessionsPerDay, type PlanExercise } from '@/lib/plan';
 import { cancelReminders, scheduleReminders, suggestedTimes } from '@/lib/reminders';
 import { useStore } from '@/lib/store';
-import { DEVICE, radius, space, usePalette } from '@/theme';
+import { ANDROID, DEVICE, DEVICE_NAME, radius, space, usePalette } from '@/theme';
 
 const CHOICES = ['6:00 am', '7:00 am', '8:00 am', '9:00 am', '10:30 am', '12:00 pm', '1:00 pm', '3:30 pm', '5:00 pm', '6:00 pm', '7:30 pm', '9:00 pm'];
 
@@ -32,17 +33,24 @@ export default function Day() {
   const [times, setTimes] = useState(prefs.times.length === n ? prefs.times : suggestedTimes(n));
   const [remind, setRemind] = useState(first ? true : prefs.reminders);
 
+  const [picking, setPicking] = useState<number | null>(null); // Android only
+
   function pick(k: number) {
+    if (ANDROID) return setPicking(k);
     ActionSheetIOS.showActionSheetWithOptions({ title: `Session ${k + 1}`, options: [...CHOICES, 'Cancel'], cancelButtonIndex: CHOICES.length }, (i) => {
-      if (i < CHOICES.length) setTimes((t) => t.map((x, j) => (j === k ? CHOICES[i] : x)));
+      if (i < CHOICES.length) setTime(k, i);
     });
+  }
+
+  function setTime(k: number, i: number) {
+    setTimes((t) => t.map((x, j) => (j === k ? CHOICES[i] : x)));
   }
 
   async function done() {
     let reminders = remind;
     if (remind && !(await scheduleReminders(times))) {
       reminders = false;
-      Alert.alert('Reminders are off', `To get reminders, allow notifications for MendPace in your ${DEVICE === 'iPad' ? 'iPad' : 'iPhone'} Settings.`);
+      Alert.alert('Reminders are off', `To get reminders, allow notifications for MendPace in your ${DEVICE_NAME} Settings.`);
     }
     if (!reminders) await cancelReminders();
     await setPrefs({ times, reminders, dayDone: true });
@@ -86,6 +94,19 @@ export default function Day() {
         </Card>
       ))}
       <Body muted>{remind ? `Next, your ${DEVICE} asks once to allow notifications. ` : ''}Times are a guide. A missed session isn’t counted against you.</Body>
+      {ANDROID ? (
+        <ChoiceSheet
+          title={`Session ${(picking ?? 0) + 1}`}
+          options={CHOICES}
+          selected={picking == null ? undefined : times[picking]}
+          visible={picking != null}
+          onClose={() => setPicking(null)}
+          onPick={(i) => {
+            if (picking != null) setTime(picking, i);
+            setPicking(null);
+          }}
+        />
+      ) : null}
     </Screen>
   );
 }

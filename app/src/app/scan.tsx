@@ -9,11 +9,12 @@ import { Thumb } from '@/components/demo';
 import { Reading } from '@/components/reading';
 import { Badge, Body, Bullet, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
 import { readSheet, type ApiError } from '@/lib/api';
+import { useBack } from '@/lib/back';
 import { useLibrary } from '@/lib/library';
 import { buildPlan, diffPlans, doseLabel, type Change, type SheetResult, type Side, isUnsure, isTwoSided, NOT_SURE } from '@/lib/plan';
 import { canScan, pickPhotos, scanPages, type Page } from '@/lib/scan';
 import { useStore } from '@/lib/store';
-import { DEVICE, radius, space, usePalette } from '@/theme';
+import { ANDROID, DEVICE, radius, space, usePalette } from '@/theme';
 
 const MAX_PAGES = 4;
 type Phase = 'start' | 'reading' | 'unreadable' | 'notplan' | 'question' | 'check';
@@ -57,13 +58,6 @@ export default function Scan() {
   const readId = useRef(0);
   const [opening, setOpening] = useState(!!go);
 
-  useEffect(() => {
-    if (started.current || !go) return;
-    started.current = true;
-    add(go);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [go]);
-
   async function add(source: 'scan' | 'photos', keep = pages) {
     try {
       const room = MAX_PAGES - keep.length;
@@ -75,10 +69,13 @@ export default function Scan() {
       if (!(await read(all))) setPages(keep);
     } catch {
       setOpening(false);
-      // E01: the camera is off for MendPace.
+      // E01: the camera is off for MendPace. On Android the scanner belongs to Google Play services and needs no camera
+      // permission; it fails when it can't be downloaded or the phone has too little memory.
       Alert.alert(
-        'The camera is off for MendPace',
-        'No problem. You can still bring in your plan from photos you already took. To scan instead, turn on the camera in Settings, then MendPace.',
+        ANDROID ? 'The scanner didn’t open' : 'The camera is off for MendPace',
+        ANDROID
+          ? 'No problem. Take a photo of each page with your camera app, then choose the photos here. Or check your connection and try the scanner again.'
+          : 'No problem. You can still bring in your plan from photos you already took. To scan instead, turn on the camera in Settings, then MendPace.',
         [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Choose photos', onPress: () => add('photos', keep) },
@@ -86,6 +83,13 @@ export default function Scan() {
       );
     }
   }
+
+  // Android's back button: to the question before, instead of losing the scan.
+  useBack(() => {
+    if (phase !== 'question' || q === 0) return false;
+    setQ(q - 1);
+    return true;
+  });
 
   async function read(all: Page[]): Promise<boolean> {
     setPhase('reading');
@@ -124,6 +128,14 @@ export default function Scan() {
       return false;
     }
   }
+
+  // Comes straight from the camera tips: open the scanner or the photos right away.
+  useEffect(() => {
+    if (started.current || !go) return;
+    started.current = true;
+    add(go);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [go]);
 
   async function save() {
     if (!result) return;

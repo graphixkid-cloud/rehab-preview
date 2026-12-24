@@ -8,10 +8,12 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
 
 import { Demo, type Cue } from '@/components/demo';
+import { SymbolView, type SFSymbol } from '@/components/symbol';
 import { Body, Bullet, Button, Card, Notice, Title, Text } from '@/components/ui';
+import { letSleep, stayAwake } from '@/lib/awake';
+import { useBack } from '@/lib/back';
 import { useLibrary, type LibraryExercise } from '@/lib/library';
 import { countsAloud, cueFor, ENCOURAGE, LIFT, segsOf, sessionMinutes, VO, type Seg } from '@/lib/pacing';
 import { doseLabel, dueOn, sessionExercises, sessionsPerDay, todayKey, type PlanExercise } from '@/lib/plan';
@@ -108,6 +110,14 @@ export default function SessionPlayer() {
     return () => hush();
   }, [prefs.voice]);
   useEffect(() => release, []);
+
+  // Android: the count goes on with the phone locked. Asked for again at each exercise, see lib/awake.ts.
+  const exercising = phase === 'prep' || phase === 'run';
+  useEffect(() => {
+    if (exercising) stayAwake();
+    else letSleep();
+  }, [exercising, i]);
+  useEffect(() => letSleep, []);
 
   useEffect(() => {
     if (!undo) return;
@@ -239,6 +249,12 @@ export default function SessionPlayer() {
       },
     ]);
   }
+
+  // Android's back button does the same as the X: it asks first when there is something to lose.
+  useBack(() => {
+    close();
+    return true;
+  });
 
   async function finish() {
     setUndo(null);

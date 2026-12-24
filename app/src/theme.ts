@@ -54,7 +54,11 @@ export const radius = { sm: 10, md: 16, lg: 24, pill: 999 };
 export const COLUMN = 680;
 
 /** What to call this device in the app's text. */
-export const DEVICE = Platform.OS === 'ios' && Platform.isPad ? 'iPad' : 'phone';
+export const ANDROID = Platform.OS === 'android';
+const androidTablet = ANDROID && Math.min(Dimensions.get('screen').width, Dimensions.get('screen').height) >= 600;
+export const DEVICE = Platform.OS === 'ios' && Platform.isPad ? 'iPad' : androidTablet ? 'tablet' : 'phone';
+/** The device's own name, for "in your iPhone Settings". */
+export const DEVICE_NAME = ANDROID ? DEVICE : DEVICE === 'iPad' ? 'iPad' : 'iPhone';
 
 /**
  * Layout facts for responsive screens: tablet = iPad-sized window, split = wide enough for side-by-side panes,

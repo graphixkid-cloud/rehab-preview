@@ -4,6 +4,7 @@
 // iPhone's voice. A new line always cuts off the one before it.
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import * as Speech from 'expo-speech';
+import { Platform } from 'react-native';
 
 import { CLIPS } from './voice-clips';
 
@@ -82,10 +83,13 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // Left alone, iOS reads British English in a man's voice; the coach is a woman. Closest first.
 const WOMEN = ['Kate', 'Serena', 'Stephanie', 'Martha', 'Karen', 'Moira', 'Tessa', 'Samantha'];
+// Google's British women's voices, the ones on the phone first. Android gives codes, not names.
+const ANDROID_WOMEN = ['en-gb-x-gbc-local', 'en-gb-x-gba-local', 'en-gb-x-gbg-local', 'en-gb-x-gbc-network', 'en-gb-x-gba-network'];
 let phoneVoice: Promise<string | undefined> | null = null;
 function findPhoneVoice() {
   phoneVoice ??= Speech.getAvailableVoicesAsync()
     .then((all) => {
+      if (Platform.OS === 'android') return ANDROID_WOMEN.find((id) => all.some((x) => x.identifier === id));
       for (const name of WOMEN) {
         const v = all.find((x) => x.language.startsWith('en') && x.name.split(' ')[0] === name);
         if (v) return v.identifier;

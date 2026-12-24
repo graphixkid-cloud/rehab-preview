@@ -1,15 +1,15 @@
 // Welcome, from the test build (Rick, 22 Dec): photo, three steps, Get started. No account needed; scanning comes next.
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { Alert, ScrollView, StyleSheet, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { SymbolView, type SFSymbol } from '@/components/symbol';
 import { Body, Button, Text } from '@/components/ui';
 import { startSession } from '@/lib/api';
 import { useStore } from '@/lib/store';
-import { COLUMN, space, useLayout, usePalette } from '@/theme';
+import { ANDROID, COLUMN, space, useLayout, usePalette } from '@/theme';
 
 const STEPS: [SFSymbol, string, string][] = [
   ['camera', 'Bring in your plan', 'Take a photo of the sheet your PT gave you.'],
@@ -39,6 +39,7 @@ export default function Welcome() {
       await signIn({ token: devToken, expiresAt: Math.floor(Date.now() / 1000) + 30 * 86400, userId: 'dev', name: 'Rick', kind: 'dev' });
       return Alert.alert('Signed in (test)', 'Plans aren’t backed up online in this test build yet, so scan your sheet to continue.');
     }
+    if (ANDROID) return Alert.alert('Not in this test build', 'Signing in on Android comes later. Tap Get started to scan your sheet.');
     try {
       const cred = await AppleAuthentication.signInAsync({ requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME] });
       if (!cred.identityToken) return;

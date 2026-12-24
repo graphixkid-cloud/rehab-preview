@@ -1,0 +1,73 @@
+package app.mendpace.sessionawake
+
+import android.content.Context
+import android.content.Intent
+import android.os.PowerManager
+import androidx.core.content.ContextCompat
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.ReactContext
+import com.facebook.react.jstasks.HeadlessJsTaskConfig
+import com.facebook.react.jstasks.HeadlessJsTaskContext
+import expo.modules.kotlin.exception.Exceptions
+import expo.modules.kotlin.functions.Queues
+import expo.modules.kotlin.modules.Module
+import expo.modules.kotlin.modules.ModuleDefinition
+
+// Longest the CPU is kept on without another start(). The app calls start() again for every exercise.
+private const val WAKE_LIMIT_MS = 45 * 60 * 1000L
+
+/**
+ * Keeps a session counting out loud while the phone is locked or another app is open. Android needs three things for it:
+ * a foreground service (or the app is frozen), a wake lock (or the CPU sleeps between two spoken lines), and a running
+ * headless task (or React Native stops every JS timer as soon as the screen is off).
+ */
+class SessionAwakeModule : Module() {
+  private var taskId: Int? = null
+  private var wakeLock: PowerManager.WakeLock? = null
+
+  private val reactContext: ReactContext
+    get() = appContext.reactContext as? ReactContext ?: throw Exceptions.ReactContextLost()
+
+  override fun definition() = ModuleDefinition {
+    Name("SessionAwake")
+
+    AsyncFunction("start") { title: String, text: String ->
+      val context = reactContext
+      holdCpu(context)
+      if (taskId == null) {
+        // Only from the foreground: Android refuses to start a foreground service from the background.
+        val intent = Intent(context, SessionAwakeService::class.java)
+          .putExtra(SessionAwakeService.TITLE, title)
+          .putExtra(SessionAwakeService.TEXT, text)
+        ContextCompat.startForegroundService(context, intent)
+        taskId = HeadlessJsTaskContext.getInstance(context)
+          .startTask(HeadlessJsTaskConfig("MendPaceSession", Arguments.createMap(), 0, true))
+      }
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("stop") {
+      release()
+    }.runOnQueue(Queues.MAIN)
+
+    OnDestroy {
+      wakeLock?.takeIf { it.isHeld }?.release()
+      appContext.reactContext?.let { it.stopService(Intent(it, SessionAwakeService::class.java)) }
+    }
+  }
+
+  private fun holdCpu(context: Context) {
+    val lock = wakeLock ?: (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
+      .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MendPace:session")
+      .apply { setReferenceCounted(false) }
+      .also { wakeLock = it }
+    lock.acquire(WAKE_LIMIT_MS)
+  }
+
+  private fun release() {
+    wakeLock?.takeIf { it.isHeld }?.release()
+    val context = reactContext
+    context.stopService(Intent(context, SessionAwakeService::class.java))
+    taskId?.let { HeadlessJsTaskContext.getInstance(context).finishTask(it) }
+    taskId = null
+  }
+}

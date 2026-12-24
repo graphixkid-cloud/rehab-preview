@@ -13,25 +13,32 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { COLUMN, radius, space, usePalette, type Palette } from '@/theme';
+import { SymbolView, type SFSymbol } from '@/components/symbol';
+import { ANDROID, COLUMN, radius, space, usePalette, type Palette } from '@/theme';
 
-export function Screen({ children, footer, tabs }: { children: ReactNode; footer?: ReactNode; tabs?: boolean }) {
+/** `bare`: a screen with no header above it. The iPhone moves the content below the status bar by itself; Android doesn't. */
+export function Screen({ children, footer, tabs, bare = tabs }: { children: ReactNode; footer?: ReactNode; tabs?: boolean; bare?: boolean }) {
   const c = usePalette();
   const insets = useSafeAreaInsets();
+  // Android draws the app behind the status bar and the navigation buttons, and leaves the space for them to us.
+  // On a tab, the tab bar already sits above the navigation buttons.
+  const android = ANDROID ? { paddingTop: space.md + (bare ? insets.top : 0), paddingBottom: space.xl + (tabs || footer ? 0 : insets.bottom) } : null;
   return (
-    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={insets.top + 44} style={{ flex: 1, backgroundColor: c.canvas }}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      keyboardVerticalOffset={ANDROID ? (bare ? 0 : insets.top + 56) : insets.top + 44}
+      style={{ flex: 1, backgroundColor: c.canvas }}>
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
-        contentContainerStyle={[styles.screen, tabs && { paddingBottom: 120 }]}>
+        contentContainerStyle={[styles.screen, tabs && { paddingBottom: 120 }, android]}>
         {children}
       </ScrollView>
       {footer ? (
-        <View style={[styles.footer, { borderColor: c.border, backgroundColor: c.canvas }]}>
+        <View style={[styles.footer, { borderColor: c.border, backgroundColor: c.canvas }, ANDROID && { paddingBottom: insets.bottom + space.md }]}>
           <View style={styles.footerInner}>{footer}</View>
         </View>
       ) : null}

@@ -1,4 +1,4 @@
-# MendPace iPhone app (Expo SDK 58)
+# MendPace app for iPhone and Android (Expo SDK 58)
 
 The paying-customer flow for the TestFlight test:
 
@@ -25,3 +25,25 @@ npx expo run:ios --device   # a plugged-in iPhone
 ```
 
 Optional `.env.local` (not committed): `EXPO_PUBLIC_API_BASE`, `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_CLIP_BASE`.
+
+## Android
+
+The same code builds the Android app (package `app.mendpace.patient`). `android/` is generated, so don't edit it: change
+`app.json`, a plugin in `plugins/`, or the local module in `modules/`.
+
+```sh
+npx expo run:android            # needs Android Studio with an emulator running, or a plugged-in phone
+npx expo prebuild -p android    # then open app/android in Android Studio
+cd android && ./gradlew :app:assembleRelease   # an installable APK in app/build/outputs/apk/release
+```
+
+What Android does differently:
+
+- **Icons** go through `src/components/symbol.tsx`, which pairs each SF Symbol with a Material icon.
+- **Back button**: `src/lib/back.ts`. In a session it asks before ending, like the X.
+- **Voice with the phone locked**: `modules/session-awake` runs a foreground service with a quiet notification, because
+  Android otherwise stops the count when the screen goes off. The iPhone uses its background audio mode instead.
+- **Scanner**: Google's document scanner, from Play services. Without it the app offers photos.
+- **Sign-in** isn't built (it needs Google sign-in on the server). The button is there and says so.
+- **Purchases** run in test mode until `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` is set.
+- Google Play needs MendPace's own Terms of Use; the paywall leaves the link out until they exist.

@@ -7,7 +7,7 @@ import { Badge, Body, Bullet, Button, Notice, Screen, Title } from '@/components
 import { scheduleTrialReminder } from '@/lib/reminders';
 import { buy, loadProducts, restore, testMode, type Product } from '@/lib/purchases';
 import { useStore } from '@/lib/store';
-import { DEVICE, radius, space, usePalette } from '@/theme';
+import { ANDROID, DEVICE, DEVICE_NAME, radius, space, usePalette } from '@/theme';
 
 export default function Paywall() {
   const { then } = useLocalSearchParams<{ then?: string }>();
@@ -48,6 +48,7 @@ export default function Paywall() {
     const trial = started.p.trialDays ?? 0;
     return (
       <Screen
+        bare
         footer={
           <Button
             title={then === 'session' ? 'Start session 2' : 'Done'}
@@ -79,6 +80,7 @@ export default function Paywall() {
 
   return (
     <Screen
+      bare
       footer={
         <>
           <Button
@@ -136,15 +138,19 @@ export default function Paywall() {
         Not now keeps your plan and history on this {DEVICE}. Only guided sessions pause.
       </Body>
       {testMode ? (
-        <Notice title="Test build">This purchase is pretend. No money moves and nothing is sent to Apple.</Notice>
+        <Notice title="Test build">This purchase is pretend. No money moves and nothing is sent to {ANDROID ? 'Google' : 'Apple'}.</Notice>
       ) : (
         <Body muted style={{ fontSize: 13 }}>
-          Payment is charged to your Apple ID. The monthly plan renews unless you cancel at least 24 hours before the period ends, in your{' '}
-          {DEVICE === 'iPad' ? 'iPad' : 'iPhone'}’s Settings.
+          {ANDROID
+            ? 'Payment is charged to your Google Play account. The monthly plan renews unless you cancel before the period ends, in Google Play under Subscriptions.'
+            : `Payment is charged to your Apple ID. The monthly plan renews unless you cancel at least 24 hours before the period ends, in your ${DEVICE_NAME}’s Settings.`}
         </Body>
       )}
       <View style={{ flexDirection: 'row', gap: space.md }}>
-        <Button title="Terms of Use" kind="plain" onPress={() => Linking.openURL('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/')} />
+        {/* Apple's standard terms only cover the App Store. Google Play needs MendPace's own, not written yet. */}
+        {ANDROID ? null : (
+          <Button title="Terms of Use" kind="plain" onPress={() => Linking.openURL('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/')} />
+        )}
         <Button title="Privacy" kind="plain" onPress={() => Linking.openURL('https://mendpace.com/privacy')} />
       </View>
     </Screen>

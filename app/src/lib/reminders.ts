@@ -1,9 +1,27 @@
 // Daily session reminders at the patient's chosen times. Local notifications only; nothing leaves the phone.
 import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
 });
+
+// Android: every notification belongs to a channel, which the patient sees in the phone's settings. No sound, like the
+// iPhone. The channel has to exist before Android will ask for permission.
+const CHANNEL = 'reminders';
+const onChannel = Platform.OS === 'android' ? { channelId: CHANNEL } : null;
+async function askPermission() {
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync(CHANNEL, {
+      name: 'Session reminders',
+      // eslint-disable-next-line import/namespace -- it is exported; the rule can't read the compiled enum
+      importance: Notifications.AndroidImportance.DEFAULT,
+      sound: null,
+      enableVibrate: false,
+    });
+  }
+  return Notifications.requestPermissionsAsync();
+}
 
 /** "8:00 am" -> { hour: 8, minute: 0 } */
 export function parseTime(t: string) {
@@ -23,7 +41,7 @@ export async function cancelReminders(all = false) {
 
 /** Returns false when the patient said no to notifications. */
 export async function scheduleReminders(times: string[]): Promise<boolean> {
-  const perm = await Notifications.requestPermissionsAsync();
+  const perm = await askPermission();
   if (!perm.granted) return false;
   await cancelReminders();
   for (const [i, t] of times.entries()) {
@@ -31,7 +49,7 @@ export async function scheduleReminders(times: string[]): Promise<boolean> {
     if (!at) continue;
     await Notifications.scheduleNotificationAsync({
       content: { title: `Session ${i + 1} of ${times.length}`, body: 'Your exercises are ready when you are.' },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, ...at },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, ...at, ...onChannel },
     });
   }
   return true;
@@ -49,14 +67,14 @@ export function suggestedTimes(n: number): string[] {
 
 /** One reminder 2 days before a free trial ends, as the paywall promises. Kept apart from the daily reminders. */
 export async function scheduleTrialReminder(startedAt: number, trialDays: number, price: string): Promise<boolean> {
-  const perm = await Notifications.requestPermissionsAsync();
+  const perm = await askPermission();
   if (!perm.granted) return false;
   const at = new Date(startedAt + Math.max(1, trialDays - 2) * 86400000);
   at.setHours(10, 0, 0, 0);
   await Notifications.scheduleNotificationAsync({
     identifier: 'trial-ending',
     content: { title: 'Your free week ends in 2 days', body: `Then ${price}. Keep going, or cancel any time in Settings.` },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, ...onChannel },
   });
   return true;
 }
