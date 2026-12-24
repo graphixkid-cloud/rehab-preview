@@ -10,13 +10,15 @@
     "ios": {
       "icon": {
         "light": "./assets/images/icon.png",
-        "dark": "./assets/images/icon-dark.png"
+        "dark": "./assets/images/icon.png"
       },
       "bundleIdentifier": "app.mendpace.patient",
-      "buildNumber": "2",
+      "buildNumber": "3",
+      "appleTeamId": "CD4L974GMZ",
       "usesAppleSignIn": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "UIStatusBarStyle": "UIStatusBarStyleLightContent",
         "UISupportedInterfaceOrientations~ipad": [
           "UIInterfaceOrientationPortrait",
           "UIInterfaceOrientationPortraitUpsideDown",
@@ -45,6 +47,13 @@
           "dark": {
             "backgroundColor": "#3C6351",
             "image": "./assets/images/splash-icon.png"
+          },
+          "ios": {
+            "image": "./assets/images/launch-mark.png",
+            "imageWidth": 214,
+            "dark": {
+              "image": "./assets/images/launch-mark.png"
+            }
           }
         }
       ],
@@ -68,7 +77,8 @@
         }
       ],
       "expo-audio",
-      "./plugins/no-push.js"
+      "./plugins/no-push.js",
+      "./plugins/light-launch-status-bar.js"
     ],
     "experiments": {
       "typedRoutes": true,
