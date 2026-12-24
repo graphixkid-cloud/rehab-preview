@@ -3,8 +3,18 @@
 // (That one needs an image, or Expo makes it white: tools/build_launch.py makes a transparent one.)
 import { useEffect, useEffectEvent, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { Easing, ReduceMotion, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  ReduceMotion,
+  useAnimatedProps,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { scheduleOnRN } from 'react-native-worklets';
 
 const GREEN = '#3C6351';
 // The mark sits in a 104 pt box at the top of the 213 pt stack (104 + 20 + 46 + 20 + 23), drawn here in a box as wide as it is high.
@@ -59,23 +69,34 @@ export function Launch({ go, onStart, onLeave, onEnd }: { go: boolean; onStart: 
   const play = useEffectEvent(() => {
     onStart(still);
     // One clock for everything. Reduce Motion is handled below: the finished mark and words are there from the start and only fade.
-    t.set(withTiming(END, { duration: END, easing: Easing.linear, reduceMotion: ReduceMotion.Never }));
+    // It also says when it is over: it can start a little late, and a timer would then cut the last fade short.
+    t.set(
+      withTiming(END, { duration: END, easing: Easing.linear, reduceMotion: ReduceMotion.Never }, () => {
+        'worklet';
+        scheduleOnRN(onEnd);
+      }),
+    );
   });
-  const leave = useEffectEvent(onLeave);
+  useAnimatedReaction(
+    () => t.get() >= LEAVE + 80,
+    (leaving, before) => {
+      if (leaving && !before) scheduleOnRN(onLeave);
+    },
+  );
   const end = useEffectEvent(onEnd);
   useEffect(() => {
     if (!go) return;
-    let timers: ReturnType<typeof setTimeout>[] = [];
+    let rescue: ReturnType<typeof setTimeout>;
     // Two frames for the screen underneath to be drawn, so the animation doesn't start with a stutter.
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
         play();
-        timers = [setTimeout(() => leave(), LEAVE + 80), setTimeout(() => end(), END + 60)];
+        rescue = setTimeout(() => end(), END + 2000); // never leave the app covered
       });
     });
     return () => {
       cancelAnimationFrame(frame);
-      timers.forEach(clearTimeout);
+      clearTimeout(rescue);
     };
   }, [go]);
 
