@@ -40,6 +40,7 @@ export default function Share() {
         value={email}
         onChangeText={setEmail}
         placeholder="Your PT’s email"
+        accessibilityLabel="Your PT’s email"
         placeholderTextColor={c.text2}
         keyboardType="email-address"
         autoCapitalize="none"

@@ -191,7 +191,7 @@ export function Demo({ exercise, side, height: asked, cue, holds = false }: Demo
   const unchecked = exercise?.review.status !== 'approved';
   return (
     <View style={{ gap: 6 }}>
-      <View style={[styles.box, size, { backgroundColor: c.surfaceAlt }]}>
+      <View accessible accessibilityRole="image" accessibilityLabel={`Demo: ${exercise?.name}`} style={[styles.box, size, { backgroundColor: c.surfaceAlt }]}>
         {src.video ? (
           <View style={[StyleSheet.absoluteFill, src.mirrored && styles.mirrored]}>
             {/* Shows until the first video frame is ready, so the demo doesn't blink off between screens. */}
@@ -214,8 +214,9 @@ const styles = StyleSheet.create({
   thumb: { borderRadius: radius.sm, overflow: 'hidden', borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
 });
 
-/** Small still of an exercise for lists, in the picture's own 4:3 shape: a square cut heads and feet off. Exercises not in the library get a plain placeholder. */
 type ThumbProps = { exercise: LibraryExercise | undefined; side?: string | null; size?: number; who?: 'w' | 'm' };
+
+/** Small still of an exercise for lists, in the picture's own 4:3 shape: a square cut heads and feet off. Exercises not in the library get a plain placeholder. */
 export function Thumb({ exercise, side, size = 84, who }: ThumbProps) {
   const dark = useColorScheme() === 'dark';
   const c = usePalette();
