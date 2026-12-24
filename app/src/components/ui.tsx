@@ -117,7 +117,12 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           {icon ? <SymbolView name={icon} size={20} tintColor={fg} /> : null}
-          <Text maxFontSizeMultiplier={1.3} numberOfLines={1} adjustsFontSizeToFit style={[styles.buttonText, { color: fg }]}>
+          {/* Android shrinks text that already fits and leaves it off-centre, so there a long title wraps instead. */}
+          <Text
+            maxFontSizeMultiplier={1.3}
+            numberOfLines={ANDROID ? 2 : 1}
+            adjustsFontSizeToFit={!ANDROID}
+            style={[styles.buttonText, { color: fg }, ANDROID && { textAlign: 'center', flexShrink: 1 }]}>
             {title}
           </Text>
         </View>
