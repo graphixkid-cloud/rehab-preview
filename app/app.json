@@ -49,10 +49,9 @@
             "image": "./assets/images/splash-icon.png"
           },
           "ios": {
-            "image": "./assets/images/launch-mark.png",
-            "imageWidth": 214,
+            "image": "./assets/images/launch-empty.png",
             "dark": {
-              "image": "./assets/images/launch-mark.png"
+              "image": "./assets/images/launch-empty.png"
             }
           }
         }

@@ -34,7 +34,7 @@ function Routes() {
   );
 }
 
-/** The animation starts on the same frame, so the swap can't be seen. With Reduce Motion the ring is already whole, so cross-fade to it. */
+/** Both are plain green, so the swap can't be seen. With Reduce Motion the finished mark is already there, so cross-fade to it. */
 function hideStatic(still: boolean) {
   if (still) SplashScreen.setOptions({ fade: true, duration: 300 });
   SplashScreen.hide();
