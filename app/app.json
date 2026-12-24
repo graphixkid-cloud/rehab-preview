@@ -13,6 +13,7 @@
         "dark": "./assets/images/icon-dark.png"
       },
       "bundleIdentifier": "app.mendpace.patient",
+      "buildNumber": "2",
       "usesAppleSignIn": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
