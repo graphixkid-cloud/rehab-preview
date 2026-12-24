@@ -18,9 +18,29 @@ export const VO: Record<string, [string, string]> = {
   'p-slr': ['Lift', 'Lower'],
   'p-saq': ['Straighten', 'Lower'],
   'p-bend': ['Bend', 'Release'],
+  laq: ['Straighten', 'Lower'],
+  tke: ['Straighten', 'Relax'],
+  hcurl: ['Bend', 'Lower'],
+  prone: ['Bend', 'Lower'],
+  squat: ['Bend', 'Straighten'],
+  elbow: ['Bend', 'Straighten'],
+  bridge: ['Lift', 'Lower'],
+  abd: ['Lift', 'Lower'],
+  clam: ['Lift', 'Lower'],
+  slabd: ['Lift', 'Lower'],
+  heelr: ['Lift', 'Lower'],
+  sheel: ['Lift', 'Lower'],
+  cane: ['Lift', 'Lower'],
+  wand: ['Lift', 'Lower'],
 };
-/** These move into position, hold, then come back: the move, hold and return are timed separately. */
-export const LIFT = new Set(['p-slr', 'p-saq', 'p-bend']);
+/**
+ * These move into position, hold, then come back: the move, hold and return are timed separately, so the hold's count
+ * starts when the demo is in position. In the others the hold is the whole exercise (a quad set, pressing into a wall).
+ */
+export const LIFT = new Set([
+  ...Object.keys(VO).filter((id) => id !== 'p-quad'),
+  ...['hams', 'step', 'sts', 'habd', 'hext', 'press', 'strap', 'slide', 'pulley', 'wwalk', 'er', 'bir', 'rows', 'towel'],
+]);
 
 export type Seg = {
   kind: 'ready' | 'act' | 'hold' | 'ret' | 'rest' | 'switch' | 'timed' | 'free';
@@ -70,19 +90,21 @@ function repDone(seg: Seg) {
 /** What the voice says when a segment starts. Counting during holds and the get-ready countdown happens per second. */
 export function cueFor(seg: Seg, libraryId: string | null, hasHold: boolean): string[] {
   const vo = libraryId ? VO[libraryId] : undefined;
+  const lift = !!libraryId && LIFT.has(libraryId);
   const last = seg.rep === seg.reps && seg.set === seg.sets && seg.reps > 1 ? 'Last one.' : null;
   switch (seg.kind) {
     case 'ready':
       return [String(seg.dur)];
     case 'act':
-      if (hasHold) return [vo?.[0] ?? 'Hold'];
+      // No word for the move: say the rep number, and "Hold" comes when the demo is in position.
+      if (hasHold) return [vo?.[0] ?? (lift ? (last ?? String(seg.rep)) : 'Hold')];
       // "Last one." takes the number's place: there isn't time for both.
       return [last, vo?.[0], last ? null : String(seg.rep)].filter(Boolean) as string[];
     case 'hold':
       return ['Hold'];
     case 'ret':
       // The hold's countdown leaves no room for the rep number, so it's said on the way back.
-      if (hasHold) return [vo?.[1] ?? 'Relax', repDone(seg)].filter(Boolean) as string[];
+      if (hasHold) return [vo?.[1] ?? 'Relax', lift && !vo ? null : repDone(seg)].filter(Boolean) as string[];
       return vo ? [vo[1]] : [];
     case 'rest':
       return ['Rest'];

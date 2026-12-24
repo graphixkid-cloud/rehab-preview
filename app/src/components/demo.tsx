@@ -29,12 +29,14 @@ type Film = { move: [number, number]; back: [number, number] };
 function filmOf(id: string, duration: number): Film {
   // Two squats in one clip: down with the second, up with the first, which joins up at both ends.
   if (id === 'squat') return { move: [3, 4.7], back: [1.3, 3] };
+  // Two lifts in one clip: out with the first, back with the second.
+  if (id === 'hext') return { move: [0, 1.4], back: [2.95, duration - 0.1] };
   const mid = id === 'abd' || id === 'er' ? 1.6 : duration / 2;
   // Just short of the last frame: the player's own stop at the end can arrive late and freeze the next rep.
   return { move: [0, mid], back: [mid, duration - 0.1] };
 }
 // Clips with no single out-and-back: they loop, and a hold stops on this second.
-const LOOPS: Record<string, number> = { hext: 1.6, tandem: 0, shift: 0, ltr: 0, smarch: 0, march: 0, bike: 0, pend: 0 };
+const LOOPS: Record<string, number> = { tandem: 0, shift: 0, ltr: 0, smarch: 0, march: 0, bike: 0, pend: 0 };
 const SQUEEZE = 1.2;
 
 /** Points the player at the part of the clip for this cue. Returns the second to stop at, or null to leave it playing or still. */
