@@ -1,6 +1,6 @@
 // "Settle": the launch animation (ends on Figma S01 · Splash, 16:47). The dot rises, two hands travel round the ring and meet,
 // drawing the white arc behind them, then fade into the finished mark. It starts on plain green, the same as the static launch screen.
-// (That one needs an image, launch-empty.png, which is transparent: without one Expo makes the screen white.)
+// (That one needs an image, or Expo makes it white: tools/build_launch.py makes a transparent one.)
 import { useEffect, useEffectEvent, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -14,7 +14,7 @@ const CY = 52.5;
 const R = 35.75;
 const SWEEP = 1.775; // 101.7°
 const LEAVE = 1910; // the screen underneath starts to show
-const END = 2240;
+const END = 2130;
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -70,7 +70,7 @@ export function Launch({ go, onStart, onLeave, onEnd }: { go: boolean; onStart: 
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
         play();
-        timers = [setTimeout(() => leave(), LEAVE + 120), setTimeout(() => end(), END + 60)];
+        timers = [setTimeout(() => leave(), LEAVE + 80), setTimeout(() => end(), END + 60)];
       });
     });
     return () => {
