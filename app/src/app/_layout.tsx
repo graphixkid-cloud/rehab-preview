@@ -7,9 +7,9 @@ import {
   useFonts,
 } from '@expo-google-fonts/hanken-grotesk';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
-import { LogBox, useColorScheme } from 'react-native';
+import { LogBox, useColorScheme, View } from 'react-native';
 
+import { Launch, useLaunch } from '@/components/launch';
 import { StoreProvider, useStore } from '@/lib/store';
 import { usePalette } from '@/theme';
 
@@ -25,13 +25,28 @@ function Routes() {
   const [fonts, fontError] = useFonts({ HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold, HankenGrotesk_700Bold });
   const ready = stored && (fonts || !!fontError);
   const c = usePalette();
-  useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
-  }, [ready]);
-  if (!ready) return null;
+  const launch = useLaunch();
+  return (
+    <View style={{ flex: 1, backgroundColor: launch.phase === 'gone' ? c.canvas : '#3C6351' }}>
+      {ready ? <Screens overGreen={launch.phase === 'cover'} /> : null}
+      {launch.phase === 'gone' ? null : <Launch go={ready} onStart={hideStatic} onLeave={launch.leave} onEnd={launch.end} />}
+    </View>
+  );
+}
+
+/** Both are plain green, so the swap can't be seen. With Reduce Motion the finished mark is already there, so cross-fade to it. */
+function hideStatic(still: boolean) {
+  if (still) SplashScreen.setOptions({ fade: true, duration: 300 });
+  SplashScreen.hide();
+}
+
+function Screens({ overGreen }: { overGreen: boolean }) {
+  const c = usePalette();
   return (
     <Stack
       screenOptions={{
+        // White clock and battery while the green launch screen covers the app.
+        statusBarStyle: overGreen ? 'light' : 'auto',
         headerTintColor: c.accent,
         headerBackButtonDisplayMode: 'minimal',
         headerShadowVisible: false,

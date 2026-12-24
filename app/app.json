@@ -10,13 +10,15 @@
     "ios": {
       "icon": {
         "light": "./assets/images/icon.png",
-        "dark": "./assets/images/icon-dark.png"
+        "dark": "./assets/images/icon.png"
       },
       "bundleIdentifier": "app.mendpace.patient",
-      "buildNumber": "2",
+      "buildNumber": "3",
+      "appleTeamId": "CD4L974GMZ",
       "usesAppleSignIn": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "UIStatusBarStyle": "UIStatusBarStyleLightContent",
         "UISupportedInterfaceOrientations~ipad": [
           "UIInterfaceOrientationPortrait",
           "UIInterfaceOrientationPortraitUpsideDown",
@@ -54,12 +56,16 @@
             "backgroundColor": "#3C6351",
             "image": "./assets/images/splash-icon.png"
           },
-          "android": {
-            "image": "./assets/images/splash-icon-android.png",
-            "imageWidth": 120,
+          "ios": {
+            "image": "./assets/images/launch-empty.png",
             "dark": {
-              "backgroundColor": "#3C6351",
-              "image": "./assets/images/splash-icon-android.png"
+              "image": "./assets/images/launch-empty.png"
+            }
+          },
+          "android": {
+            "image": "./assets/images/launch-empty.png",
+            "dark": {
+              "image": "./assets/images/launch-empty.png"
             }
           }
         }
@@ -96,7 +102,8 @@
           "icon": "./assets/images/notification-icon.png",
           "color": "#3C6351"
         }
-      ]
+      ],
+      "./plugins/light-launch-status-bar.js"
     ],
     "experiments": {
       "typedRoutes": true,
