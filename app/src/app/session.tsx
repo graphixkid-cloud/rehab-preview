@@ -20,7 +20,7 @@ import { doseLabel, dueOn, sessionExercises, sessionsPerDay, todayKey, type Plan
 import { forSide, prepLines } from '@/lib/spoken';
 import { sessionsToday, useStore } from '@/lib/store';
 import { hush, preload, release, say, setVoiceOn, warmUp } from '@/lib/voice';
-import { COLUMN, DEVICE, radius, space, useLayout, usePalette } from '@/theme';
+import { ANDROID, COLUMN, DEVICE, radius, space, useLayout, usePalette } from '@/theme';
 
 const PAIN_STOP = 7;
 
@@ -430,8 +430,9 @@ export default function SessionPlayer() {
           <Button title="Skip exercise" kind="secondary" style={{ paddingHorizontal: 20 }} onPress={skip} />
         </View>
         <View style={styles.row}>
-          <Button title="Replay instructions" icon="speaker.wave.2" kind="plain" style={{ flex: 1 }} onPress={() => say(prepLines(cur, ex, null))} />
-          {i > 0 ? <Button title="Previous exercise" icon="arrow.counterclockwise" kind="plain" style={{ flex: 1 }} onPress={() => prep(i - 1, null)} /> : null}
+          {/* Side by side the long names don't fit on a small Android phone, and Android can't shrink them neatly. */}
+          <Button title={ANDROID && i > 0 ? 'Replay' : 'Replay instructions'} icon="speaker.wave.2" kind="plain" style={{ flex: 1 }} onPress={() => say(prepLines(cur, ex, null))} />
+          {i > 0 ? <Button title={ANDROID ? 'Previous' : 'Previous exercise'} icon="arrow.counterclockwise" kind="plain" style={{ flex: 1 }} onPress={() => prep(i - 1, null)} /> : null}
         </View>
       </>
     );
@@ -650,7 +651,7 @@ export default function SessionPlayer() {
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas }}>
       <View
-        style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom + space.sm, maxWidth: split && inPlayer ? 1100 : COLUMN + 2 * space.md }]}>
+        style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom + (ANDROID ? space.md : space.sm), maxWidth: split && inPlayer ? 1100 : COLUMN + 2 * space.md }]}>
         <View style={styles.top}>
           {/* On iPad this is as wide as the two buttons on the right, so the count sits in the centre. In a window the arrow moves clear of the window buttons. */}
           <View style={windowed ? { width: 96, alignItems: 'flex-end' } : { width: wide ? 88 : 44 }}>
@@ -746,7 +747,7 @@ function Section({ label, children }: { label: string; children: React.ReactNode
 
 function Ring({ frac, size, color, track, children }: { frac: number; size: number; color: string; track: string; children: React.ReactNode }) {
   const stroke = 12;
-  const r = (size - stroke) / 2;
+  const r = (size - stroke) / 2 - 0.5; // half a point spare, or Android shaves the edge flat
   const len = 2 * Math.PI * r;
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>

@@ -71,7 +71,7 @@ export default function Day() {
             <Body style={{ fontWeight: '600' }}>Remind me</Body>
             <Body muted>A quiet notification at each time.</Body>
           </View>
-          <Switch value={remind} onValueChange={setRemind} trackColor={{ true: c.accent }} accessibilityLabel="Remind me" />
+          <Switch value={remind} onValueChange={setRemind} trackColor={{ true: c.accent }} thumbColor={ANDROID ? '#fff' : undefined} accessibilityLabel="Remind me" />
         </View>
       </Card>
       {times.map((t, k) => (

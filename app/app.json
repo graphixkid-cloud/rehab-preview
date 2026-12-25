@@ -103,6 +103,7 @@
           "color": "#3C6351"
         }
       ],
+      "./plugins/android-accent.js",
       "./plugins/light-launch-status-bar.js"
     ],
     "experiments": {

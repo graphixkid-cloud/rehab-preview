@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import type { ReactNode } from 'react';
+import { Children, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -24,12 +24,14 @@ export function Screen({ children, footer, tabs, bare = tabs }: { children: Reac
   const insets = useSafeAreaInsets();
   // Android draws the app behind the status bar and the navigation buttons, and leaves the space for them to us.
   // On a tab, the tab bar already sits above the navigation buttons.
-  const android = ANDROID ? { paddingTop: space.md + (bare ? insets.top : 0), paddingBottom: space.xl + (tabs || footer ? 0 : insets.bottom) } : null;
+  const android = ANDROID ? { paddingTop: space.md, paddingBottom: space.xl + (tabs || footer ? 0 : insets.bottom) } : null;
   return (
     <KeyboardAvoidingView
       behavior="padding"
       keyboardVerticalOffset={ANDROID ? (bare ? 0 : insets.top + 56) : insets.top + 44}
       style={{ flex: 1, backgroundColor: c.canvas }}>
+      {/* A fixed strip, so what scrolls doesn't run under the clock. */}
+      {ANDROID && bare ? <View style={{ height: insets.top }} /> : null}
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
@@ -153,10 +155,12 @@ export function Badge({ label, kind = 'info' }: { label: string; kind?: Tone }) 
 export function Notice({ title, children, kind = 'info' }: { title: string; children?: ReactNode; kind?: Tone }) {
   const c = usePalette();
   const [bg, fg] = tone(c, kind);
+  // "Until the {store} plans" arrives as several pieces of text, not one.
+  const text = Children.toArray(children).every((x) => typeof x === 'string' || typeof x === 'number');
   return (
     <View style={[styles.notice, { backgroundColor: bg }]}>
       <Text style={[styles.noticeTitle, { color: fg }]}>{title}</Text>
-      {typeof children === 'string' ? <Text style={[styles.body, { color: c.text }]}>{children}</Text> : children}
+      {children && text ? <Text style={[styles.body, { color: c.text }]}>{children}</Text> : children}
     </View>
   );
 }
