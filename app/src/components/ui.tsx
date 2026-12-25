@@ -107,7 +107,7 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
-      accessibilityState={{ disabled: disabled || busy, busy }}
+      accessibilityState={{ disabled: !!(disabled || busy), busy: !!busy }}
       disabled={disabled || busy}
       onPress={() => {
         Haptics.selectionAsync();
