@@ -1,9 +1,0 @@
-app.mendpace.sessionawake.session-awake-pngs-0 /home/user/rehab-preview/app/modules/session-awake/android/build/generated/res/pngs/release
-app.mendpace.sessionawake.session-awake-updated_navigation_xml-1 /home/user/rehab-preview/app/modules/session-awake/android/build/generated/updated_navigation_xml/release
-app.mendpace.sessionawake.session-awake-mergeReleaseResources-2 /home/user/rehab-preview/app/modules/session-awake/android/build/intermediates/incremental/release/mergeReleaseResources/merged.dir
-app.mendpace.sessionawake.session-awake-mergeReleaseResources-3 /home/user/rehab-preview/app/modules/session-awake/android/build/intermediates/incremental/release/mergeReleaseResources/stripped.dir
-app.mendpace.sessionawake.session-awake-release-4 /home/user/rehab-preview/app/modules/session-awake/android/build/intermediates/merged_res/release/mergeReleaseResources
-app.mendpace.sessionawake.session-awake-release-5 /home/user/rehab-preview/app/modules/session-awake/android/build/intermediates/packaged_res/release/packageReleaseResources
-app.mendpace.sessionawake.session-awake-main-6 /home/user/rehab-preview/app/modules/session-awake/android/src/main/res
-app.mendpace.sessionawake.session-awake-release-7 /home/user/rehab-preview/app/modules/session-awake/android/src/release/res
-gradleHome-0 /root/.gradle
