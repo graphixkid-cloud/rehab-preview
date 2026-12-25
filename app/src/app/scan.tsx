@@ -67,8 +67,16 @@ export default function Scan() {
       const all = [...keep, ...more];
       setPages(all);
       if (!(await read(all))) setPages(keep);
-    } catch {
+    } catch (e) {
       setOpening(false);
+      console.warn(`Couldn't get pages from ${source}:`, e);
+      if (source === 'photos' || !canScan()) {
+        Alert.alert('We couldn’t open that photo', 'Try again, or choose a different photo.', [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Choose photos', onPress: () => add('photos', keep) },
+        ]);
+        return;
+      }
       // E01: the camera is off for MendPace. On Android the scanner belongs to Google Play services and needs no camera
       // permission; it fails when it can't be downloaded or the phone has too little memory.
       Alert.alert(
@@ -170,7 +178,7 @@ export default function Scan() {
     return (
       <Screen>
         <Title>Scan your sheet</Title>
-        <Body muted>Lay each page flat in good light. The camera finds the edges for you.</Body>
+        <Body muted>{canScan() ? 'Lay each page flat in good light. The camera finds the edges for you.' : 'Choose a clear photo of each page, taken in good light.'}</Body>
         {canScan() ? <Button title="Scan with camera" onPress={() => add('scan')} /> : null}
         <Button title="Choose photos I already took" kind={canScan() ? 'secondary' : 'primary'} onPress={() => add('photos')} />
       </Screen>
