@@ -55,7 +55,7 @@ function player(key: string) {
   }
   // By default expo-audio ends the audio session 100 ms after every clip. That cut the iPhone's voice off half a second
   // into whatever came next, and made music jump up and down between counts. release() ends it with the session.
-  if (!p) p = createAudioPlayer(CLIPS[key].file, { keepAudioSessionActive: true });
+  if (!p) p = createAudioPlayer(CLIPS[key].file, { keepAudioSessionActive: true, ...(ANDROID && { updateInterval: 60_000 }) }); // nothing here listens for updates
   players.delete(key);
   players.set(key, p);
   if (players.size > MAX_LOADED) {
@@ -66,9 +66,14 @@ function player(key: string) {
   return p;
 }
 
+// On Android each call to a player waits for the main thread, so there only the one that is talking is stopped.
+let talking: AudioPlayer | null = null;
+
 export function hush() {
   token++;
-  for (const p of players.values()) p.pause();
+  if (ANDROID) talking?.pause();
+  else for (const p of players.values()) p.pause();
+  talking = null;
   Speech.stop();
 }
 
@@ -145,6 +150,7 @@ export async function say(what: string | (string | false | null | undefined)[], 
       await p.seekTo(0);
       if (mine !== token) return;
       p.play();
+      talking = p;
       await wait(CLIPS[key].secs * 1000 + (opts.gap ?? 120));
     } else {
       const voice = await findPhoneVoice();
