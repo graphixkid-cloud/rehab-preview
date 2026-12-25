@@ -55,6 +55,32 @@ export async function scheduleReminders(times: string[]): Promise<boolean> {
   return true;
 }
 
+/**
+ * Android forgets an app's alarms when the app is force stopped, which some phones also do to save battery. The list of
+ * reminders survives, so set each one again when the app opens. It also moves them to the right hour after travel.
+ */
+export async function restoreReminders() {
+  if (Platform.OS !== 'android') return;
+  for (const { identifier, content, trigger } of await Notifications.getAllScheduledNotificationsAsync()) {
+    const { title, body } = content;
+    if (trigger && 'type' in trigger && trigger.type === 'daily') {
+      const { hour, minute } = trigger;
+      await Notifications.scheduleNotificationAsync({
+        identifier,
+        content: { title, body },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute, ...onChannel },
+      });
+    } else if (trigger && 'type' in trigger && trigger.type === 'date') {
+      const { value } = trigger as unknown as { value: number }; // what Android gives back; the library's types miss it
+      await Notifications.scheduleNotificationAsync({
+        identifier,
+        content: { title, body },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: value, ...onChannel },
+      });
+    }
+  }
+}
+
 const SLOT_TIMES = ['8:00 am', '10:30 am', '1:00 pm', '3:30 pm', '6:00 pm', '8:00 pm'];
 
 /** Suggested times spread over the day, as in the test build. */
