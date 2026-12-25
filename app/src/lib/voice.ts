@@ -145,9 +145,15 @@ export async function say(what: string | (string | false | null | undefined)[], 
     const key = recorded ? keys[n] : undefined;
     if (key) {
       const p = player(key);
+      // Android says a clip that has played to its end isn't loaded until it's rewound, so waiting first lost every second
+      // use of it. Paused before that, because rewinding a finished clip there also starts it.
+      if (ANDROID) {
+        p.pause();
+        await p.seekTo(0);
+      }
       // A clip still loading would start late and talk over the next one.
       for (let ms = 0; !p.isLoaded && ms < 1000; ms += 20) await wait(20);
-      await p.seekTo(0);
+      if (!ANDROID) await p.seekTo(0);
       if (mine !== token) return;
       p.play();
       talking = p;
