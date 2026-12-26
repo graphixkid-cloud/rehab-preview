@@ -64,7 +64,7 @@ export default function Today() {
       ) : null}
       <View style={{ gap: space.sm }}>
         <Heading>{left > 0 ? `Exercises for session ${done + 1}` : 'Today’s exercises'}</Heading>
-        {due.map((e) => (
+        {(left > 0 ? next : due).map((e) => (
           <Card key={e.key} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
             <Thumb exercise={lib?.[e.libraryId ?? '']} side={e.side} />
             <View style={{ flex: 1, gap: 2 }}>
