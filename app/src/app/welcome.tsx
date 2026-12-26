@@ -93,7 +93,7 @@ export default function Welcome() {
               maxWidth: COLUMN,
               alignSelf: 'center',
             }}>
-            <Text maxFontSizeMultiplier={1.1} style={[styles.h1, { color: c.text }]}>
+            <Text accessibilityRole="header" maxFontSizeMultiplier={1.1} style={[styles.h1, { color: c.text }]}>
               Your PT’s exercise plan, turned into guided sessions
             </Text>
             <View style={{ gap: space.md }}>

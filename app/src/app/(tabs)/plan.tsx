@@ -3,9 +3,10 @@ import { Link, router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { Thumb } from '@/components/demo';
-import { Badge, Body, Button, Card, Heading, Notice, Screen, Title, Bullet } from '@/components/ui';
+import { Badge, Body, Button, Card, Notice, Screen, Title, Bullet } from '@/components/ui';
 import { useLibrary } from '@/lib/library';
 import { doseLabel } from '@/lib/plan';
+import { doseAloud } from '@/lib/spoken';
 import { useStore } from '@/lib/store';
 import { space } from '@/theme';
 
@@ -40,19 +41,25 @@ export default function MyPlan() {
         const card = (
           <Card>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-              <Thumb exercise={ex} size={96} />
+              <Thumb exercise={ex} side={e.side} size={96} />
               <Body style={{ fontWeight: '600', flex: 1 }}>{ex?.name ?? e.sheetName}</Body>
             </View>
             {ex && ex.name.toLowerCase() !== e.sheetName.toLowerCase() ? <Body muted>On your sheet: “{e.sheetName}”</Body> : null}
-            <Body>{doseLabel(e) || e.doseAsWritten}</Body>
-            {when ? <Body muted>{when}</Body> : null}
+            <Body aloud={doseAloud(doseLabel(e) || e.doseAsWritten)}>{doseLabel(e) || e.doseAsWritten}</Body>
+            {when ? (
+              <Body muted aloud={doseAloud(when)}>
+                {when}
+              </Body>
+            ) : null}
             {e.notes ? <Body muted>{e.notes}</Body> : null}
             {!ex ? <Badge label="Not in our demo library yet. Follow your sheet." kind="warn" /> : null}
           </Card>
         );
         return ex ? (
           <Link key={e.key} href={{ pathname: '/exercise/[id]', params: { id: ex.id } }} asChild>
-            <Pressable>{card}</Pressable>
+            <Pressable accessibilityRole="button" accessibilityHint="Shows the demo and the steps">
+              {card}
+            </Pressable>
           </Link>
         ) : (
           <View key={e.key}>{card}</View>
@@ -79,7 +86,7 @@ export default function MyPlan() {
           ))}
         </Notice>
       ) : null}
-      <Heading style={{ marginTop: space.sm }}> </Heading>
+      <View style={{ height: space.lg }} />
     </Screen>
   );
 }

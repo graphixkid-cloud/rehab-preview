@@ -5,19 +5,19 @@ import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View, ScrollView } from 'react-native';
+import { AccessibilityInfo, Alert, Pressable, StyleSheet, View, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
 import { Demo, type Cue } from '@/components/demo';
 import { SymbolView, type SFSymbol } from '@/components/symbol';
-import { Body, Bullet, Button, Card, Notice, Title, Text } from '@/components/ui';
+import { Body, Bullet, Button, Card, Notice, Title, Text, useAnnounce } from '@/components/ui';
 import { letSleep, stayAwake } from '@/lib/awake';
 import { useBack } from '@/lib/back';
 import { useLibrary, type LibraryExercise } from '@/lib/library';
 import { countsAloud, cueFor, ENCOURAGE, LIFT, segsOf, sessionMinutes, VO, type Seg } from '@/lib/pacing';
 import { doseLabel, dueOn, sessionExercises, sessionsPerDay, todayKey, type PlanExercise } from '@/lib/plan';
-import { forSide, prepLines } from '@/lib/spoken';
+import { doseAloud, forSide, prepLines } from '@/lib/spoken';
 import { sessionsToday, useStore } from '@/lib/store';
 import { hush, preload, release, say, setVoiceOn, warmUp } from '@/lib/voice';
 import { ANDROID, COLUMN, DEVICE, radius, space, useLayout, usePalette } from '@/theme';
@@ -31,7 +31,7 @@ function PainScale({ value, onPick }: { value: number | null; onPick(n: number):
   const c = usePalette();
   const { tablet } = useLayout();
   return (
-    <View style={[styles.scale, tablet && { maxWidth: 11 * 44 + 10 * 6 }]}>
+    <View accessibilityRole="radiogroup" style={[styles.scale, tablet && { maxWidth: 11 * 44 + 10 * 6 }]}>
       {Array.from({ length: 11 }, (_, n) => (
         <Pressable
           key={n}
@@ -121,9 +121,19 @@ export default function SessionPlayer() {
 
   useEffect(() => {
     if (!undo) return;
-    const id = setTimeout(() => setUndo(null), 5000);
-    return () => clearTimeout(id);
+    let id: ReturnType<typeof setTimeout> | undefined;
+    let gone = false;
+    // Longer with VoiceOver: finding the button takes a few swipes.
+    AccessibilityInfo.isScreenReaderEnabled().then((on) => {
+      if (!gone) id = setTimeout(() => setUndo(null), on ? 20000 : 5000);
+    });
+    return () => {
+      gone = true;
+      clearTimeout(id);
+    };
   }, [undo]);
+  const skippedOne = undo ? list[undo.i] : undefined;
+  useAnnounce(skippedOne ? `${nameOf(skippedOne, lib?.[skippedOne.libraryId ?? ''])} skipped. The Undo button is above the main buttons.` : null);
 
   const cur = list[i];
   const ex = cur ? forSide(lib?.[cur.libraryId ?? ''], cur.side) : undefined;
@@ -364,7 +374,9 @@ export default function SessionPlayer() {
           {i === 0 ? 'First exercise' : 'Next exercise'}
         </Body>
         <Title style={{ fontSize: 28 }}>{nameOf(cur, ex)}</Title>
-        <Body style={{ fontWeight: '600', color: c.accent }}>{doseLabel(cur) || cur.doseAsWritten}</Body>
+        <Body aloud={doseAloud(doseLabel(cur) || cur.doseAsWritten)} style={{ fontWeight: '600', color: c.accent }}>
+          {doseLabel(cur) || cur.doseAsWritten}
+        </Body>
         {cur.reps == null && cur.doseAsWritten && doseLabel(cur) ? <Body muted>On your sheet: “{cur.doseAsWritten}”</Body> : null}
       </View>
     );
@@ -407,7 +419,7 @@ export default function SessionPlayer() {
           <View style={{ flexDirection: 'row', gap: space.xl }}>
             <View style={{ width: '55%', gap: space.md }}>
               {heading}
-              <Demo exercise={ex} height={demoH} holds={hasHold} />
+              <Demo exercise={ex} side={cur.side} height={demoH} holds={hasHold} />
             </View>
             <View style={{ flex: 1, gap: space.md }}>
               {cheer}
@@ -417,7 +429,7 @@ export default function SessionPlayer() {
         ) : (
           <>
             {heading}
-            <Demo exercise={ex} height={demoH} holds={hasHold} />
+            <Demo exercise={ex} side={cur.side} height={demoH} holds={hasHold} />
             {how}
           </>
         )}
@@ -497,6 +509,14 @@ export default function SessionPlayer() {
     const timeLeft = seg.kind === 'timed' ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : String(left);
     // With no demo to follow, the sheet's own words stay on screen during the exercise.
     const fromSheet = !ex && cur.notes ? <Body>{cur.notes}</Body> : null;
+    // One thing for VoiceOver to read, instead of a number, a word and a line.
+    const secs = (n: number) => `${n} ${n === 1 ? 'second' : 'seconds'}`;
+    const mins = Math.floor(left / 60);
+    const timeAloud = mins ? `${mins} ${mins === 1 ? 'minute' : 'minutes'}${left % 60 ? ` ${secs(left % 60)}` : ''}` : secs(left);
+    const countAloud =
+      seg.kind === 'free'
+        ? `${word}: ${doseAloud(cur.doseAsWritten)}`
+        : [paused ? 'Paused' : word, sub.replaceAll(' · ', ', '), `${timeAloud} left`].filter(Boolean).join('. ');
     const frac = seg.dur ? 1 - left / seg.dur : 0;
     const calm = seg.kind === 'rest' || seg.kind === 'ready' || seg.kind === 'switch';
     body = (
@@ -513,17 +533,21 @@ export default function SessionPlayer() {
         {split ? (
           <View style={{ width: '55%', gap: space.md }}>
             <Title style={{ fontSize: snug ? 25 : 28 }}>{nameOf(cur, ex)}</Title>
-            <Demo exercise={ex} height={runDemoH(nameOf(cur, ex))} cue={cue} />
+            <Demo exercise={ex} side={cur.side} height={runDemoH(nameOf(cur, ex))} cue={cue} />
             {fromSheet}
           </View>
         ) : (
           <>
-            <Demo exercise={ex} height={runDemoH(nameOf(cur, ex))} cue={cue} />
+            <Demo exercise={ex} side={cur.side} height={runDemoH(nameOf(cur, ex))} cue={cue} />
             <Title style={{ fontSize: snug ? 25 : 28 }}>{nameOf(cur, ex)}</Title>
             {fromSheet}
           </>
         )}
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }} accessibilityLiveRegion="polite">
+        <View
+          accessible
+          accessibilityLabel={countAloud}
+          accessibilityLiveRegion="polite"
+          style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
           {seg.kind === 'free' ? null : (
             <Ring frac={frac} size={ringSize} color={calm ? c.accent : c.text} track={c.surfaceAlt}>
               <Text
@@ -586,7 +610,7 @@ export default function SessionPlayer() {
         <Body muted>Same scale as before: 0 is no pain, 10 is the worst you can imagine.</Body>
         <PainScale value={painAfter} onPick={setPainAfter} />
         {painAfter != null && painAfter >= PAIN_STOP ? (
-          <Notice title="Let your PT know" kind="bad">
+          <Notice announce title="Let your PT know" kind="bad">
             {`Pain at ${painAfter} out of 10 after exercising is more than expected. Rest, and tell your physical therapist before your next session.`}
           </Notice>
         ) : null}
@@ -657,7 +681,7 @@ export default function SessionPlayer() {
           <View style={windowed ? { width: 96, alignItems: 'flex-end' } : { width: wide ? 88 : 44 }}>
             {inPlayer && i > 0 ? <IconButton icon="chevron.left" label="Back to the previous exercise" onPress={() => prep(i - 1, null)} /> : null}
           </View>
-          <Body muted style={{ fontWeight: '600' }}>
+          <Body muted aloud={inPlayer ? `Exercise ${i + 1} of ${list.length}` : undefined} style={{ fontWeight: '600' }}>
             {inPlayer ? `${i + 1} of ${list.length}` : ''}
           </Body>
           <View style={{ flexDirection: 'row' }}>
@@ -739,7 +763,9 @@ function Section({ label, children }: { label: string; children: React.ReactNode
   const c = usePalette();
   return (
     <View style={{ gap: 4 }}>
-      <Text style={{ fontSize: 13, fontWeight: '600', letterSpacing: 0.8, color: c.text2 }}>{label}</Text>
+      <Text accessibilityRole="header" accessibilityLabel={label.toLowerCase()} style={{ fontSize: 13, fontWeight: '600', letterSpacing: 0.8, color: c.text2 }}>
+        {label}
+      </Text>
       {children}
     </View>
   );

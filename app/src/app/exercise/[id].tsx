@@ -4,7 +4,7 @@ import { Demo } from '@/components/demo';
 import { Body, Bullet, Card, Heading, Screen, Title } from '@/components/ui';
 import { useLibrary } from '@/lib/library';
 import { doseLabel } from '@/lib/plan';
-import { forSide } from '@/lib/spoken';
+import { doseAloud, forSide } from '@/lib/spoken';
 import { useStore } from '@/lib/store';
 import { useLayout } from '@/theme';
 
@@ -24,12 +24,12 @@ export default function ExerciseDetail() {
   return (
     <Screen>
       <Stack.Screen options={{ title: ex.name }} />
-      <Demo exercise={ex} height={wide ? undefined : 280} />
+      <Demo exercise={ex} side={mine?.side} height={wide ? undefined : 280} />
       <Title>{ex.name}</Title>
       {mine ? (
         <Card>
           <Heading>Your dose</Heading>
-          <Body>{doseLabel(mine) || mine.doseAsWritten}</Body>
+          <Body aloud={doseAloud(doseLabel(mine) || mine.doseAsWritten)}>{doseLabel(mine) || mine.doseAsWritten}</Body>
           <Body muted>As written: {mine.doseAsWritten}</Body>
         </Card>
       ) : null}

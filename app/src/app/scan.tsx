@@ -13,6 +13,7 @@ import { useBack } from '@/lib/back';
 import { useLibrary } from '@/lib/library';
 import { buildPlan, diffPlans, doseLabel, type Change, type SheetResult, type Side, isUnsure, isTwoSided, NOT_SURE } from '@/lib/plan';
 import { canScan, pickPhotos, scanPages, type Page } from '@/lib/scan';
+import { doseAloud } from '@/lib/spoken';
 import { useStore } from '@/lib/store';
 import { ANDROID, DEVICE, radius, space, usePalette } from '@/theme';
 
@@ -321,7 +322,7 @@ export default function Scan() {
               Some exercises don’t say. The others say this side, so it’s picked. Change it if that’s wrong.
             </Body>
           ) : null}
-          <View style={styles.chips}>
+          <View style={styles.chips} accessibilityRole="radiogroup">
             {(['left', 'right', 'both'] as Side[]).map((s) => {
               const on = sidePick === s;
               return (
@@ -342,19 +343,20 @@ export default function Scan() {
       {rows.map(({ exercise: e, change }) => {
         const ex = lib?.[e.libraryId ?? ''];
         const known = !!ex;
+        const dose = [
+          doseLabel(e) || e.doseAsWritten,
+          e.timesPerDay ? (e.timesPerDay === 1 ? 'once a day' : e.timesPerDay === 2 ? 'twice a day' : `${e.timesPerDay} times a day`) : null,
+        ]
+          .filter(Boolean)
+          .join(' · ');
         return (
           <Card key={e.key + change} style={change === 'removed' ? { opacity: 0.6 } : undefined}>
             <View style={styles.row}>
-              <Thumb exercise={ex} />
+              <Thumb exercise={ex} side={e.side} />
               <View style={{ flex: 1, gap: 4 }}>
                 <Body style={{ fontWeight: '600', textDecorationLine: change === 'removed' ? 'line-through' : 'none' }}>{ex?.name ?? e.sheetName}</Body>
-                <Body muted style={{ fontSize: 15 }}>
-                  {[
-                    doseLabel(e) || e.doseAsWritten,
-                    e.timesPerDay ? (e.timesPerDay === 1 ? 'once a day' : e.timesPerDay === 2 ? 'twice a day' : `${e.timesPerDay} times a day`) : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
+                <Body muted aloud={doseAloud(dose).replace(' · ', ', ')} style={{ fontSize: 15 }}>
+                  {dose}
                 </Body>
                 {plan ? <Badge label={CHANGE[change].label} kind={CHANGE[change].kind} /> : null}
                 {!known && change !== 'removed' ? <Badge label="Ask your PT · no film yet" kind="warn" /> : null}

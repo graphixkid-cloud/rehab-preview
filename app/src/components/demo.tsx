@@ -167,7 +167,10 @@ function usePreview(on: boolean): Cue {
   return on ? { key: `p${n}`, ...step, ...base } : { key: 'loop', kind: 'loop', seconds: 0, ...base };
 }
 
-export function Demo({ exercise, height: asked, cue, holds = false }: { exercise: LibraryExercise | undefined; height?: number; cue?: Cue; holds?: boolean }) {
+type DemoProps = { exercise: LibraryExercise | undefined; side?: string | null; height?: number; cue?: Cue; holds?: boolean };
+
+/** `side` is the plan's: the demo is mirrored when it was filmed on the other one. */
+export function Demo({ exercise, side, height: asked, cue, holds = false }: DemoProps) {
   const { wide } = useLayout();
   const height = asked ?? (wide ? 510 : 240);
   // Demos are 4:3, and the box keeps that shape so nobody's head or feet are cropped.
@@ -175,7 +178,7 @@ export function Demo({ exercise, height: asked, cue, holds = false }: { exercise
   const dark = useColorScheme() === 'dark';
   const c = usePalette();
   const who = useStore().prefs.demonstrator;
-  const src = STORE_BUILD && exercise?.review.status !== 'approved' ? undefined : demoFor(exercise, dark, who);
+  const src = STORE_BUILD && exercise?.review.status !== 'approved' ? undefined : demoFor(exercise, dark, who, side);
   const player = useVideoPlayer(src?.video ? { uri: src.video, useCaching: true } : null, (p) => {
     p.muted = true;
     p.timeUpdateEventInterval = 0.05;
@@ -188,16 +191,16 @@ export function Demo({ exercise, height: asked, cue, holds = false }: { exercise
   const unchecked = exercise?.review.status !== 'approved';
   return (
     <View style={{ gap: 6 }}>
-      <View style={[styles.box, size, { backgroundColor: c.surfaceAlt }]}>
+      <View accessible accessibilityRole="image" accessibilityLabel={`Demo: ${exercise?.name}`} style={[styles.box, size, { backgroundColor: c.surfaceAlt }]}>
         {src.video ? (
-          <>
+          <View style={[StyleSheet.absoluteFill, src.mirrored && styles.mirrored]}>
             {/* Shows until the first video frame is ready, so the demo doesn't blink off between screens. */}
             <Image source={src.poster} style={StyleSheet.absoluteFill} contentFit="cover" />
             {/* textureView: Android's default surface ignores the box's rounded corners. */}
             <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} surfaceType="textureView" />
-          </>
+          </View>
         ) : (
-          <Image source={src.poster} style={StyleSheet.absoluteFill} contentFit="cover" />
+          <Image source={src.poster} style={[StyleSheet.absoluteFill, src.mirrored && styles.mirrored]} contentFit="cover" />
         )}
       </View>
       {/* Under the picture: on top of it, the label hid the feet. */}
@@ -207,20 +210,23 @@ export function Demo({ exercise, height: asked, cue, holds = false }: { exercise
 }
 
 const styles = StyleSheet.create({
+  mirrored: { transform: [{ scaleX: -1 }] },
   box: { width: '100%', borderRadius: radius.md, overflow: 'hidden', borderCurve: 'continuous' },
   thumb: { borderRadius: radius.sm, overflow: 'hidden', borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
 });
 
+type ThumbProps = { exercise: LibraryExercise | undefined; side?: string | null; size?: number; who?: 'w' | 'm' };
+
 /** Small still of an exercise for lists, in the picture's own 4:3 shape: a square cut heads and feet off. Exercises not in the library get a plain placeholder. */
-export function Thumb({ exercise, size = 84, who }: { exercise: LibraryExercise | undefined; size?: number; who?: 'w' | 'm' }) {
+export function Thumb({ exercise, side, size = 84, who }: ThumbProps) {
   const dark = useColorScheme() === 'dark';
   const c = usePalette();
   const mine = useStore().prefs.demonstrator;
-  const src = demoFor(exercise, dark, who ?? mine);
+  const src = demoFor(exercise, dark, who ?? mine, side);
   return (
     <View style={[styles.thumb, { width: size, height: size * 0.75, backgroundColor: c.surfaceAlt }]}>
       {src ? (
-        <Image source={src.poster} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+        <Image source={src.poster} style={[StyleSheet.absoluteFill, src.mirrored && styles.mirrored]} contentFit="cover" transition={150} />
       ) : (
         <SymbolView name="doc.text" size={size * 0.3} tintColor={c.text2} />
       )}

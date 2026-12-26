@@ -39,6 +39,16 @@ export function doseLines(e: Dose): string[] {
   return out;
 }
 
+/** An on-screen dose ("3 × 10, hold 5 s") in words, for VoiceOver, which would say "3 times 10, hold 5 S". */
+export const doseAloud = (label: string) =>
+  label
+    .replace(/(\d+) × (\d+)/g, '$1 sets of $2')
+    .replace(/\b1 s\b/g, '1 second')
+    .replace(/(\d) s\b/g, '$1 seconds')
+    .replace(/\b1× a day/g, 'once a day')
+    .replace(/\b2× a day/g, 'twice a day')
+    .replace(/(\d)× a day/g, '$1 times a day');
+
 /** prevName: the exercise just finished; null when there was none, '' when it was one only the sheet names. */
 export function prepLines(e: Dose, ex: Worded | undefined, prevName: string | null): string[] {
   return [

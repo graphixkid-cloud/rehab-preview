@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
-import { Children, type ReactNode } from 'react';
+import { Children, useEffect, type ReactNode } from 'react';
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   KeyboardAvoidingView,
   Pressable,
@@ -70,7 +71,7 @@ export function Text({ style, ...rest }: RNTextProps) {
 export function Title({ children, style }: TextProps) {
   const c = usePalette();
   return (
-    <Text maxFontSizeMultiplier={1.3} style={[styles.title, { color: c.text }, style]}>
+    <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={[styles.title, { color: c.text }, style]}>
       {children}
     </Text>
   );
@@ -78,13 +79,18 @@ export function Title({ children, style }: TextProps) {
 
 export function Heading({ children, style }: TextProps) {
   const c = usePalette();
-  return <Text style={[styles.heading, { color: c.text }, style]}>{children}</Text>;
+  return (
+    <Text accessibilityRole="header" style={[styles.heading, { color: c.text }, style]}>
+      {children}
+    </Text>
+  );
 }
 
-export function Body({ children, style, muted, selectable }: TextProps & { muted?: boolean }) {
+/** `aloud`: what VoiceOver says instead, when the text on screen is shorthand. */
+export function Body({ children, style, muted, selectable, aloud }: TextProps & { muted?: boolean; aloud?: string }) {
   const c = usePalette();
   return (
-    <Text selectable={selectable} style={[styles.body, { color: muted ? c.text2 : c.text }, style]}>
+    <Text accessibilityLabel={aloud} selectable={selectable} style={[styles.body, { color: muted ? c.text2 : c.text }, style]}>
       {children}
     </Text>
   );
@@ -152,14 +158,28 @@ export function Badge({ label, kind = 'info' }: { label: string; kind?: Tone }) 
   );
 }
 
-export function Notice({ title, children, kind = 'info' }: { title: string; children?: ReactNode; kind?: Tone }) {
+/** VoiceOver says this when it appears. (accessibilityLiveRegion does that on Android only.) */
+export function useAnnounce(text: string | null) {
+  useEffect(() => {
+    if (text) AccessibilityInfo.announceForAccessibility(text);
+  }, [text]);
+}
+
+type NoticeProps = { title: string; children?: ReactNode; kind?: Tone; announce?: boolean };
+
+/** `announce`: for a notice that appears while the person is on the screen, away from where they are. */
+export function Notice({ title, children, kind = 'info', announce = false }: NoticeProps) {
   const c = usePalette();
   const [bg, fg] = tone(c, kind);
   // "Until the {store} plans" arrives as several pieces of text, not one.
-  const text = Children.toArray(children).every((x) => typeof x === 'string' || typeof x === 'number');
+  const pieces = Children.toArray(children);
+  const text = pieces.every((x) => typeof x === 'string' || typeof x === 'number');
+  useAnnounce(announce ? `${title}. ${text ? pieces.join('') : ''}` : null);
   return (
     <View style={[styles.notice, { backgroundColor: bg }]}>
-      <Text style={[styles.noticeTitle, { color: fg }]}>{title}</Text>
+      <Text accessibilityRole="header" style={[styles.noticeTitle, { color: fg }]}>
+        {title}
+      </Text>
       {children && text ? <Text style={[styles.body, { color: c.text }]}>{children}</Text> : children}
     </View>
   );
@@ -184,8 +204,10 @@ const styles = StyleSheet.create({
 /** A bullet line with a hanging indent: wrapped lines start under the text, not under the bullet. */
 export function Bullet({ children, marker = '•' }: { children: ReactNode; marker?: string }) {
   const c = usePalette();
+  // Read as one item, the number with its step.
+  const whole = typeof children === 'string' ? (marker === '•' ? children : `${marker} ${children}`) : undefined;
   return (
-    <View style={{ flexDirection: 'row', gap: space.sm }}>
+    <View accessible={!!whole} accessibilityLabel={whole} style={{ flexDirection: 'row', gap: space.sm }}>
       <Text
         accessibilityElementsHidden={marker === '•'}
         importantForAccessibility={marker === '•' ? 'no-hide-descendants' : 'auto'}

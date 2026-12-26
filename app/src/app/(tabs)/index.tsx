@@ -7,6 +7,7 @@ import { Badge, Body, Button, Card, Heading, Notice, Screen, Title, Bullet } fro
 import { doseLabel, dueOn, sessionsPerDay, sessionExercises } from '@/lib/plan';
 import { segsOf, sessionMinutes } from '@/lib/pacing';
 import { useLibrary } from '@/lib/library';
+import { doseAloud } from '@/lib/spoken';
 import { needsPaywall, sessionsToday, useStore } from '@/lib/store';
 import { space } from '@/theme';
 
@@ -65,10 +66,12 @@ export default function Today() {
         <Heading>{left > 0 ? `Exercises for session ${done + 1}` : 'Today’s exercises'}</Heading>
         {(left > 0 ? next : due).map((e) => (
           <Card key={e.key} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-            <Thumb exercise={lib?.[e.libraryId ?? '']} />
+            <Thumb exercise={lib?.[e.libraryId ?? '']} side={e.side} />
             <View style={{ flex: 1, gap: 2 }}>
               <Body style={{ fontWeight: '600' }}>{lib?.[e.libraryId ?? '']?.name ?? e.sheetName}</Body>
-              <Body muted>{doseLabel(e) || e.doseAsWritten}</Body>
+              <Body muted aloud={doseAloud(doseLabel(e) || e.doseAsWritten)}>
+                {doseLabel(e) || e.doseAsWritten}
+              </Body>
               {!e.libraryId ? <Badge label="No demo yet" kind="warn" /> : null}
             </View>
           </Card>
