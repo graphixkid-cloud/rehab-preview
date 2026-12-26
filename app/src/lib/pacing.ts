@@ -41,7 +41,7 @@ export const VO: Record<string, [string, string]> = {
  */
 export const LIFT = new Set([
   ...Object.keys(VO).filter((id) => id !== 'p-quad'),
-  ...['hams', 'step', 'sts', 'habd', 'hext', 'press', 'strap', 'slide', 'pulley', 'wwalk', 'er', 'bir', 'rows', 'towel', 'shift', 'ltr'],
+  ...['hams', 'step', 'sts', 'habd', 'hext', 'press', 'strap', 'slide', 'pulley', 'wwalk', 'er', 'bir', 'cer', 'sler', 'rows', 'towel', 'shift', 'ltr'],
 ]);
 
 export type Seg = {

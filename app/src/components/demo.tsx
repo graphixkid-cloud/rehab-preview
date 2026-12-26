@@ -28,8 +28,8 @@ export type Cue = {
 
 // Which seconds of a clip show the move and the way back: from rest to the working position in the middle, then back.
 type Film = { move: [number, number]; back: [number, number] };
-// These clips show two reps, one with each leg (or to each side).
-const PAIRS = new Set(['smarch', 'march', 'ltr']);
+// These clips show two reps: one with each leg (or to each side), or the same ankle circle twice.
+const PAIRS = new Set(['smarch', 'march', 'ltr', 'ankle']);
 function filmOf(id: string, duration: number, rep: number, side: 1 | 2 | null): Film {
   // Two lifts in one clip: out with the first, back with the second.
   if (id === 'hext') return { move: [0, 1.4], back: [2.95, duration - 0.1] };
