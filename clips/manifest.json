@@ -14,7 +14,7 @@
   "width": 960,
   "height": 720
  },
- "bytes": 102637640,
+ "bytes": 108047743,
  "exercises": [
   {
    "id": "p-quad",
@@ -4155,7 +4155,7 @@
    "id": "ptilt",
    "name": "Pelvic tilts",
    "area": "Balance and spine",
-   "kind": "still",
+   "kind": "loop",
    "position": "Lying on your back",
    "setup": "Knees bent, feet flat.",
    "steps": [
@@ -4176,31 +4176,51 @@
    },
    "media": {
     "w-sage": {
+     "video": {
+      "file": "media/ptilt-w-sage.7e8ab9edd4.mp4",
+      "bytes": 1824103,
+      "sha256": "7e8ab9edd43907db890142cc1ecb7951a3c70394d3945e8d1756c952ed7e0bca"
+     },
      "poster": {
-      "file": "media/ptilt-w-sage.fd42ee8416.jpg",
-      "bytes": 75601,
-      "sha256": "fd42ee84167d7863fb8b16cb13ece8854749285baeca710f7f77a2a3202e03ce"
+      "file": "media/ptilt-w-sage.3d98e4f1a3.jpg",
+      "bytes": 72589,
+      "sha256": "3d98e4f1a38a5a575b01dbaaeaa5ac1c16d411b283f5774f626698ad47d7eba8"
      }
     },
     "w-night": {
+     "video": {
+      "file": "media/ptilt-w-night.1e6da70fab.mp4",
+      "bytes": 894633,
+      "sha256": "1e6da70fab759e4ddbeed93d5c3953197676ac586a0995f472a5c70a1cc9dabc"
+     },
      "poster": {
-      "file": "media/ptilt-w-night.7b3f71514f.jpg",
-      "bytes": 68709,
-      "sha256": "7b3f71514f41621203027d30c9820b3a36767954accb5eeede1f8fd3d2d9314a"
+      "file": "media/ptilt-w-night.aa6f069a1d.jpg",
+      "bytes": 46699,
+      "sha256": "aa6f069a1db0094c225713401714b0948557209fa66a9ec989b229475cf35535"
      }
     },
     "m-sage": {
+     "video": {
+      "file": "media/ptilt-m-sage.b20bd625ea.mp4",
+      "bytes": 1825098,
+      "sha256": "b20bd625ea38bf79dc42ee7ba58c6631a3cab6f15671869099c3b9ace1f76d64"
+     },
      "poster": {
-      "file": "media/ptilt-m-sage.5dffeccaec.jpg",
-      "bytes": 71624,
-      "sha256": "5dffeccaec79c0cbae71d1d055702450f23bc49da6382da8c5569bfe3f3bcdbb"
+      "file": "media/ptilt-m-sage.0352a3094e.jpg",
+      "bytes": 71150,
+      "sha256": "0352a3094e3f66dbb2ea8b6c5add94c190f8102b315aedb0a7a951e1455f5023"
      }
     },
     "m-night": {
+     "video": {
+      "file": "media/ptilt-m-night.e1bad8ce4b.mp4",
+      "bytes": 912502,
+      "sha256": "e1bad8ce4b6c92eb9d97aeb17bcb433a05efc6df0157f0bf9267b213b9613931"
+     },
      "poster": {
-      "file": "media/ptilt-m-night.499f8e4aa8.jpg",
-      "bytes": 66499,
-      "sha256": "499f8e4aa82cc8fdcf46af0747bbfd27931301f612be271201cd1fce6f2a71dc"
+      "file": "media/ptilt-m-night.7dcf7be368.jpg",
+      "bytes": 45762,
+      "sha256": "7dcf7be368ec6ae6e9189a638011f7a4e748ae626fb639b9ddd1e47d29475aed"
      }
     }
    }
