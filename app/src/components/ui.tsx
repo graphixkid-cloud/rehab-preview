@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect, type ReactNode } from 'react';
+import { Children, useEffect, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -14,25 +14,34 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { COLUMN, radius, space, usePalette, type Palette } from '@/theme';
+import { SymbolView, type SFSymbol } from '@/components/symbol';
+import { ANDROID, COLUMN, radius, space, usePalette, type Palette } from '@/theme';
 
-export function Screen({ children, footer, tabs }: { children: ReactNode; footer?: ReactNode; tabs?: boolean }) {
+/** `bare`: a screen with no header above it. The iPhone moves the content below the status bar by itself; Android doesn't. */
+export function Screen({ children, footer, tabs, bare = tabs }: { children: ReactNode; footer?: ReactNode; tabs?: boolean; bare?: boolean }) {
   const c = usePalette();
   const insets = useSafeAreaInsets();
+  // Android draws the app behind the status bar and the navigation buttons, and leaves the space for them to us.
+  // On a tab, the tab bar already sits above the navigation buttons.
+  const android = ANDROID ? { paddingTop: space.md, paddingBottom: space.xl + (tabs || footer ? 0 : insets.bottom) } : null;
   return (
-    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={insets.top + 44} style={{ flex: 1, backgroundColor: c.canvas }}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      keyboardVerticalOffset={ANDROID ? (bare ? 0 : insets.top + 56) : insets.top + 44}
+      style={{ flex: 1, backgroundColor: c.canvas }}>
+      {/* A fixed strip, so what scrolls doesn't run under the clock. */}
+      {ANDROID && bare ? <View style={{ height: insets.top }} /> : null}
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
-        contentContainerStyle={[styles.screen, tabs && { paddingBottom: 120 }]}>
+        contentContainerStyle={[styles.screen, tabs && { paddingBottom: 120 }, android]}>
         {children}
       </ScrollView>
       {footer ? (
-        <View style={[styles.footer, { borderColor: c.border, backgroundColor: c.canvas }]}>
+        <View style={[styles.footer, { borderColor: c.border, backgroundColor: c.canvas }, ANDROID && { paddingBottom: insets.bottom + space.md }]}>
           <View style={styles.footerInner}>{footer}</View>
         </View>
       ) : null}
@@ -104,7 +113,7 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
-      accessibilityState={{ disabled: disabled || busy, busy }}
+      accessibilityState={{ disabled: !!(disabled || busy), busy: !!busy }}
       disabled={disabled || busy}
       onPress={() => {
         Haptics.selectionAsync();
@@ -116,7 +125,12 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           {icon ? <SymbolView name={icon} size={20} tintColor={fg} /> : null}
-          <Text maxFontSizeMultiplier={1.3} numberOfLines={1} adjustsFontSizeToFit style={[styles.buttonText, { color: fg }]}>
+          {/* Android shrinks text that already fits and leaves it off-centre, so there a long title wraps instead. */}
+          <Text
+            maxFontSizeMultiplier={1.3}
+            numberOfLines={ANDROID ? 2 : 1}
+            adjustsFontSizeToFit={!ANDROID}
+            style={[styles.buttonText, { color: fg }, ANDROID && { textAlign: 'center', flexShrink: 1 }]}>
             {title}
           </Text>
         </View>
@@ -156,14 +170,17 @@ type NoticeProps = { title: string; children?: ReactNode; kind?: Tone; announce?
 /** `announce`: for a notice that appears while the person is on the screen, away from where they are. */
 export function Notice({ title, children, kind = 'info', announce = false }: NoticeProps) {
   const c = usePalette();
-  useAnnounce(announce ? `${title}. ${typeof children === 'string' ? children : ''}` : null);
   const [bg, fg] = tone(c, kind);
+  // "Until the {store} plans" arrives as several pieces of text, not one.
+  const pieces = Children.toArray(children);
+  const text = pieces.every((x) => typeof x === 'string' || typeof x === 'number');
+  useAnnounce(announce ? `${title}. ${text ? pieces.join('') : ''}` : null);
   return (
     <View style={[styles.notice, { backgroundColor: bg }]}>
       <Text accessibilityRole="header" style={[styles.noticeTitle, { color: fg }]}>
         {title}
       </Text>
-      {typeof children === 'string' ? <Text style={[styles.body, { color: c.text }]}>{children}</Text> : children}
+      {children && text ? <Text style={[styles.body, { color: c.text }]}>{children}</Text> : children}
     </View>
   );
 }

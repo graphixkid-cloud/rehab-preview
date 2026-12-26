@@ -7,7 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { deviceSession } from './api';
 import { configure, hasAccess } from './purchases';
 import type { Pace } from './pacing';
-import { cancelReminders } from './reminders';
+import { cancelReminders, restoreReminders } from './reminders';
 import { todayKey, type Plan } from './plan';
 
 type Session = { token: string; userId: string; name: string | null; expiresAt: number; kind: 'device' | 'apple' | 'dev' };
@@ -60,6 +60,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>({ ready: false, prefs: DEFAULT_PREFS, session: null, plan: null, logs: [], access: { kind: 'none' } });
 
   useEffect(() => {
+    restoreReminders().catch(() => {});
     (async () => {
       const [rawSession, rawPlan, rawLogs, rawAccess, rawPrefs] = await Promise.all([
         SecureStore.getItemAsync(K.session),

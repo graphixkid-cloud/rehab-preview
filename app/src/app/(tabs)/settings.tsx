@@ -5,7 +5,7 @@ import { Body, Button, Card, Heading, Notice, Screen, Title } from '@/components
 import { WhoPicker } from '@/components/who-picker';
 import { restore, testMode } from '@/lib/purchases';
 import { useStore } from '@/lib/store';
-import { DEVICE, space } from '@/theme';
+import { ANDROID, DEVICE, space } from '@/theme';
 
 const ACCESS: Record<string, string> = {
   none: 'Free first session',
@@ -22,7 +22,7 @@ export default function Settings() {
       if (await restore()) {
         await grant('monthly', false);
         Alert.alert('Purchases restored');
-      } else Alert.alert('Nothing to restore', 'No MendPace purchase was found for this Apple ID.');
+      } else Alert.alert('Nothing to restore', `No MendPace purchase was found for this ${ANDROID ? 'Google account' : 'Apple ID'}.`);
     } catch (e) {
       Alert.alert("Couldn't restore", (e as Error).message);
     }
@@ -49,7 +49,9 @@ export default function Settings() {
         <Heading>Account</Heading>
         <Body muted>
           {session?.kind === 'dev'
-            ? 'Test account (Mac simulator only).'
+            ? ANDROID
+              ? 'Test account (emulator only).'
+              : 'Test account (Mac simulator only).'
             : session?.kind === 'apple'
               ? `Signed in with Apple${session?.name ? ` as ${session.name}` : ''}.`
               : `No account yet. Your plan is on this ${DEVICE} only.`}
@@ -88,15 +90,19 @@ export default function Settings() {
             kind="secondary"
             onPress={() =>
               testMode
-                ? Alert.alert('Test build', 'In the real app this opens your Apple subscriptions, where you can cancel.')
-                : Linking.openURL('https://apps.apple.com/account/subscriptions')
+                ? Alert.alert('Test build', `In the real app this opens your ${ANDROID ? 'Google Play' : 'Apple'} subscriptions, where you can cancel.`)
+                : Linking.openURL(
+                    ANDROID
+                      ? 'https://play.google.com/store/account/subscriptions?package=app.mendpace.patient'
+                      : 'https://apps.apple.com/account/subscriptions',
+                  )
             }
           />
         ) : null}
         {access.kind === 'none' ? <Button title="See plans" kind="secondary" onPress={() => router.push('/paywall')} /> : null}
         <Button title="Restore purchases" kind="plain" onPress={doRestore} />
       </Card>
-      {testMode ? <Notice title="Test build">Purchases here are pretend until the App Store plans are set up. No money moves.</Notice> : null}
+      {testMode ? <Notice title="Test build">Purchases here are pretend until the {ANDROID ? 'Google Play' : 'App Store'} plans are set up. No money moves.</Notice> : null}
       <Card>
         <Heading>Testing</Heading>
         <Body muted>Go back to the very first screen, like someone who just downloaded the app.</Body>

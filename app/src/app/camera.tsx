@@ -1,9 +1,9 @@
 // P04 · Before the camera: show what a good scan looks like, then the phone asks once for camera access.
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { StyleSheet, View } from 'react-native';
 
+import { SymbolView, type SFSymbol } from '@/components/symbol';
 import { Body, Button, Screen, Title } from '@/components/ui';
 import { radius, space, usePalette } from '@/theme';
 

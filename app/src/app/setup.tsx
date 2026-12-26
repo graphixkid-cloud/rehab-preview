@@ -5,7 +5,7 @@ import { Switch, View } from 'react-native';
 import { Body, Button, Card, Screen, Title } from '@/components/ui';
 import { WhoPicker } from '@/components/who-picker';
 import { useStore } from '@/lib/store';
-import { space, usePalette } from '@/theme';
+import { ANDROID, space, usePalette } from '@/theme';
 
 export default function Setup() {
   const c = usePalette();
@@ -30,7 +30,7 @@ export default function Setup() {
             <Body style={{ fontWeight: '600' }}>Voice guide</Body>
             <Body muted>Counts reps, holds and rests out loud</Body>
           </View>
-          <Switch value={prefs.voice} onValueChange={(v) => setPrefs({ voice: v })} trackColor={{ true: c.accent }} accessibilityLabel="Voice guide" />
+          <Switch value={prefs.voice} onValueChange={(v) => setPrefs({ voice: v })} trackColor={{ true: c.accent }} thumbColor={ANDROID ? '#fff' : undefined} accessibilityLabel="Voice guide" />
         </View>
       </Card>
     </Screen>

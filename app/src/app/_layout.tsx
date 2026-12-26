@@ -11,7 +11,7 @@ import { LogBox, useColorScheme, View } from 'react-native';
 
 import { Launch, useLaunch } from '@/components/launch';
 import { StoreProvider, useStore } from '@/lib/store';
-import { usePalette } from '@/theme';
+import { ANDROID, usePalette } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 // Dev builds only: the live-reload socket to Metro fails on Rick's Mac and its banner covers the tab bar.
@@ -42,11 +42,12 @@ function hideStatic(still: boolean) {
 
 function Screens({ overGreen }: { overGreen: boolean }) {
   const c = usePalette();
+  const dark = useColorScheme() === 'dark';
   return (
     <Stack
       screenOptions={{
-        // White clock and battery while the green launch screen covers the app.
-        statusBarStyle: overGreen ? 'light' : 'auto',
+        // White clock and battery while the green launch screen covers the app. Android reads 'auto' as white, always.
+        statusBarStyle: overGreen || (ANDROID && dark) ? 'light' : ANDROID ? 'dark' : 'auto',
         headerTintColor: c.accent,
         headerBackButtonDisplayMode: 'minimal',
         headerShadowVisible: false,
