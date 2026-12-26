@@ -33,6 +33,8 @@ const PAIRS = new Set(['smarch', 'march', 'ltr', 'ankle']);
 function filmOf(id: string, duration: number, rep: number, side: 1 | 2 | null): Film {
   // Two lifts in one clip: out with the first, back with the second.
   if (id === 'hext') return { move: [0, 1.4], back: [2.95, duration - 0.1] };
+  // This one stays at the top for over a second: up to where that starts, back from where it ends.
+  if (id === 'ptilt') return { move: [0, 1.8], back: [3.15, duration - 0.1] };
   const length = PAIRS.has(id) ? duration / 2 : duration;
   // One side at a time: that side's half for every rep. Otherwise the reps take turns.
   const second = PAIRS.has(id) && (side ? side === 2 : rep > 0 && rep % 2 === 0);
