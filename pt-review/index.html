@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MendPace exercise demo review</title>
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d2421;--mute:#56615b;--line:#d5d7ce;--acc:#2a624e;--accs:#e3efe9;--fail:#a93226;--fails:#fbeae7;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#141816;--card:#1d2320;--ink:#e8ece9;--mute:#a3afa9;--line:#38423c;--acc:#7cc4a4;--accs:#22332b;--fail:#f08a7e;--fails:#3a2320;--on:#10211a}}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:650;padding:22px 0 0}
+.brand img{width:34px;height:34px;border-radius:9px}
+h1{font-size:30px;line-height:1.2;margin:18px 0 10px;text-wrap:balance}
+h2{font-size:23px;line-height:1.25;margin:0}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:66ch}
+ul.plain,ol{margin:0 0 12px;padding-left:22px}li{margin:3px 0}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:18px}
+.bar .wrap{display:flex;gap:14px;align-items:center;padding-top:10px;padding-bottom:10px;font-size:15px}
+.track{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.track i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+section{padding:34px 0;border-bottom:1px solid var(--line);scroll-margin-top:52px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 16px}
+figure{margin:0}video{display:block;width:100%;aspect-ratio:4/3;background:#e8ded8;border-radius:12px}
+figcaption{font-size:15px;color:var(--mute);padding:5px 2px 0}
+.ask{background:var(--accs);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}legend{font-weight:650;padding:0;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;gap:10px;align-items:center;min-height:52px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-weight:600}
+.opt input,.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin:0}
+.opt:has(input:checked){border-color:var(--acc);background:var(--accs)}
+.opt.bad:has(input:checked){border-color:var(--fail);background:var(--fails)}.opt.bad input{accent-color:var(--fail)}
+.more{margin-top:14px}.chks{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:8px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+label.t{display:block;font-weight:600;margin:12px 0 5px}label.t span{font-weight:400;color:var(--mute)}
+input[type=text],textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px}
+textarea{min-height:88px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+button{font:inherit;font-weight:650;min-height:50px;padding:10px 20px;border-radius:12px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+button.pri{background:var(--acc);color:var(--on)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.miss{color:var(--fail);font-weight:600}.miss a{color:inherit}
+#status{min-height:1.6em}
+footer{color:var(--mute);font-size:15px;padding:22px 0 50px}
+[hidden]{display:none!important}
+@media (max-width:560px){body{font-size:16px}h1{font-size:26px}.pair{gap:8px}.two{grid-template-columns:1fr}.btns button{width:100%}}
+@media (max-width:360px){.opts{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand"><img src="icon.png" alt="">MendPace</div>
+  <h1>Would you be comfortable with a patient copying these 8 demos?</h1>
+  <p>MendPace is a home exercise app. It guides people through the exercises their own physical therapist gave them. Before patients see these demos, we need a licensed PT to check them.</p>
+  <ul class="plain">
+    <li>Watch each short clip. There is a woman and a man for every exercise.</li>
+    <li>Read the steps, then choose <b>Approve</b> or <b>Needs a fix</b>.</li>
+    <li>At the end, copy your review and paste it into your User Interviews message thread.</li>
+  </ul>
+  <p>The people in the clips are AI-generated, so please look closely for movement that isn't right. We want your honest opinion. You're paid the same whatever you decide.</p>
+  <p>Your answers stay in this browser until you copy them, so finish on the device you started on.</p>
+</header>
+<div class="bar"><div class="wrap"><span id="count" aria-live="polite">0 of 8 reviewed</span><span class="track"><i id="fill"></i></span></div></div>
+<main class="wrap">
+  <div id="list"></div>
+  <section id="finish">
+    <h2>Finish your review</h2>
+    <div class="two">
+      <div><label class="t" for="name">Your name</label><input type="text" id="name" autocomplete="name"></div>
+      <div><label class="t" for="cred">Credentials <span>(for example PT, DPT)</span></label><input type="text" id="cred"></div>
+      <div><label class="t" for="state">State you're licensed in</label><input type="text" id="state"></div>
+      <div><label class="t" for="lic">License number</label><input type="text" id="lic" autocomplete="off"></div>
+    </div>
+    <label class="t" for="sides">When an exercise is done on each side, the app shows the same clip, on the same side, for both halves. Is that clear enough for a patient? <span>(optional)</span></label>
+    <textarea id="sides"></textarea>
+    <label class="t" for="overall">Anything else we should know? <span>(optional)</span></label>
+    <textarea id="overall"></textarea>
+    <p id="miss" class="miss" role="alert" hidden></p>
+    <div class="btns"><button class="pri" id="copy">Copy my review</button><button id="save">Save as a file</button></div>
+    <p id="status" role="status"></p>
+    <div id="outwrap" hidden><label class="t" for="out">Your review</label><textarea id="out" readonly rows="12"></textarea></div>
+  </section>
+</main>
+<footer class="wrap">Reps and hold times come from each patient's own plan, so they aren't part of this review.</footer>
+<script>
+const VERSION = '2026-12-26';
+const EX = [
+ {id:'cer',name:'Cane-assisted external rotation',pos:'Standing.',setup:'Elbows bent at your sides, cane held in both hands.',steps:['Keep the operated elbow at your side.','Use your good arm to push the cane and turn the operated forearm out.','Return slowly.'],ask:'This is often taught lying down. Is the standing version acceptable?'},
+ {id:'sler',name:'Side-lying external rotation',pos:'Lying on your side.',setup:'Operated side up, elbow bent at your side, towel under the elbow.',steps:['Keep the elbow at your side.','Turn the forearm up toward the ceiling.','Lower slowly.']},
+ {id:'rolls',name:'Shoulder rolls',pos:'Sitting.',setup:'Hands resting on your thighs.',steps:['Lift your shoulders up.','Roll them back and down.','Repeat in a slow circle.'],ask:'Is the backward roll clear, or does it look like a plain shrug?'},
+ {id:'blade',name:'Shoulder blade squeezes',pos:'Sitting tall.',setup:'Hands resting on your thighs.',steps:['Squeeze your shoulder blades back and down.','Hold, then relax.'],ask:'Can you see the shoulder blades move back and down?'},
+ {id:'grip',name:'Grip squeezes',pos:'Sitting.',setup:'Foam ball in the operated hand.',steps:['Squeeze the ball.','Hold, then relax.']},
+ {id:'ankle',name:'Ankle circles',pos:'Sitting in a chair.',setup:'Straighten the operated leg out in front of you.',steps:['Draw slow circles with your foot.','Move only at the ankle.','Change direction halfway.'],ask:'The clip only circles one way, but the steps say to change direction halfway. Is that clear enough, or should the clip show both directions?'},
+ {id:'chin',name:'Chin tucks',pos:'Sitting tall.',setup:'Look straight ahead.',steps:['Glide your chin straight back, making a double chin.',"Don't tip your head up or down.",'Hold, then relax.']},
+ {id:'ptilt',name:'Pelvic tilts',pos:'Lying on your back.',setup:'Knees bent, feet flat.',steps:['Tighten your stomach.','Flatten your lower back into the bed.','Hold, then relax.'],ask:'This is a close-up of the hips. Is the size and direction of the tilt right?'}
+];
+const WHAT = ['Form','Range of motion','Speed','Written steps','Safety','Hard to see'];
+const KEY = 'mendpace-pt-review-' + VERSION;
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let S = {a:{},f:{}};
+try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.a && v.f) S = v; } catch (e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+$('list').innerHTML = EX.map((e, i) => `<section id="${e.id}" aria-labelledby="h-${e.id}">
+  <h2 id="h-${e.id}">${i + 1}. ${esc(e.name)}</h2>
+  <div class="pair">${[['w','Woman'],['m','Man']].map(([g, l]) => `<figure><video src="media/${e.id}-${g}.mp4" poster="media/${e.id}-${g}.jpg" muted loop playsinline controls preload="none" aria-label="${l} demonstrating ${esc(e.name)}"></video><figcaption>${l}</figcaption></figure>`).join('')}</div>
+  <h3>What the patient reads</h3>
+  <p>${esc(e.pos)} ${esc(e.setup)}</p>
+  <ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+  ${e.ask ? `<p class="ask"><b>Please check:</b> ${esc(e.ask)}</p>` : ''}
+  <fieldset><legend>Your decision</legend><div class="opts">
+    <label class="opt"><input type="radio" name="v-${e.id}" value="approve">Approve</label>
+    <label class="opt bad"><input type="radio" name="v-${e.id}" value="fix">Needs a fix</label></div></fieldset>
+  <div class="more" id="more-${e.id}" hidden>
+    <fieldset><legend>What needs fixing?</legend><div class="chks">${WHAT.map(w => `<label class="chk"><input type="checkbox" data-k="what" value="${w}">${w}</label>`).join('')}</div></fieldset>
+    <fieldset><legend>In which clip?</legend><div class="chks">${['Woman','Man'].map(w => `<label class="chk"><input type="checkbox" data-k="who" value="${w}">${w}</label>`).join('')}</div></fieldset>
+  </div>
+  <label class="t" for="n-${e.id}">Notes <span id="nh-${e.id}">(optional)</span></label>
+  <textarea id="n-${e.id}"></textarea>
+</section>`).join('');
+
+function show(e) {
+  const fix = S.a[e.id]?.v === 'fix';
+  $('more-' + e.id).hidden = !fix;
+  $('nh-' + e.id).textContent = fix ? '(what should change?)' : '(optional)';
+}
+function progress() {
+  const n = EX.filter(e => S.a[e.id]?.v).length;
+  $('count').textContent = `${n} of ${EX.length} reviewed`;
+  $('fill').style.width = 100 * n / EX.length + '%';
+}
+for (const e of EX) {
+  const el = $(e.id), r = S.a[e.id] || (S.a[e.id] = {v:'',what:[],who:[],n:''});
+  el.querySelectorAll('input[type=radio]').forEach(x => { x.checked = r.v === x.value; x.onchange = () => { r.v = x.value; store(); show(e); progress(); }; });
+  el.querySelectorAll('input[type=checkbox]').forEach(x => { const k = x.dataset.k; x.checked = r[k].includes(x.value);
+    x.onchange = () => { r[k] = [...el.querySelectorAll(`input[data-k=${k}]:checked`)].map(y => y.value); store(); }; });
+  $('n-' + e.id).value = r.n; $('n-' + e.id).oninput = ev => { r.n = ev.target.value; store(); };
+  show(e);
+}
+const FIELDS = ['name','cred','state','lic','sides','overall'];
+for (const f of FIELDS) { $(f).value = S.f[f] || ''; $(f).oninput = () => { S.f[f] = $(f).value; store(); }; }
+progress();
+
+function review() {
+  const L = ['MendPace exercise demo review', `Clips version: ${VERSION}`, `Reviewed on: ${new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'})}`,
+    `Reviewer: ${$('name').value.trim()}, ${$('cred').value.trim()}`, `License: ${$('state').value.trim()} ${$('lic').value.trim()}`, ''];
+  EX.forEach((e, i) => { const r = S.a[e.id];
+    L.push(`${i + 1}. ${e.name} [${e.id}]: ${r.v === 'approve' ? 'APPROVE' : 'NEEDS A FIX'}`);
+    if (r.v === 'fix' && r.what.length) L.push(`   Fix: ${r.what.join(', ')}`);
+    if (r.v === 'fix' && r.who.length) L.push(`   Clip: ${r.who.join(' and ')}`);
+    if (r.n.trim()) L.push(`   Notes: ${r.n.trim().replace(/\n/g, '\n   ')}`); });
+  if ($('sides').value.trim()) L.push('', `Same clip for both sides: ${$('sides').value.trim()}`);
+  if ($('overall').value.trim()) L.push('', `Other comments: ${$('overall').value.trim()}`);
+  return L.join('\n');
+}
+function ready() {
+  const miss = EX.filter(e => !S.a[e.id].v).map(e => [e.id, e.name + ': choose Approve or Needs a fix']);
+  EX.filter(e => S.a[e.id].v === 'fix' && !S.a[e.id].n.trim()).forEach(e => miss.push(['n-' + e.id, e.name + ': say what should change']));
+  [['name','Your name'],['cred','Credentials'],['state','State'],['lic','License number']].forEach(([f, l]) => { if (!$(f).value.trim()) miss.push([f, l]); });
+  $('miss').hidden = !miss.length;
+  $('miss').innerHTML = miss.length ? 'Still to do:<br>' + miss.map(([id, t]) => `<a href="#${id}" data-go="${id}">${esc(t)}</a>`).join('<br>') : '';
+  $('status').textContent = '';
+  return !miss.length;
+}
+$('miss').onclick = ev => { const g = ev.target.dataset.go; if (!g) return; ev.preventDefault(); const t = $(g);
+  t.scrollIntoView({block: t.tagName === 'SECTION' ? 'start' : 'center'}); (t.matches('input,textarea') ? t : t.querySelector('input[type=radio]')).focus({preventScroll: true}); };
+$('copy').onclick = async () => {
+  if (!ready()) return;
+  const t = review(); $('out').value = t; $('outwrap').hidden = false;
+  try { await navigator.clipboard.writeText(t); $('status').textContent = 'Copied. Now paste it into your User Interviews message thread. Thank you!'; }
+  catch (e) { $('out').focus(); $('out').select(); $('status').textContent = 'Your browser blocked copying. Select the text below, copy it, and paste it into your User Interviews message thread.'; }
+};
+$('save').onclick = () => {
+  if (!ready()) return;
+  const u = URL.createObjectURL(new Blob([review()], {type: 'text/plain'})), a = document.createElement('a');
+  a.href = u; a.download = 'mendpace-demo-review.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+  $('status').textContent = 'Saved as mendpace-demo-review.txt. Send it in your User Interviews message thread.';
+};
+// Play clips only while they are on screen, unless the visitor asked for less motion.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => es.forEach(x => x.isIntersecting ? x.target.play().catch(() => {}) : x.target.pause()), {threshold: .4});
+  document.querySelectorAll('video').forEach(v => io.observe(v));
+}
+</script>
+</body>
+</html>
