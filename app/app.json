@@ -1,0 +1,87 @@
+{
+  "expo": {
+    "name": "MendPace",
+    "slug": "mendpace",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "mendpace",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": {
+        "light": "./assets/images/icon.png",
+        "dark": "./assets/images/icon.png"
+      },
+      "bundleIdentifier": "app.mendpace.patient",
+      "buildNumber": "4",
+      "appleTeamId": "CD4L974GMZ",
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIStatusBarStyle": "UIStatusBarStyleLightContent",
+        "UISupportedInterfaceOrientations~ipad": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationPortraitUpsideDown",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
+        ]
+      },
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#3C6351",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#3C6351",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 240,
+          "dark": {
+            "backgroundColor": "#3C6351",
+            "image": "./assets/images/splash-icon.png"
+          },
+          "ios": {
+            "image": "./assets/images/launch-empty.png",
+            "dark": {
+              "image": "./assets/images/launch-empty.png"
+            }
+          }
+        }
+      ],
+      "expo-secure-store",
+      "expo-video",
+      "expo-apple-authentication",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "MendPace uses the camera to read your printed exercise sheet.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MendPace can read an exercise sheet from a photo you already took.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      "expo-audio",
+      "./plugins/no-push.js",
+      "./plugins/light-launch-status-bar.js"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
