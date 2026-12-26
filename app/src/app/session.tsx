@@ -13,7 +13,7 @@ import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Demo, type Cue } from '@/components/demo';
 import { Body, Bullet, Button, Card, Notice, Title, Text, useAnnounce } from '@/components/ui';
 import { useLibrary, type LibraryExercise } from '@/lib/library';
-import { countsAloud, cueFor, ENCOURAGE, LIFT, segsOf, sessionMinutes, VO, type Seg } from '@/lib/pacing';
+import { countsAloud, cueFor, ENCOURAGE, LIFT, segsOf, sessionMinutes, VO, WORDS, type Seg } from '@/lib/pacing';
 import { doseLabel, dueOn, sessionExercises, sessionsPerDay, todayKey, type PlanExercise } from '@/lib/plan';
 import { doseAloud, forSide, prepLines } from '@/lib/spoken';
 import { sessionsToday, useStore } from '@/lib/store';
@@ -432,7 +432,7 @@ export default function SessionPlayer() {
       </>
     );
   } else if (phase === 'run' && cur && seg) {
-    const vo = cur.libraryId ? VO[cur.libraryId] : undefined;
+    const vo = cur.libraryId ? (VO[cur.libraryId] ?? (hasHold ? undefined : WORDS[cur.libraryId])) : undefined;
     // The demo does what the count says: moves on a move, stays still through a hold.
     const cue: Cue = {
       key: `${i}-${k}`,
