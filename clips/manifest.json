@@ -14,7 +14,7 @@
   "width": 960,
   "height": 720
  },
- "bytes": 90713724,
+ "bytes": 102637640,
  "exercises": [
   {
    "id": "p-quad",
@@ -1987,7 +1987,7 @@
    "id": "ankle",
    "name": "Ankle circles",
    "area": "Ankle and calf",
-   "kind": "still",
+   "kind": "loop",
    "position": "Sitting in a chair",
    "setup": "Straighten the operated leg out in front of you.",
    "steps": [
@@ -2008,31 +2008,51 @@
    },
    "media": {
     "w-sage": {
+     "video": {
+      "file": "media/ankle-w-sage.af81e9b2f5.mp4",
+      "bytes": 596145,
+      "sha256": "af81e9b2f570b56601e7921b687aabf3e12774bb56c585d1d1d44607a8784c6d"
+     },
      "poster": {
-      "file": "media/ankle-w-sage.31b91ce8d8.jpg",
-      "bytes": 73376,
-      "sha256": "31b91ce8d8ba436558c940b2b375a20a3d7a383956f484b84b247e1dddbc0002"
+      "file": "media/ankle-w-sage.aac44e775b.jpg",
+      "bytes": 74639,
+      "sha256": "aac44e775bf004f82acdf5293d5d5fe066223af30a35271705ba198aae76dce0"
      }
     },
     "w-night": {
+     "video": {
+      "file": "media/ankle-w-night.36d495731f.mp4",
+      "bytes": 498822,
+      "sha256": "36d495731fbe20d7456652086a2778b80126a80459a919b199c38c1e173dd38a"
+     },
      "poster": {
-      "file": "media/ankle-w-night.f28d93f458.jpg",
-      "bytes": 66758,
-      "sha256": "f28d93f458277884d0ce498cbf64c36d2907baa194be71947a3585e66faa1eff"
+      "file": "media/ankle-w-night.a7dc71f3a0.jpg",
+      "bytes": 65007,
+      "sha256": "a7dc71f3a07220c6e979818f8c966fea33e0d3bc55b8595f10087065a077b39f"
      }
     },
     "m-sage": {
+     "video": {
+      "file": "media/ankle-m-sage.263afeb049.mp4",
+      "bytes": 457174,
+      "sha256": "263afeb0491bb7c69ee3a64ce38d43a7100228ef1e26fa6d6026fc74e78fc1d4"
+     },
      "poster": {
-      "file": "media/ankle-m-sage.5eebb3d26c.jpg",
-      "bytes": 76948,
-      "sha256": "5eebb3d26ce233b09b1440630a35bfd47b3ebf0d3ebd0e7e8bc4b8bc9fa28dd8"
+      "file": "media/ankle-m-sage.fbe2925327.jpg",
+      "bytes": 61207,
+      "sha256": "fbe29253271c69ea77dd2b9687addb85f90ffb11b3b7a5bcde5830f73299140d"
      }
     },
     "m-night": {
+     "video": {
+      "file": "media/ankle-m-night.51c3c7d658.mp4",
+      "bytes": 411905,
+      "sha256": "51c3c7d658bfe8d000e1108c7cfc11fda4307bd07101cb68c9fdf2c4c9b50b77"
+     },
      "poster": {
-      "file": "media/ankle-m-night.66c2a1dbed.jpg",
-      "bytes": 69582,
-      "sha256": "66c2a1dbed39c9543d345677c9ea47fc329aa4918958b13d03b2349c988a252e"
+      "file": "media/ankle-m-night.4da5b4c8b6.jpg",
+      "bytes": 56256,
+      "sha256": "4da5b4c8b67d7d65e83ef2f1edf415e757172b99efcbb75bfbb8d00350f3bb4e"
      }
     }
    }
@@ -3417,7 +3437,7 @@
    "id": "cer",
    "name": "Cane-assisted external rotation",
    "area": "Shoulder and arm",
-   "kind": "still",
+   "kind": "loop",
    "position": "Standing",
    "setup": "Elbows bent at your sides, cane held in both hands.",
    "steps": [
@@ -3438,31 +3458,51 @@
    },
    "media": {
     "w-sage": {
+     "video": {
+      "file": "media/cer-w-sage.dad950fac7.mp4",
+      "bytes": 346185,
+      "sha256": "dad950fac724a29bae3ea547fcd4322ebd8908cfd948d11cefebc9abd5caf7fd"
+     },
      "poster": {
-      "file": "media/cer-w-sage.1616a3ae78.jpg",
-      "bytes": 81867,
-      "sha256": "1616a3ae782ed8ebce13e8ce736393fa88a811afd331ee0b639adc107b9e1f33"
+      "file": "media/cer-w-sage.90fe4277e8.jpg",
+      "bytes": 53697,
+      "sha256": "90fe4277e8c616c1d1810bd1caf96142090a468898b70c59d34c4a5c823d2d63"
      }
     },
     "w-night": {
+     "video": {
+      "file": "media/cer-w-night.fe553aea1b.mp4",
+      "bytes": 318744,
+      "sha256": "fe553aea1bddd6b93f68aedca32767df7a42f0a28814c4114ac8bab5aedc3c57"
+     },
      "poster": {
-      "file": "media/cer-w-night.f7ae29389a.jpg",
-      "bytes": 77323,
-      "sha256": "f7ae29389ad9fb65fd0f85a9e7380b5d27b5695bfc26dd7eb22d25894256c3fe"
+      "file": "media/cer-w-night.9e474d5ef2.jpg",
+      "bytes": 49732,
+      "sha256": "9e474d5ef27834e146940b7a9f761b2828d863742c721c9e4c1fc81aff186540"
      }
     },
     "m-sage": {
+     "video": {
+      "file": "media/cer-m-sage.73f0c744cb.mp4",
+      "bytes": 309323,
+      "sha256": "73f0c744cba4b41f3776409eb20808446d7b99f0adc7586c88dc1085f743d506"
+     },
      "poster": {
-      "file": "media/cer-m-sage.725e31f312.jpg",
-      "bytes": 83299,
-      "sha256": "725e31f31232b9f4826f20c38f06155087eb161a6633a445b7e78d4bdab65d27"
+      "file": "media/cer-m-sage.8effd51399.jpg",
+      "bytes": 43932,
+      "sha256": "8effd513994c3915bc80716b51cb7a6581dc0561a809da74404ff6a57ccc7bf4"
      }
     },
     "m-night": {
+     "video": {
+      "file": "media/cer-m-night.d735068a4d.mp4",
+      "bytes": 291301,
+      "sha256": "d735068a4d665ad8493d77aed4c64db67dce9cd6735b89a122c50894c921a157"
+     },
      "poster": {
-      "file": "media/cer-m-night.5ebccb50fc.jpg",
-      "bytes": 78588,
-      "sha256": "5ebccb50fcceeffd943712e408ae01a9273e14bb06a255b5c9bbec4704afcdb9"
+      "file": "media/cer-m-night.8d0fe35df7.jpg",
+      "bytes": 43474,
+      "sha256": "8d0fe35df7f82acadbf123555e9bde31f77c8ea9e49a77bb10650e84dafb2c10"
      }
     }
    }
@@ -3471,7 +3511,7 @@
    "id": "sler",
    "name": "Side-lying external rotation",
    "area": "Shoulder and arm",
-   "kind": "still",
+   "kind": "loop",
    "position": "Lying on your side",
    "setup": "Operated side up, elbow bent at your side, towel under the elbow.",
    "steps": [
@@ -3492,31 +3532,51 @@
    },
    "media": {
     "w-sage": {
+     "video": {
+      "file": "media/sler-w-sage.ab0ace18fb.mp4",
+      "bytes": 477327,
+      "sha256": "ab0ace18fb617814dfd4abbbec375e6d0da06aec1526bda91d74899a8000d8d1"
+     },
      "poster": {
-      "file": "media/sler-w-sage.a82c49abdd.jpg",
-      "bytes": 101799,
-      "sha256": "a82c49abdda82913ea28be37327184859ea610918c92dff507a46007a18c9cc1"
+      "file": "media/sler-w-sage.c72a78126d.jpg",
+      "bytes": 72450,
+      "sha256": "c72a78126d5b68551ccd20a7a518e867107c89828dbaacb3558f1f4f7f99a90a"
      }
     },
     "w-night": {
+     "video": {
+      "file": "media/sler-w-night.02bee76b96.mp4",
+      "bytes": 399433,
+      "sha256": "02bee76b96675722320d31049751c9f133d5b4b82fb4a20ce49eb584f58d9d5b"
+     },
      "poster": {
-      "file": "media/sler-w-night.736702e2e8.jpg",
-      "bytes": 93597,
-      "sha256": "736702e2e81fb2665fa653d1a6745e3fe7c88e04624d24acbf9477d3485cda24"
+      "file": "media/sler-w-night.81b459d08a.jpg",
+      "bytes": 62458,
+      "sha256": "81b459d08aada331ea7b1776703fa5f8d0c5afdd8f81798d8746a6d9cc45ce11"
      }
     },
     "m-sage": {
+     "video": {
+      "file": "media/sler-m-sage.643d71fdff.mp4",
+      "bytes": 436870,
+      "sha256": "643d71fdff3a90fb445cfa3785ee0181adbd8f6f8380054d3c362c0bbfcb8a23"
+     },
      "poster": {
-      "file": "media/sler-m-sage.0f5b48d9a1.jpg",
-      "bytes": 97596,
-      "sha256": "0f5b48d9a1b488771b72e36779eebfcaad503c31d4f5debe2397966553026771"
+      "file": "media/sler-m-sage.49f2cc26f6.jpg",
+      "bytes": 65243,
+      "sha256": "49f2cc26f640d53435b54a9c884ca2384e15af5dbc5013ff58c421efddcbd0bf"
      }
     },
     "m-night": {
+     "video": {
+      "file": "media/sler-m-night.0703d592f5.mp4",
+      "bytes": 371201,
+      "sha256": "0703d592f545c2638947d38ff9c95e03e42c2d8b4d6a302a64656caeb6e63e83"
+     },
      "poster": {
-      "file": "media/sler-m-night.4591e26ecb.jpg",
-      "bytes": 89186,
-      "sha256": "4591e26ecb883f4b06d1e37d364aba63d8cf79520c17fae7979766e75ab5651f"
+      "file": "media/sler-m-night.be418060c3.jpg",
+      "bytes": 58016,
+      "sha256": "be418060c326dbccfe513abe30d3fc9efe2a4379d5cf2036a88c960aa9d9815e"
      }
     }
    }
@@ -3525,7 +3585,7 @@
    "id": "rolls",
    "name": "Shoulder rolls",
    "area": "Shoulder and arm",
-   "kind": "still",
+   "kind": "loop",
    "position": "Sitting",
    "setup": "Hands resting on your thighs.",
    "steps": [
@@ -3546,31 +3606,51 @@
    },
    "media": {
     "w-sage": {
+     "video": {
+      "file": "media/rolls-w-sage.68873a4aec.mp4",
+      "bytes": 525185,
+      "sha256": "68873a4aec80d32c2f9ac6482e152ba4c3b8ce10d6df4aaa631f4012ede6d87b"
+     },
      "poster": {
-      "file": "media/rolls-w-sage.576512a03c.jpg",
-      "bytes": 72962,
-      "sha256": "576512a03ceabc17aea62e65d547986de503a0af17180629721bb1982a0ba1b3"
+      "file": "media/rolls-w-sage.09927c6b3d.jpg",
+      "bytes": 55982,
+      "sha256": "09927c6b3da0ed3bd53f2bfb6d56f38234b8df299e36bfcd65bbae04fa0b5d37"
      }
     },
     "w-night": {
+     "video": {
+      "file": "media/rolls-w-night.bb52236eee.mp4",
+      "bytes": 448824,
+      "sha256": "bb52236eee9fe7e22074e4f5a4ddbb17e0af5f9297b2526a86038e8fde0fce5a"
+     },
      "poster": {
-      "file": "media/rolls-w-night.c9537f71c5.jpg",
-      "bytes": 60612,
-      "sha256": "c9537f71c57830c1ba9b1c16d2df5c1e71fd6a9a909574e8ea91105aaa5d6e25"
+      "file": "media/rolls-w-night.d78249a908.jpg",
+      "bytes": 52877,
+      "sha256": "d78249a90800ad10dda39a698c9790715664371fd2e17b16672644ad42689335"
      }
     },
     "m-sage": {
+     "video": {
+      "file": "media/rolls-m-sage.20296598cd.mp4",
+      "bytes": 490413,
+      "sha256": "20296598cdde6c0af1d39633d9963be8ec17df45871523e6d4534324e329b826"
+     },
      "poster": {
-      "file": "media/rolls-m-sage.17da405791.jpg",
-      "bytes": 80962,
-      "sha256": "17da405791da351c983dca80e25337a8c33bf49dc963d1d1b12a30e1d6e1f540"
+      "file": "media/rolls-m-sage.3eeecf6015.jpg",
+      "bytes": 55992,
+      "sha256": "3eeecf6015786a8189dbdced182723489bded8087ac4f7dfca15f880b684698b"
      }
     },
     "m-night": {
+     "video": {
+      "file": "media/rolls-m-night.2f7f36ff6b.mp4",
+      "bytes": 424467,
+      "sha256": "2f7f36ff6b0132a01c71ea8f7ce19f68c85842070e78b703baaa5590a041988a"
+     },
      "poster": {
-      "file": "media/rolls-m-night.382701597a.jpg",
-      "bytes": 66334,
-      "sha256": "382701597a5455e1b6c7e63a28ac066ddec7867a2792a695afda5a730bb298ee"
+      "file": "media/rolls-m-night.5e844856ca.jpg",
+      "bytes": 52457,
+      "sha256": "5e844856ca9c723d31a2058182475c4f84d42ffe9b5728df1816af00e59bb8cb"
      }
     }
    }
@@ -3579,7 +3659,7 @@
    "id": "blade",
    "name": "Shoulder blade squeezes",
    "area": "Shoulder and arm",
-   "kind": "still",
+   "kind": "loop",
    "position": "Sitting tall",
    "setup": "Hands resting on your thighs.",
    "steps": [
@@ -3599,31 +3679,51 @@
    },
    "media": {
     "w-sage": {
+     "video": {
+      "file": "media/blade-w-sage.1778daeff4.mp4",
+      "bytes": 411866,
+      "sha256": "1778daeff4d14758a5dba9dee8d6edf4f6516673b033449670eaf254e5fdf5f6"
+     },
      "poster": {
-      "file": "media/blade-w-sage.e887a70e98.jpg",
-      "bytes": 56900,
-      "sha256": "e887a70e989c93a1a2721f10ad865b1f3d7cb7a91f4b201b299e7aab7669161e"
+      "file": "media/blade-w-sage.21e50af9ef.jpg",
+      "bytes": 60209,
+      "sha256": "21e50af9ef279824d9612be90b12f401bf634751bb62d4f1a5b6d3d6a9d7d9d0"
      }
     },
     "w-night": {
+     "video": {
+      "file": "media/blade-w-night.7ac4be15c1.mp4",
+      "bytes": 364055,
+      "sha256": "7ac4be15c1a8df812c53e83c6944eaa56ce20e3ded2b833c89f35472ab83994b"
+     },
      "poster": {
-      "file": "media/blade-w-night.669a6b16e6.jpg",
-      "bytes": 56589,
-      "sha256": "669a6b16e6ffc78ac427e12afc02b03cfeba2dec154ec17b2db908c4b7ad8f56"
+      "file": "media/blade-w-night.a3baaf4fc2.jpg",
+      "bytes": 53829,
+      "sha256": "a3baaf4fc20b2926075358b1fdad18fa0e2ae9b95cbddad88336ce099f7ea625"
      }
     },
     "m-sage": {
+     "video": {
+      "file": "media/blade-m-sage.b31427f631.mp4",
+      "bytes": 403633,
+      "sha256": "b31427f6312b5d968d59c18fc3b4b73a242bb27a0ca439f4454ecb3c2899eca6"
+     },
      "poster": {
-      "file": "media/blade-m-sage.7c6eec6975.jpg",
-      "bytes": 53484,
-      "sha256": "7c6eec697589f1572d9ae809edf6f8aca0afc537e556083634bcb49e77c2faea"
+      "file": "media/blade-m-sage.178bc38a33.jpg",
+      "bytes": 51794,
+      "sha256": "178bc38a33a173a78579c5f147c40f3f4f26af678e45af2ed14514314a7d1759"
      }
     },
     "m-night": {
+     "video": {
+      "file": "media/blade-m-night.9cef8453bd.mp4",
+      "bytes": 358364,
+      "sha256": "9cef8453bdd5ec8765c53fb923e7e27e00d461e630a9a619fd417627e0ff39a6"
+     },
      "poster": {
-      "file": "media/blade-m-night.b4e086d42f.jpg",
-      "bytes": 54533,
-      "sha256": "b4e086d42f67a342e135fd908ae4d8c7e54de63b4d5430027651abd5d0eb6539"
+      "file": "media/blade-m-night.5acfa6f1b0.jpg",
+      "bytes": 48272,
+      "sha256": "5acfa6f1b02478d4747a4e971c6cd43ae243b8c646d543db6cd735baf53e6bdd"
      }
     }
    }
@@ -3632,7 +3732,7 @@
    "id": "grip",
    "name": "Grip squeezes",
    "area": "Shoulder and arm",
-   "kind": "still",
+   "kind": "loop",
    "position": "Sitting",
    "setup": "Foam ball in the operated hand.",
    "steps": [
@@ -3652,31 +3752,51 @@
    },
    "media": {
     "w-sage": {
+     "video": {
+      "file": "media/grip-w-sage.99e129d89d.mp4",
+      "bytes": 662496,
+      "sha256": "99e129d89d403bbd9a47073e352ae2cf265a1f23c4123fad8ef75904070c935d"
+     },
      "poster": {
-      "file": "media/grip-w-sage.3a95ae62fa.jpg",
-      "bytes": 75867,
-      "sha256": "3a95ae62fa69be5b65b4f9fabbe0adbc790cab8e26a42b560f7bf280d448d9e2"
+      "file": "media/grip-w-sage.62e065ce83.jpg",
+      "bytes": 90064,
+      "sha256": "62e065ce8356cdcbf40990cc1bc9551c56119a3f20d67cf53cdc9fad92579280"
      }
     },
     "w-night": {
+     "video": {
+      "file": "media/grip-w-night.056eaf505a.mp4",
+      "bytes": 530643,
+      "sha256": "056eaf505a51313a1e9986d9adbde3b3235eee6286704f861166018a7dcdd295"
+     },
      "poster": {
-      "file": "media/grip-w-night.f5ed63fb19.jpg",
-      "bytes": 72660,
-      "sha256": "f5ed63fb19f08c080610a2ff8f7caadda35d40dd5d8a94a4d940f325b875410b"
+      "file": "media/grip-w-night.2844d6f0d9.jpg",
+      "bytes": 76628,
+      "sha256": "2844d6f0d9260497afa41a9d6205854b7f676ad503c93c36c4aafc861e868e87"
      }
     },
     "m-sage": {
+     "video": {
+      "file": "media/grip-m-sage.e6621ab05d.mp4",
+      "bytes": 558114,
+      "sha256": "e6621ab05de91935de3bbf75b82aed0996ff02c20c2d0cae107a5f904a754aa2"
+     },
      "poster": {
-      "file": "media/grip-m-sage.4da7117e97.jpg",
-      "bytes": 75119,
-      "sha256": "4da7117e970a42451446eace6e643cb413a45b19402d83f0e4c78dcf10cf5372"
+      "file": "media/grip-m-sage.96aa6756ad.jpg",
+      "bytes": 83489,
+      "sha256": "96aa6756ad58a6f628592e669ad7f3b12999ae71435f1a106d437315c29b87e9"
      }
     },
     "m-night": {
+     "video": {
+      "file": "media/grip-m-night.50792c0187.mp4",
+      "bytes": 458617,
+      "sha256": "50792c01873e5bd59df751422765f069a4d24f1bc99c634fd184d50fed6bb88a"
+     },
      "poster": {
-      "file": "media/grip-m-night.f3ea3c95ed.jpg",
-      "bytes": 71501,
-      "sha256": "f3ea3c95eda255aaae0508d3a01b53e769329bdf216088da81b438b5b983b999"
+      "file": "media/grip-m-night.e3d781af89.jpg",
+      "bytes": 71871,
+      "sha256": "e3d781af89dd8e0084c8b42f90626a532468139a653bd4105a390745dc873f98"
      }
     }
    }
@@ -3961,7 +4081,7 @@
    "id": "chin",
    "name": "Chin tucks",
    "area": "Balance and spine",
-   "kind": "still",
+   "kind": "loop",
    "position": "Sitting tall",
    "setup": "Look straight ahead.",
    "steps": [
@@ -3982,31 +4102,51 @@
    },
    "media": {
     "w-sage": {
+     "video": {
+      "file": "media/chin-w-sage.28e95bc32b.mp4",
+      "bytes": 470244,
+      "sha256": "28e95bc32b7e68e98446ffc1c2e3545bc1e9159f41fd1f49315ee4e42de8f59b"
+     },
      "poster": {
-      "file": "media/chin-w-sage.0e5c346498.jpg",
-      "bytes": 56578,
-      "sha256": "0e5c346498daf34cd7fba0ad77413ff086e88ad661099bf0b4ab380df67f8ef9"
+      "file": "media/chin-w-sage.342564eacf.jpg",
+      "bytes": 66263,
+      "sha256": "342564eacf09589dda7d030bfea9e883bdab6c6989bee3db9230973f2b925306"
      }
     },
     "w-night": {
+     "video": {
+      "file": "media/chin-w-night.9bc42ff3d8.mp4",
+      "bytes": 420594,
+      "sha256": "9bc42ff3d8af19948a22dcfe8e8ae8164dc5272bd1d5e3985330262a3652a771"
+     },
      "poster": {
-      "file": "media/chin-w-night.4c27413fd1.jpg",
-      "bytes": 56208,
-      "sha256": "4c27413fd1d3512fece8fe6182f652e9901594d50e94a11d3089b6649d64a823"
+      "file": "media/chin-w-night.6bc498aa6b.jpg",
+      "bytes": 59626,
+      "sha256": "6bc498aa6b7092199bbdf70d3762d271fb8ae66b3fbcb93562ec4a09888fa919"
      }
     },
     "m-sage": {
+     "video": {
+      "file": "media/chin-m-sage.737ca4770a.mp4",
+      "bytes": 418291,
+      "sha256": "737ca4770abd00a7430a36a26d3165b708625c62e607c1df81f71ec05d958213"
+     },
      "poster": {
-      "file": "media/chin-m-sage.759550ea9a.jpg",
-      "bytes": 53230,
-      "sha256": "759550ea9ad4876ba65c6dc97f8d9a69200f2564da89388997799cd0de3daf21"
+      "file": "media/chin-m-sage.1c543364ad.jpg",
+      "bytes": 54841,
+      "sha256": "1c543364adfc296fef43a703767f6626f18b8853678680826db25370e5949914"
      }
     },
     "m-night": {
+     "video": {
+      "file": "media/chin-m-night.15a5defb26.mp4",
+      "bytes": 379058,
+      "sha256": "15a5defb261a01aeea9376f882cd52bd8808b4cb756ee68c20f4909766edfc2e"
+     },
      "poster": {
-      "file": "media/chin-m-night.329875abfb.jpg",
-      "bytes": 54164,
-      "sha256": "329875abfb224ee0923f4db8bbbce23742e802f2369710410fa579405b32cf2e"
+      "file": "media/chin-m-night.6574ff9cde.jpg",
+      "bytes": 51939,
+      "sha256": "6574ff9cdeebad4abb9086a6d01d9fddc4dfb0760900770515fd2e71b6782b2f"
      }
     }
    }
