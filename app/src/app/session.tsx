@@ -75,7 +75,10 @@ export default function SessionPlayer() {
   // Slightly larger text on a phone: a little less demo and ring, so the rep count stays above the buttons.
   const snug = !tablet && fontScale > 1.1;
   // During the exercise a name that needs two lines takes its second line from the demo, not from the rep count.
-  const runDemoH = (name: string) => (tablet || wide || big || name.length <= 22 ? demoH : demoH - 34 * fontScale);
+  // Android phones are often shorter than an iPhone: the demo gives way there too. 530 is everything else on the screen.
+  const room = height - insets.top - insets.bottom - 530 - 150 * (fontScale - 1);
+  const runH = ANDROID && !tablet && !wide && !big ? Math.max(140, Math.min(demoH, room)) : demoH;
+  const runDemoH = (name: string) => (tablet || wide || big || name.length <= 22 ? runH : runH - 34 * fontScale);
   const ringSize = tablet ? 220 : big ? 120 : snug ? 130 : 150;
   const lib = useLibrary();
   const store = useStore();
