@@ -76,6 +76,8 @@ footer{color:var(--mute);font-size:15px;padding:22px 0 50px}
       <div><label class="t" for="state">State you're licensed in</label><input type="text" id="state"></div>
       <div><label class="t" for="lic">License number</label><input type="text" id="lic" autocomplete="off"></div>
     </div>
+    <label class="t" for="sides">When an exercise is done on each side, the app shows the same clip, on the same side, for both halves. Is that clear enough for a patient? <span>(optional)</span></label>
+    <textarea id="sides"></textarea>
     <label class="t" for="overall">Anything else we should know? <span>(optional)</span></label>
     <textarea id="overall"></textarea>
     <p id="miss" class="miss" role="alert" hidden></p>
@@ -93,7 +95,7 @@ const EX = [
  {id:'rolls',name:'Shoulder rolls',pos:'Sitting.',setup:'Hands resting on your thighs.',steps:['Lift your shoulders up.','Roll them back and down.','Repeat in a slow circle.'],ask:'Is the backward roll clear, or does it look like a plain shrug?'},
  {id:'blade',name:'Shoulder blade squeezes',pos:'Sitting tall.',setup:'Hands resting on your thighs.',steps:['Squeeze your shoulder blades back and down.','Hold, then relax.'],ask:'Can you see the shoulder blades move back and down?'},
  {id:'grip',name:'Grip squeezes',pos:'Sitting.',setup:'Foam ball in the operated hand.',steps:['Squeeze the ball.','Hold, then relax.']},
- {id:'ankle',name:'Ankle circles',pos:'Sitting in a chair.',setup:'Straighten the operated leg out in front of you.',steps:['Draw slow circles with your foot.','Move only at the ankle.','Change direction halfway.']},
+ {id:'ankle',name:'Ankle circles',pos:'Sitting in a chair.',setup:'Straighten the operated leg out in front of you.',steps:['Draw slow circles with your foot.','Move only at the ankle.','Change direction halfway.'],ask:'The clip only circles one way, but the steps say to change direction halfway. Is that clear enough, or should the clip show both directions?'},
  {id:'chin',name:'Chin tucks',pos:'Sitting tall.',setup:'Look straight ahead.',steps:['Glide your chin straight back, making a double chin.',"Don't tip your head up or down.",'Hold, then relax.']},
  {id:'ptilt',name:'Pelvic tilts',pos:'Lying on your back.',setup:'Knees bent, feet flat.',steps:['Tighten your stomach.','Flatten your lower back into the bed.','Hold, then relax.'],ask:'This is a close-up of the hips. Is the size and direction of the tilt right?'}
 ];
@@ -141,7 +143,7 @@ for (const e of EX) {
   $('n-' + e.id).value = r.n; $('n-' + e.id).oninput = ev => { r.n = ev.target.value; store(); };
   show(e);
 }
-const FIELDS = ['name','cred','state','lic','overall'];
+const FIELDS = ['name','cred','state','lic','sides','overall'];
 for (const f of FIELDS) { $(f).value = S.f[f] || ''; $(f).oninput = () => { S.f[f] = $(f).value; store(); }; }
 progress();
 
@@ -153,6 +155,7 @@ function review() {
     if (r.v === 'fix' && r.what.length) L.push(`   Fix: ${r.what.join(', ')}`);
     if (r.v === 'fix' && r.who.length) L.push(`   Clip: ${r.who.join(' and ')}`);
     if (r.n.trim()) L.push(`   Notes: ${r.n.trim().replace(/\n/g, '\n   ')}`); });
+  if ($('sides').value.trim()) L.push('', `Same clip for both sides: ${$('sides').value.trim()}`);
   if ($('overall').value.trim()) L.push('', `Other comments: ${$('overall').value.trim()}`);
   return L.join('\n');
 }
