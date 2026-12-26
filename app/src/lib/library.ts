@@ -83,10 +83,13 @@ const FILMED: Record<string, Filmed | { w: Filmed; m: Filmed }> = {
   isoflex: 'right',
   isoabd: 'left',
   iso: 'right',
-  cer: 'left',
-  sler: 'left',
+  cer: 'right',
+  sler: 'right',
   grip: 'right',
 };
+
+// The stills these clips replaced showed the other arm, and a phone can still have the old list saved.
+const STILL: Record<string, Filmed> = { cer: 'left', sler: 'left' };
 
 export function demoFor(ex: LibraryExercise | undefined, dark: boolean, who: 'w' | 'm' = 'w', side?: string | null) {
   if (!ex) return null;
@@ -94,7 +97,7 @@ export function demoFor(ex: LibraryExercise | undefined, dark: boolean, who: 'w'
   const key = ([`${who}-${light}`, `w-${light}`, 'w-sage'] as const).find((k) => ex.media[k]);
   const m = key && ex.media[key];
   if (!m) return null;
-  const filmed = FILMED[ex.id];
+  const filmed = (!m.video && STILL[ex.id]) || FILMED[ex.id];
   const shows = typeof filmed === 'object' ? filmed[key[0] as 'w' | 'm'] : filmed;
   const mirrored = !!shows && (side === 'left' || side === 'right') && side !== shows;
   return { video: m.video ? CLIP_BASE + m.video.file : null, poster: CLIP_BASE + m.poster.file, mirrored };
