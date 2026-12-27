@@ -15,14 +15,14 @@ body{margin:0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;backg
 .brand{display:flex;gap:10px;align-items:center;font-weight:650;padding:22px 0 0}
 .brand img{width:34px;height:34px;border-radius:9px}
 h1{font-size:30px;line-height:1.2;margin:18px 0 10px;text-wrap:balance}
-h2{font-size:23px;line-height:1.25;margin:0}
-h3{font-size:17px;margin:0 0 6px}
+h2,h3.ex{font-size:23px;line-height:1.25;margin:0}
+h4{font-size:17px;margin:0 0 6px}
 p{margin:0 0 12px;max-width:66ch}
 ul.plain,ol{margin:0 0 12px;padding-left:22px}li{margin:3px 0}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:18px}
 .bar .wrap{display:flex;gap:14px;align-items:center;padding-top:10px;padding-bottom:10px;font-size:15px}
 .track{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.track i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
-section{padding:34px 0;border-bottom:1px solid var(--line);scroll-margin-top:52px}
+section{padding:34px 0;border-bottom:1px solid var(--line);scroll-margin-top:64px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 16px}
 figure{margin:0}video{display:block;width:100%;aspect-ratio:4/3;background:#e8ded8;border-radius:12px}
 figcaption{font-size:15px;color:var(--mute);padding:5px 2px 0}
@@ -42,12 +42,18 @@ textarea{min-height:88px;resize:vertical}
 button{font:inherit;font-weight:650;min-height:50px;padding:10px 20px;border-radius:12px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
 button.pri{background:var(--acc);color:var(--on)}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px}
+#next{min-height:44px;padding:6px 14px;font-size:15px;white-space:nowrap}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding-top:22px}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav a span{font-weight:400;color:var(--mute);margin-left:7px}
+.area{font-size:26px;padding-top:40px;scroll-margin-top:64px}
+.pair img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#e8ded8;border-radius:12px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .miss{color:var(--fail);font-weight:600}.miss a{color:inherit}
 #status{min-height:1.6em}
 footer{color:var(--mute);font-size:15px;padding:22px 0 50px}
 [hidden]{display:none!important}
-@media (max-width:560px){body{font-size:16px}h1{font-size:26px}.pair{gap:8px}.two{grid-template-columns:1fr}.btns button{width:100%}}
+@media (max-width:560px){#next{padding:6px 10px}.bar .wrap{gap:10px}body{font-size:16px}h1{font-size:26px}.pair{gap:8px}.two{grid-template-columns:1fr}.btns button{width:100%}}
 @media (max-width:360px){.opts{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -55,18 +61,20 @@ footer{color:var(--mute);font-size:15px;padding:22px 0 50px}
 <body>
 <header class="wrap">
   <div class="brand"><img src="icon.png" alt="">MendPace</div>
-  <h1>Would you be comfortable with a patient copying these 8 demos?</h1>
+  <h1>Would you be comfortable with a patient copying these 60 demos?</h1>
   <p>MendPace is a home exercise app. It guides people through the exercises their own physical therapist gave them. Before patients see these demos, we need a licensed PT to check them.</p>
   <ul class="plain">
-    <li>Watch each short clip. There is a woman and a man for every exercise.</li>
+    <li>Look at each demo. There is a woman and a man for every exercise. Most are short clips, and held positions are pictures.</li>
     <li>Read the steps, then choose <b>Approve</b> or <b>Needs a fix</b>.</li>
     <li>At the end, copy your review and paste it into your User Interviews message thread.</li>
   </ul>
   <p>The people in the clips are AI-generated, so please look closely for movement that isn't right. We want your honest opinion. You're paid the same whatever you decide.</p>
-  <p>Your answers stay in this browser until you copy them, so finish on the device you started on.</p>
+  <p>Allow 60 to 90 minutes. You can stop and come back, because your answers are saved in this browser. Use the same device and browser each time, and not a private window.</p>
+  <p id="nosave" class="miss" hidden>This browser is not saving your answers. Please open this page in a normal window before you start.</p>
 </header>
-<div class="bar"><div class="wrap"><span id="count" aria-live="polite">0 of 8 reviewed</span><span class="track"><i id="fill"></i></span></div></div>
+<div class="bar"><div class="wrap"><span id="count" aria-live="polite">0 of 60 reviewed</span><span class="track"><i id="fill"></i></span><button id="next">Next to review</button></div></div>
 <main class="wrap">
+  <nav id="areas" aria-label="Body areas"></nav>
   <div id="list"></div>
   <section id="finish">
     <h2>Finish your review</h2>
@@ -81,23 +89,75 @@ footer{color:var(--mute);font-size:15px;padding:22px 0 50px}
     <label class="t" for="overall">Anything else we should know? <span>(optional)</span></label>
     <textarea id="overall"></textarea>
     <p id="miss" class="miss" role="alert" hidden></p>
-    <div class="btns"><button class="pri" id="copy">Copy my review</button><button id="save">Save as a file</button></div>
+    <div class="btns"><button class="pri" id="copy">Copy my review</button><button id="save">Save as a file</button><button id="backup">Save a backup of unfinished work</button></div>
     <p id="status" role="status"></p>
     <div id="outwrap" hidden><label class="t" for="out">Your review</label><textarea id="out" readonly rows="12"></textarea></div>
   </section>
 </main>
 <footer class="wrap">Reps and hold times come from each patient's own plan, so they aren't part of this review.</footer>
 <script>
-const VERSION = '2026-12-26';
+const VERSION = '2026-12-27';
 const EX = [
- {id:'cer',name:'Cane-assisted external rotation',pos:'Standing.',setup:'Elbows bent at your sides, cane held in both hands.',steps:['Keep the operated elbow at your side.','Use your good arm to push the cane and turn the operated forearm out.','Return slowly.'],ask:'This is often taught lying down. Is the standing version acceptable?'},
- {id:'sler',name:'Side-lying external rotation',pos:'Lying on your side.',setup:'Operated side up, elbow bent at your side, towel under the elbow.',steps:['Keep the elbow at your side.','Turn the forearm up toward the ceiling.','Lower slowly.']},
- {id:'rolls',name:'Shoulder rolls',pos:'Sitting.',setup:'Hands resting on your thighs.',steps:['Lift your shoulders up.','Roll them back and down.','Repeat in a slow circle.'],ask:'Is the backward roll clear, or does it look like a plain shrug?'},
- {id:'blade',name:'Shoulder blade squeezes',pos:'Sitting tall.',setup:'Hands resting on your thighs.',steps:['Squeeze your shoulder blades back and down.','Hold, then relax.'],ask:'Can you see the shoulder blades move back and down?'},
- {id:'grip',name:'Grip squeezes',pos:'Sitting.',setup:'Foam ball in the operated hand.',steps:['Squeeze the ball.','Hold, then relax.']},
- {id:'ankle',name:'Ankle circles',pos:'Sitting in a chair.',setup:'Straighten the operated leg out in front of you.',steps:['Draw slow circles with your foot.','Move only at the ankle.','Change direction halfway.'],ask:'The clip only circles one way, but the steps say to change direction halfway. Is that clear enough, or should the clip show both directions?'},
- {id:'chin',name:'Chin tucks',pos:'Sitting tall.',setup:'Look straight ahead.',steps:['Glide your chin straight back, making a double chin.',"Don't tip your head up or down.",'Hold, then relax.']},
- {id:'ptilt',name:'Pelvic tilts',pos:'Lying on your back.',setup:'Knees bent, feet flat.',steps:['Tighten your stomach.','Flatten your lower back into the bed.','Hold, then relax.'],ask:'This is a close-up of the hips. Is the size and direction of the tilt right?'}
+ {"id": "p-quad", "area": "Knee", "name": "Quad set", "pos": "Lying on your back.", "setup": "Legs straight, rolled towel under the operated knee.", "steps": ["Tighten the muscle on top of your thigh.", "Press the back of your knee down into the towel.", "Hold, then relax."]},
+ {"id": "p-heel", "area": "Knee", "name": "Heel slides", "pos": "Lying on your back.", "setup": "Legs straight.", "steps": ["Slowly bend your knee, sliding your heel toward your buttock.", "Keep the heel on the bed.", "Slide back until the leg is straight."]},
+ {"id": "p-slr", "area": "Knee", "name": "Straight leg raise", "pos": "Lying on your back.", "setup": "Operated leg straight, other knee bent with the foot flat.", "steps": ["Tighten your thigh.", "Keep the leg completely straight and raise it about 12 inches.", "Hold, then lower slowly."]},
+ {"id": "p-saq", "area": "Knee", "name": "Short arc quad", "pos": "Lying on your back.", "setup": "Towel roll under the operated knee.", "steps": ["Raise your heel off the bed until the knee is straight.", "Hold, then lower slowly."]},
+ {"id": "p-bend", "area": "Knee", "name": "Seated knee bend", "pos": "Sitting in a chair.", "setup": "Sit with the operated knee bent as far as is comfortable.", "steps": ["Put your other foot in front of the operated ankle.", "Gently push the operated leg back to bend the knee further.", "Hold, then release."]},
+ {"id": "laq", "area": "Knee", "name": "Long arc quad", "pos": "Sitting in a chair.", "setup": "Sit tall, feet flat, back against the chair.", "steps": ["Straighten the operated knee until the leg is level.", "Hold, then lower slowly."]},
+ {"id": "tke", "area": "Knee", "name": "Terminal knee extension", "pos": "Standing.", "setup": "Band looped behind the operated knee and anchored in front of you. Step back until the band is snug.", "steps": ["Let the knee bend slightly.", "Push the knee back to straighten it against the band.", "Keep both feet planted. Hold, then relax."]},
+ {"id": "hcurl", "area": "Knee", "name": "Standing hamstring curls", "pos": "Standing at a chair.", "setup": "Hold the chair back with both hands.", "steps": ["Bend the operated knee, bringing the heel toward your buttock.", "Keep your thighs side by side.", "Lower slowly."]},
+ {"id": "prone", "area": "Knee", "name": "Prone knee bends", "pos": "Lying on your stomach.", "setup": "Legs straight, forehead resting on your hands.", "steps": ["Bend the operated knee, bringing the heel toward your buttock.", "Keep your hips down on the bed.", "Lower slowly."]},
+ {"id": "hams", "area": "Knee", "name": "Seated hamstring stretch", "pos": "Sitting on the edge of a chair.", "setup": "Operated leg straight out in front, heel on the floor.", "steps": ["Sit tall and lean forward from your hips.", "Stop when you feel a stretch behind the thigh.", "Hold, then sit back up."]},
+ {"id": "bike", "area": "Knee", "name": "Stationary bike, rocking", "pos": "On a stationary bike.", "setup": "Seat high enough that the knee is only slightly bent at the bottom.", "steps": ["Pedal forward as far as is comfortable.", "Rock back the other way.", "Rock back and forth until a full turn is easy."], "ask": "Is the small rocking movement easy enough to see?"},
+ {"id": "step", "area": "Knee", "name": "Step-ups", "pos": "Standing at a step.", "setup": "Hold a rail or counter. Operated foot on the step.", "steps": ["Step up, straightening the operated knee.", "Bring the other foot up.", "Step down with the other foot first."]},
+ {"id": "kstretch", "area": "Knee", "name": "Knee extension stretch", "pos": "Sitting.", "setup": "Operated heel resting on a chair or stool in front of you, nothing under the knee.", "steps": ["Relax the leg and let the knee sink straight.", "You can rest a hand gently on top of the thigh."], "still": 1},
+ {"id": "squat", "area": "Knee", "name": "Mini squats at the counter", "pos": "Standing at a counter.", "setup": "Hands on the counter, feet hip-width apart.", "steps": ["Bend both knees a little, as if starting to sit.", "Keep your heels down and knees over your toes.", "Straighten back up."]},
+ {"id": "sts", "area": "Knee", "name": "Sit to stand", "pos": "Sitting in a firm chair.", "setup": "Scoot forward, feet flat and slightly back.", "steps": ["Lean forward, nose over toes.", "Push through both legs to stand up.", "Sit back down slowly."]},
+ {"id": "wall", "area": "Knee", "name": "Wall sits", "pos": "Standing against a wall.", "setup": "Back flat against the wall, feet about a foot in front of you.", "steps": ["Slide down until your knees are slightly bent.", "Keep your knees over your ankles.", "Hold, then slide back up."], "still": 1},
+ {"id": "bridge", "area": "Hip", "name": "Bridges", "pos": "Lying on your back.", "setup": "Knees bent, feet flat, arms at your sides.", "steps": ["Tighten your buttocks.", "Lift your hips off the bed until your body is in a straight line.", "Hold, then lower slowly."]},
+ {"id": "abd", "area": "Hip", "name": "Standing hip abduction", "pos": "Standing at a chair.", "setup": "Hold the chair back, stand tall.", "steps": ["Lift the operated leg out to the side.", "Keep your toes pointing forward and your trunk upright.", "Lower slowly."]},
+ {"id": "clam", "area": "Hip", "name": "Clamshells", "pos": "Lying on your side.", "setup": "Operated side up, knees bent, heels together.", "steps": ["Keep your feet together.", "Lift the top knee.", "Lower slowly. Don't roll your hips back."]},
+ {"id": "habd", "area": "Hip", "name": "Lying hip abduction", "pos": "Lying on your back.", "setup": "Legs straight.", "steps": ["Slide the operated leg out to the side.", "Keep the toes pointing up.", "Slide it back to the middle."]},
+ {"id": "slabd", "area": "Hip", "name": "Side-lying hip abduction", "pos": "Lying on your side.", "setup": "Operated side up, bottom knee bent, top leg straight.", "steps": ["Lift the top leg toward the ceiling.", "Keep it in line with your body, toes forward.", "Lower slowly."], "ask": "Is the height of the leg lift right for a patient at home?"},
+ {"id": "hext", "area": "Hip", "name": "Standing hip extension", "pos": "Standing at a chair.", "setup": "Hold the chair back, stand tall.", "steps": ["Move the operated leg straight back.", "Keep the knee straight and don't lean forward.", "Bring it back slowly."]},
+ {"id": "smarch", "area": "Hip", "name": "Standing marching", "pos": "Standing at a counter.", "setup": "Hold the counter, stand tall.", "steps": ["Lift one knee toward your chest.", "Lower it, then lift the other.", "Keep your trunk upright."]},
+ {"id": "march", "area": "Hip", "name": "Seated marching", "pos": "Sitting in a chair.", "setup": "Sit tall, feet flat.", "steps": ["Lift one knee a few inches off the chair.", "Lower it, then lift the other."]},
+ {"id": "hflex", "area": "Hip", "name": "Half-kneeling hip flexor stretch", "pos": "Half kneeling.", "setup": "Operated knee down on a mat, with a cushion under it if the knee is sore. Other foot forward.", "steps": ["Tighten your buttocks.", "Shift your weight gently forward.", "Stop when you feel a stretch at the front of the hip and hold."], "still": 1, "ask": "Does the ring mark the correct hip?"},
+ {"id": "glute", "area": "Hip", "name": "Glute sets", "pos": "Lying on your back.", "setup": "Legs straight.", "steps": ["Squeeze your buttocks together.", "Hold, then relax."], "still": 1},
+ {"id": "quad", "area": "Hip", "name": "Standing quad stretch", "pos": "Standing at a wall.", "setup": "One hand on the wall for balance.", "steps": ["Bend the operated knee and hold the ankle, or use a strap.", "Keep your knees side by side.", "Hold the stretch at the front of the thigh."], "still": 1},
+ {"id": "p-ankle", "area": "Ankle and calf", "name": "Ankle pumps", "pos": "Lying on your back.", "setup": "Legs straight and relaxed.", "steps": ["Point your foot down.", "Pull it up toward you.", "Keep it moving at a steady pace."]},
+ {"id": "ankle", "area": "Ankle and calf", "name": "Ankle circles", "pos": "Sitting in a chair.", "setup": "Straighten the operated leg out in front of you.", "steps": ["Draw slow circles with your foot.", "Move only at the ankle.", "Change direction halfway."], "ask": "The clip only circles one way, but the steps say to change direction halfway. Is that clear enough, or should the clip show both directions?"},
+ {"id": "press", "area": "Ankle and calf", "name": "Band ankle presses", "pos": "Sitting with the leg out.", "setup": "Band around the ball of the foot, ends held in your hands.", "steps": ["Point your foot down against the band.", "Return slowly."]},
+ {"id": "strap", "area": "Ankle and calf", "name": "Calf stretch with a strap", "pos": "Sitting with the leg out.", "setup": "Strap or towel around the ball of the foot.", "steps": ["Keep the knee straight.", "Gently pull the strap to bring your toes toward you.", "Hold the stretch in your calf."], "ask": "The upper body leans back a little. Is that acceptable?"},
+ {"id": "calf", "area": "Ankle and calf", "name": "Standing calf stretch at the wall", "pos": "Standing facing a wall.", "setup": "Hands on the wall, operated leg back.", "steps": ["Keep the back heel down and the knee straight.", "Bend the front knee and lean toward the wall.", "Hold the stretch in your calf."], "still": 1},
+ {"id": "heelr", "area": "Ankle and calf", "name": "Seated heel raises", "pos": "Sitting in a chair.", "setup": "Feet flat on the floor.", "steps": ["Lift both heels, keeping the toes down.", "Lower slowly."], "ask": "Is the heel lift easy enough to see?"},
+ {"id": "sheel", "area": "Ankle and calf", "name": "Standing heel raises", "pos": "Standing at a chair.", "setup": "Hold the chair back, feet hip-width apart.", "steps": ["Rise up onto your toes.", "Lower slowly."], "ask": "Is the heel lift easy enough to see?"},
+ {"id": "pend", "area": "Shoulder and arm", "name": "Pendulums", "pos": "Standing, leaning on a table.", "setup": "Lean on your good arm, let the operated arm hang.", "steps": ["Let the arm swing gently in small circles.", "Use your body to start the swing, not the shoulder muscles.", "Change direction."]},
+ {"id": "slide", "area": "Shoulder and arm", "name": "Table slides", "pos": "Sitting at a table.", "setup": "Operated hand on a towel on the table.", "steps": ["Slide your hand forward along the table.", "Lean forward with it as far as is comfortable.", "Slide back."]},
+ {"id": "cane", "area": "Shoulder and arm", "name": "Cane-assisted shoulder flexion, lying", "pos": "Lying on your back.", "setup": "Hold a cane with both hands, shoulder-width apart.", "steps": ["Use your good arm to lift the cane overhead.", "Go as far as is comfortable.", "Lower slowly."]},
+ {"id": "wand", "area": "Shoulder and arm", "name": "Shoulder flexion with a cane", "pos": "Standing.", "setup": "Hold a cane with both hands.", "steps": ["Use your good arm to raise the cane forward and up.", "Go as far as is comfortable.", "Lower slowly."]},
+ {"id": "pulley", "area": "Shoulder and arm", "name": "Overhead pulley", "pos": "Sitting under a door pulley.", "setup": "Hold a handle in each hand.", "steps": ["Pull down with your good arm.", "Let the operated arm rise.", "Lower slowly."]},
+ {"id": "wwalk", "area": "Shoulder and arm", "name": "Wall walks", "pos": "Standing facing a wall.", "setup": "Fingertips of the operated hand on the wall.", "steps": ["Walk your fingers up the wall.", "Go as high as is comfortable.", "Walk them back down."], "ask": "Do the fingers stay on the wall, and is the climbing movement clear?"},
+ {"id": "er", "area": "Shoulder and arm", "name": "Band external rotation", "pos": "Standing beside a closed door.", "setup": "Hold a band in both hands, elbows bent at your sides, with a rolled towel under each elbow.", "steps": ["Keep both elbows at your sides.", "Turn both forearms out against the band.", "Return slowly."], "ask": "This version uses both hands, with no door anchor. Is that acceptable?"},
+ {"id": "bir", "area": "Shoulder and arm", "name": "Band internal rotation", "pos": "Standing.", "setup": "Band anchored to the side, elbow bent at your side.", "steps": ["Keep the elbow at your side.", "Pull the hand in toward your stomach.", "Return slowly."]},
+ {"id": "rows", "area": "Shoulder and arm", "name": "Band rows", "pos": "Standing or sitting.", "setup": "Band anchored in front, an end in each hand.", "steps": ["Pull your elbows back.", "Squeeze your shoulder blades together.", "Return slowly."]},
+ {"id": "towel", "area": "Shoulder and arm", "name": "Towel stretch behind the back", "pos": "Standing.", "setup": "Towel over the good shoulder, operated hand holding the bottom end behind your back.", "steps": ["Pull the towel up with your good hand.", "Let the operated hand slide up your back.", "Lower slowly."]},
+ {"id": "elbow", "area": "Shoulder and arm", "name": "Seated elbow bends", "pos": "Sitting in a chair.", "setup": "Operated arm at your side.", "steps": ["Bend the elbow, bringing the hand toward the shoulder.", "Straighten it slowly."], "ask": "This is shown without a sling. Is that acceptable?"},
+ {"id": "isoflex", "area": "Shoulder and arm", "name": "Isometric shoulder flexion", "pos": "Standing facing a wall.", "setup": "Fist on a folded towel against the wall, elbow bent.", "steps": ["Press your fist forward into the wall.", "Don't let the arm move.", "Hold, then relax."], "still": 1},
+ {"id": "isoabd", "area": "Shoulder and arm", "name": "Isometric shoulder abduction", "pos": "Standing sideways to a wall.", "setup": "Elbow bent, outside of the elbow against a towel on the wall.", "steps": ["Press the elbow out into the wall.", "Don't let the arm move.", "Hold, then relax."], "still": 1},
+ {"id": "iso", "area": "Shoulder and arm", "name": "Isometric external rotation", "pos": "Standing beside a wall.", "setup": "Folded towel against the wall at waist height. Upper arm at your side, elbow bent, forearm pointing forward, thumb on top.", "steps": ["Press the back of your hand out into the towel.", "Keep the elbow at your side and the wrist straight.", "Hold, then relax."], "still": 1},
+ {"id": "isoir", "area": "Shoulder and arm", "name": "Isometric internal rotation", "pos": "Standing.", "setup": "Elbow of the operated arm bent at your side. Your other hand holds against its palm.", "steps": ["Press the palm of the operated arm inward against your other hand.", "Your other hand resists; don't let the arm move.", "Hold, then relax."], "still": 1},
+ {"id": "cer", "area": "Shoulder and arm", "name": "Cane-assisted external rotation", "pos": "Standing.", "setup": "Elbows bent at your sides, cane held in both hands.", "steps": ["Keep the operated elbow at your side.", "Use your good arm to push the cane and turn the operated forearm out.", "Return slowly."], "ask": "This is often taught lying down. Is the standing version acceptable?"},
+ {"id": "sler", "area": "Shoulder and arm", "name": "Side-lying external rotation", "pos": "Lying on your side.", "setup": "Operated side up, elbow bent at your side, towel under the elbow.", "steps": ["Keep the elbow at your side.", "Turn the forearm up toward the ceiling.", "Lower slowly."]},
+ {"id": "rolls", "area": "Shoulder and arm", "name": "Shoulder rolls", "pos": "Sitting.", "setup": "Hands resting on your thighs.", "steps": ["Lift your shoulders up.", "Roll them back and down.", "Repeat in a slow circle."], "ask": "Is the backward roll clear, or does it look like a plain shrug?"},
+ {"id": "blade", "area": "Shoulder and arm", "name": "Shoulder blade squeezes", "pos": "Sitting tall.", "setup": "Hands resting on your thighs.", "steps": ["Squeeze your shoulder blades back and down.", "Hold, then relax."], "ask": "Can you see the shoulder blades move back and down?"},
+ {"id": "grip", "area": "Shoulder and arm", "name": "Grip squeezes", "pos": "Sitting.", "setup": "Foam ball in the operated hand.", "steps": ["Squeeze the ball.", "Hold, then relax."]},
+ {"id": "sls", "area": "Balance and spine", "name": "Single-leg stance", "pos": "Standing at a chair.", "setup": "Hold the chair back lightly.", "steps": ["Lift one foot off the floor.", "Stand tall and keep your balance.", "Lower it and switch legs."], "still": 1},
+ {"id": "tandem", "area": "Balance and spine", "name": "Tandem stance", "pos": "Standing at a chair.", "setup": "One hand lightly on the chair back.", "steps": ["Place one foot directly in front of the other, heel to toe.", "Stand tall and hold your balance.", "Switch which foot is in front."], "ask": "The clip switches the front foot, and the chair changes sides with it. Is that clear?"},
+ {"id": "shift", "area": "Balance and spine", "name": "Side-to-side weight shifts", "pos": "Standing at a counter.", "setup": "Feet hip-width apart, one hand on the counter.", "steps": ["Shift your weight onto one leg.", "Shift it slowly onto the other.", "Keep your trunk upright."]},
+ {"id": "ltr", "area": "Balance and spine", "name": "Lower trunk rotation", "pos": "Lying on your back.", "setup": "Knees bent, feet flat.", "steps": ["Let both knees fall gently to one side.", "Bring them back to the middle.", "Then let them fall to the other side."]},
+ {"id": "chin", "area": "Balance and spine", "name": "Chin tucks", "pos": "Sitting tall.", "setup": "Look straight ahead.", "steps": ["Glide your chin straight back, making a double chin.", "Don't tip your head up or down.", "Hold, then relax."]},
+ {"id": "ptilt", "area": "Balance and spine", "name": "Pelvic tilts", "pos": "Lying on your back.", "setup": "Knees bent, feet flat.", "steps": ["Tighten your stomach.", "Flatten your lower back into the bed.", "Hold, then relax."], "ask": "This is a close-up of the hips. Is the size and direction of the tilt right?"}
 ];
 const WHAT = ['Form','Range of motion','Speed','Written steps','Safety','Hard to see'];
 const KEY = 'mendpace-pt-review-' + VERSION;
@@ -105,12 +165,17 @@ const $ = id => document.getElementById(id);
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 let S = {a:{},f:{}};
 try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.a && v.f) S = v; } catch (e) {}
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); $('nosave').hidden = true; } catch (e) { $('nosave').hidden = false; } };
+store();
+const AREAS = [...new Set(EX.map(e => e.area))];
+const slug = a => 'area-' + AREAS.indexOf(a);
 
-$('list').innerHTML = EX.map((e, i) => `<section id="${e.id}" aria-labelledby="h-${e.id}">
-  <h2 id="h-${e.id}">${i + 1}. ${esc(e.name)}</h2>
-  <div class="pair">${[['w','Woman'],['m','Man']].map(([g, l]) => `<figure><video src="media/${e.id}-${g}.mp4" poster="media/${e.id}-${g}.jpg" muted loop playsinline controls preload="none" aria-label="${l} demonstrating ${esc(e.name)}"></video><figcaption>${l}</figcaption></figure>`).join('')}</div>
-  <h3>What the patient reads</h3>
+$('list').innerHTML = EX.map((e, i) => (i && EX[i - 1].area === e.area ? '' : `<h2 class="area" id="${slug(e.area)}">${e.area}</h2>`) + `<section id="${e.id}" aria-labelledby="h-${e.id}">
+  <h3 class="ex" id="h-${e.id}">${i + 1}. ${esc(e.name)}</h3>
+  <div class="pair">${[['w','Woman'],['m','Man']].map(([g, l]) => `<figure>${e.still
+    ? `<img src="media/${e.id}-${g}.jpg" loading="lazy" width="960" height="720" alt="${l} demonstrating ${esc(e.name)}">`
+    : `<video data-src="media/${e.id}-${g}.mp4" data-poster="media/${e.id}-${g}.jpg" muted loop playsinline controls preload="none" aria-label="${l} demonstrating ${esc(e.name)}"></video>`}<figcaption>${l}${e.still ? ' (held position, shown as a picture)' : ''}</figcaption></figure>`).join('')}</div>
+  <h4>What the patient reads</h4>
   <p>${esc(e.pos)} ${esc(e.setup)}</p>
   <ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
   ${e.ask ? `<p class="ask"><b>Please check:</b> ${esc(e.ask)}</p>` : ''}
@@ -134,6 +199,9 @@ function progress() {
   const n = EX.filter(e => S.a[e.id]?.v).length;
   $('count').textContent = `${n} of ${EX.length} reviewed`;
   $('fill').style.width = 100 * n / EX.length + '%';
+  $('next').textContent = n === EX.length ? 'Finish' : 'Next to review';
+  $('areas').innerHTML = AREAS.map(a => { const l = EX.filter(e => e.area === a);
+    return `<a href="#${slug(a)}">${a}<span>${l.filter(e => S.a[e.id]?.v).length} of ${l.length}</span></a>`; }).join('');
 }
 for (const e of EX) {
   const el = $(e.id), r = S.a[e.id] || (S.a[e.id] = {v:'',what:[],who:[],n:''});
@@ -151,7 +219,7 @@ function review() {
   const L = ['MendPace exercise demo review', `Clips version: ${VERSION}`, `Reviewed on: ${new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'})}`,
     `Reviewer: ${$('name').value.trim()}, ${$('cred').value.trim()}`, `License: ${$('state').value.trim()} ${$('lic').value.trim()}`, ''];
   EX.forEach((e, i) => { const r = S.a[e.id];
-    L.push(`${i + 1}. ${e.name} [${e.id}]: ${r.v === 'approve' ? 'APPROVE' : 'NEEDS A FIX'}`);
+    L.push(`${i + 1}. ${e.name} [${e.id}]: ${r.v === 'approve' ? 'APPROVE' : r.v === 'fix' ? 'NEEDS A FIX' : 'NOT REVIEWED'}`);
     if (r.v === 'fix' && r.what.length) L.push(`   Fix: ${r.what.join(', ')}`);
     if (r.v === 'fix' && r.who.length) L.push(`   Clip: ${r.who.join(' and ')}`);
     if (r.n.trim()) L.push(`   Notes: ${r.n.trim().replace(/\n/g, '\n   ')}`); });
@@ -164,7 +232,7 @@ function ready() {
   EX.filter(e => S.a[e.id].v === 'fix' && !S.a[e.id].n.trim()).forEach(e => miss.push(['n-' + e.id, e.name + ': say what should change']));
   [['name','Your name'],['cred','Credentials'],['state','State'],['lic','License number']].forEach(([f, l]) => { if (!$(f).value.trim()) miss.push([f, l]); });
   $('miss').hidden = !miss.length;
-  $('miss').innerHTML = miss.length ? 'Still to do:<br>' + miss.map(([id, t]) => `<a href="#${id}" data-go="${id}">${esc(t)}</a>`).join('<br>') : '';
+  $('miss').innerHTML = miss.length ? 'Still to do:<br>' + miss.slice(0, 8).map(([id, t]) => `<a href="#${id}" data-go="${id}">${esc(t)}</a>`).join('<br>') + (miss.length > 8 ? `<br>and ${miss.length - 8} more` : '') : '';
   $('status').textContent = '';
   return !miss.length;
 }
@@ -173,20 +241,27 @@ $('miss').onclick = ev => { const g = ev.target.dataset.go; if (!g) return; ev.p
 $('copy').onclick = async () => {
   if (!ready()) return;
   const t = review(); $('out').value = t; $('outwrap').hidden = false;
-  try { await navigator.clipboard.writeText(t); $('status').textContent = 'Copied. Now paste it into your User Interviews message thread. Thank you!'; }
+  try { await navigator.clipboard.writeText(t); $('status').textContent = 'Copied. Now paste it into your User Interviews message thread. If it is too long for one message, split it into two. Thank you!'; }
   catch (e) { $('out').focus(); $('out').select(); $('status').textContent = 'Your browser blocked copying. Select the text below, copy it, and paste it into your User Interviews message thread.'; }
 };
-$('save').onclick = () => {
-  if (!ready()) return;
-  const u = URL.createObjectURL(new Blob([review()], {type: 'text/plain'})), a = document.createElement('a');
-  a.href = u; a.download = 'mendpace-demo-review.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
-  $('status').textContent = 'Saved as mendpace-demo-review.txt. Send it in your User Interviews message thread.';
+$('next').onclick = () => {
+  const e = EX.find(e => !S.a[e.id].v), t = $(e ? e.id : 'finish');
+  t.scrollIntoView({block: 'start'}); t.querySelector('input').focus({preventScroll: true});
 };
-// Play clips only while they are on screen, unless the visitor asked for less motion.
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver(es => es.forEach(x => x.isIntersecting ? x.target.play().catch(() => {}) : x.target.pause()), {threshold: .4});
-  document.querySelectorAll('video').forEach(v => io.observe(v));
-}
+$('save').onclick = () => { if (ready()) { download('mendpace-demo-review.txt'); $('status').textContent = 'Saved as mendpace-demo-review.txt. If you can, paste the review into your User Interviews message thread too.'; } };
+$('backup').onclick = () => { download('mendpace-demo-review-unfinished.txt'); $('status').textContent = 'Backup saved. Your answers are still on this page, so you can carry on.'; };
+function download(name) {
+  const u = URL.createObjectURL(new Blob([review()], {type: 'text/plain'})), a = document.createElement('a');
+  a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+};
+// Load a clip shortly before it scrolls into view, and play it only while it is on screen.
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, vids = document.querySelectorAll('video');
+const load = v => { if (v.dataset.src) { v.poster = v.dataset.poster; v.src = v.dataset.src; delete v.dataset.src; } };
+if ('IntersectionObserver' in window) {
+  const near = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { load(x.target); near.unobserve(x.target); } }), {rootMargin: '800px'});
+  const seen = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { load(x.target); x.target.play().catch(() => {}); } else x.target.pause(); }), {threshold: .4});
+  vids.forEach(v => { near.observe(v); if (!calm) seen.observe(v); });
+} else vids.forEach(load);
 </script>
 </body>
 </html>
