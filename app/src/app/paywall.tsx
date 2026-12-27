@@ -1,51 +1,92 @@
 // Shown before the second session (the first one is free). Monthly with a 7-day trial, or the one-time Recovery Pass.
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { Badge, Body, Bullet, Button, Notice, Screen, Title } from '@/components/ui';
-import { scheduleTrialReminder } from '@/lib/reminders';
+import { currentAccess, type Access } from '@/lib/access';
+import { scheduleTrialReminder, trialReminderDay } from '@/lib/reminders';
 import { buy, loadProducts, restore, testMode, type Product } from '@/lib/purchases';
 import { useStore } from '@/lib/store';
-import { ANDROID, DEVICE, DEVICE_NAME, radius, space, usePalette } from '@/theme';
+import { ANDROID, STORE_ACCOUNT, DEVICE, DEVICE_NAME, radius, space, usePalette } from '@/theme';
 
 export default function Paywall() {
   const { then } = useLocalSearchParams<{ then?: string }>();
   const c = usePalette();
-  const { grant } = useStore();
+  const { access: saved, setAccess } = useStore();
   const [products, setProducts] = useState<Product[]>([]);
+  const [load, setLoad] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [held, setHeld] = useState<'waiting' | 'unconfirmed' | null>(null);
   const [pick, setPick] = useState<Product['id']>('monthly');
   const [busy, setBusy] = useState(false);
-  const [started, setStarted] = useState<{ p: Product; at: number } | null>(null);
+  const [bought, setBought] = useState<{ p: Product; access: Exclude<Access, { kind: 'none' }> } | null>(null);
 
+  const getPlans = useCallback(
+    () =>
+      loadProducts().then(
+        (list) => {
+          setProducts(list);
+          setLoad('ready');
+        },
+        () => setLoad('failed'),
+      ),
+    [],
+  );
   useEffect(() => {
-    loadProducts()
-      .then(setProducts)
-      .catch(() => Alert.alert("Couldn't load plans", 'Check your connection and try again.'));
-  }, []);
+    getPlans();
+  }, [getPlans]);
 
-  const chosen = products.find((p) => p.id === pick);
+  const chosen = products.find((p) => p.id === pick) ?? products[0];
 
   async function purchase() {
     if (!chosen) return;
     setBusy(true);
     try {
-      if (!(await buy(chosen))) return;
-      await grant(chosen.id === 'pass' ? 'pass' : chosen.trialDays ? 'trial' : 'monthly', testMode);
-      const at = Date.now();
-      if (chosen.trialDays) await scheduleTrialReminder(at, chosen.trialDays, chosen.price).catch(() => false);
-      setStarted({ p: chosen, at });
-    } catch (e) {
-      Alert.alert('Purchase failed', (e as Error).message);
+      const result = await buy(chosen);
+      if (result.status === 'cancelled') return;
+      if (result.status !== 'active') return setHeld(result.status);
+      const { access } = result;
+      if (access.kind === 'none') return;
+      await setAccess(access);
+      if (access.kind === 'trial' && access.until) await scheduleTrialReminder(new Date(access.until), chosen.price).catch(() => false);
+      setBought({ p: chosen, access });
+    } catch {
+      Alert.alert('That didn’t go through', 'Check your connection and try again. If Apple did charge you, tap Restore purchase.');
     } finally {
       setBusy(false);
     }
   }
 
+  async function restorePurchase() {
+    setBusy(true);
+    try {
+      const access = await restore();
+      if (access.kind === 'none') return Alert.alert('Nothing to restore', `No active MendPace purchase was found for this ${STORE_ACCOUNT}.`);
+      await setAccess(access);
+      router.back();
+    } catch {
+      Alert.alert('Couldn’t check your purchases', 'Check your connection and try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // A purchase that was waiting can be approved while this screen is open.
+  const now = currentAccess(saved, testMode);
+  const started = bought ?? (held && chosen && now.kind !== 'none' ? { p: chosen, access: now } : null);
+
+  const lateTrial = !bought && started?.access.kind === 'trial' ? started.access.until : null;
+  const latePrice = started?.p.price;
+  useEffect(() => {
+    if (lateTrial && latePrice) scheduleTrialReminder(new Date(lateTrial), latePrice).catch(() => false);
+  }, [lateTrial, latePrice]);
+
   // P15c · Purchase confirmed.
   if (started) {
-    const day = (n: number) => new Date(started.at + n * 86400000).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-    const trial = started.p.trialDays ?? 0;
+    const { kind, until } = started.access;
+    const day = (d: Date) => d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    const ends = until ? new Date(until) : null;
+    const remind = ends && trialReminderDay(ends);
     return (
       <Screen
         bare
@@ -61,17 +102,21 @@ export default function Paywall() {
         <Body muted style={{ fontWeight: '700', letterSpacing: 0.5, marginTop: space.xl }}>
           YOU’RE ALL SET
         </Body>
-        <Title>{trial ? 'Your free week has started' : 'Your Recovery Pass is active'}</Title>
+        <Title>{kind === 'trial' ? 'Your free week has started' : kind === 'pass' ? 'Your Recovery Pass is active' : 'Your monthly plan is active'}</Title>
         <Body>Session 2 is ready whenever you are.</Body>
-        {trial ? (
+        {kind === 'trial' && ends ? (
           <Notice title="What happens next">
-            <Bullet>We’ll remind you on {day(trial - 2)}.</Bullet>
+            {remind && remind.getTime() > new Date(started.access.since).getTime() ? <Bullet>We’ll remind you on {day(remind)}.</Bullet> : null}
             <Bullet>
-              {started.p.price} starts {day(trial)}, unless you cancel before then.
+              {started.p.price} starts {day(ends)}, unless you cancel before then.
             </Bullet>
           </Notice>
         ) : (
-          <Body muted>Guided sessions for 6 months. It doesn’t renew.</Body>
+          <Body muted>
+            {kind === 'pass'
+              ? `Guided sessions until ${ends?.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}. It doesn’t renew.`
+              : 'It renews every month until you cancel.'}
+          </Body>
         )}
         {testMode ? <Notice title="Test build">This purchase was pretend. No money moved.</Notice> : null}
       </Screen>
@@ -83,23 +128,30 @@ export default function Paywall() {
       bare
       footer={
         <>
-          <Button
-            title={chosen?.trialDays ? `Start ${chosen.trialDays}-day free trial` : `Buy for ${chosen?.price ?? ''}`}
-            onPress={purchase}
-            busy={busy}
-            disabled={!chosen}
-          />
+          {load === 'failed' ? (
+            <Button
+              title="Try again"
+              onPress={() => {
+                setLoad('loading');
+                getPlans();
+              }}
+            />
+          ) : held ? null : (
+            <Button
+              title={
+                !chosen
+                  ? 'Loading plans'
+                  : chosen.trialDays
+                    ? `Start ${chosen.trialDays}-day free trial`
+                    : `${chosen.id === 'pass' ? 'Buy' : 'Subscribe'} for ${chosen.price}`
+              }
+              onPress={purchase}
+              busy={busy}
+              disabled={!chosen}
+            />
+          )}
           <Button title="Not now" kind="plain" onPress={() => router.back()} />
-          <Button
-            title="Restore purchase"
-            kind="plain"
-            onPress={async () => {
-              if (await restore().catch(() => false)) {
-                await grant('monthly', false);
-                router.back();
-              } else Alert.alert('Nothing to restore');
-            }}
-          />
+          <Button title="Restore purchase" kind="plain" onPress={restorePurchase} disabled={busy} />
         </>
       }>
       <Body muted style={{ fontWeight: '700', letterSpacing: 0.5 }}>
@@ -107,8 +159,24 @@ export default function Paywall() {
       </Body>
       <Title>Keep going with MendPace</Title>
       <Body>Your first guided session was free. Pick a plan to keep getting every guided session and reminders.</Body>
-      {products.map((p) => {
-        const on = p.id === pick;
+      {load === 'loading' ? <ActivityIndicator accessibilityLabel="Loading plans" color={c.accent} style={{ marginVertical: space.xl }} /> : null}
+      {load === 'failed' ? (
+        <Notice title="We couldn’t load the plans" kind="warn" announce>
+          {`You haven’t been charged. Check your connection and tap Try again. Your plan and history are safe on this ${DEVICE}.`}
+        </Notice>
+      ) : null}
+      {held === 'waiting' ? (
+        <Notice title="Waiting for approval" announce>
+          Apple is waiting for this purchase to be approved. Your sessions unlock as soon as it is.
+        </Notice>
+      ) : null}
+      {held === 'unconfirmed' ? (
+        <Notice title="Your purchase isn’t showing yet" kind="warn" announce>
+          Apple accepted it, but we can’t see it yet. Wait a minute, then tap Restore purchase. Restoring never charges you.
+        </Notice>
+      ) : null}
+      {(held ? [] : products).map((p) => {
+        const on = p.id === chosen?.id;
         return (
           <Pressable
             key={p.id}
@@ -129,7 +197,7 @@ export default function Paywall() {
           </Pressable>
         );
       })}
-      {chosen?.trialDays ? (
+      {!held && chosen?.trialDays ? (
         <Body muted style={{ fontSize: 15 }}>
           We’ll remind you 2 days before the free week ends. Cancel any time in Settings.
         </Body>

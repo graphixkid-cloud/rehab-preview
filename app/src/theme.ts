@@ -63,6 +63,7 @@ export const COLUMN = 680;
 
 /** What to call this device in the app's text. */
 export const ANDROID = Platform.OS === 'android';
+export const STORE_ACCOUNT = ANDROID ? 'Google account' : 'Apple ID';
 const androidTablet = ANDROID && Math.min(Dimensions.get('screen').width, Dimensions.get('screen').height) >= 600;
 export const DEVICE = Platform.OS === 'ios' && Platform.isPad ? 'iPad' : androidTablet ? 'tablet' : 'phone';
 /** The device's own name, for "in your iPhone Settings". */
