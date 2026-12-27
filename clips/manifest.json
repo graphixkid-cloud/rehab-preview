@@ -14,7 +14,7 @@
   "width": 960,
   "height": 720
  },
- "bytes": 108047743,
+ "bytes": 108078956,
  "exercises": [
   {
    "id": "p-quad",
@@ -3533,50 +3533,50 @@
    "media": {
     "w-sage": {
      "video": {
-      "file": "media/sler-w-sage.ab0ace18fb.mp4",
-      "bytes": 477327,
-      "sha256": "ab0ace18fb617814dfd4abbbec375e6d0da06aec1526bda91d74899a8000d8d1"
+      "file": "media/sler-w-sage.7eefb63644.mp4",
+      "bytes": 484332,
+      "sha256": "7eefb6364478ac2aeed9e0bbd26364d280e4aef25859bd9c648bc77b3a7c6360"
      },
      "poster": {
-      "file": "media/sler-w-sage.c72a78126d.jpg",
-      "bytes": 72450,
-      "sha256": "c72a78126d5b68551ccd20a7a518e867107c89828dbaacb3558f1f4f7f99a90a"
+      "file": "media/sler-w-sage.04bc5b359d.jpg",
+      "bytes": 62845,
+      "sha256": "04bc5b359d082d0d524f6a6e83be8b8481f814fe50229272fd0877ae0b46cc38"
      }
     },
     "w-night": {
      "video": {
-      "file": "media/sler-w-night.02bee76b96.mp4",
-      "bytes": 399433,
-      "sha256": "02bee76b96675722320d31049751c9f133d5b4b82fb4a20ce49eb584f58d9d5b"
+      "file": "media/sler-w-night.5d7b0587b4.mp4",
+      "bytes": 424941,
+      "sha256": "5d7b0587b41d010b9c2a0cac6c806d9a34a0faa69843179c75053eb8f48129c6"
      },
      "poster": {
-      "file": "media/sler-w-night.81b459d08a.jpg",
-      "bytes": 62458,
-      "sha256": "81b459d08aada331ea7b1776703fa5f8d0c5afdd8f81798d8746a6d9cc45ce11"
+      "file": "media/sler-w-night.dcad205ee7.jpg",
+      "bytes": 57279,
+      "sha256": "dcad205ee7da092a6149e4a9498e800e741c88cf4d46f75842debd90caa6d8af"
      }
     },
     "m-sage": {
      "video": {
-      "file": "media/sler-m-sage.643d71fdff.mp4",
-      "bytes": 436870,
-      "sha256": "643d71fdff3a90fb445cfa3785ee0181adbd8f6f8380054d3c362c0bbfcb8a23"
+      "file": "media/sler-m-sage.d0952e5103.mp4",
+      "bytes": 439022,
+      "sha256": "d0952e51038bf82790eda8bc6a3d2a08564c964f2188e9e9f009efe86c81b083"
      },
      "poster": {
-      "file": "media/sler-m-sage.49f2cc26f6.jpg",
-      "bytes": 65243,
-      "sha256": "49f2cc26f640d53435b54a9c884ca2384e15af5dbc5013ff58c421efddcbd0bf"
+      "file": "media/sler-m-sage.2f00cd9362.jpg",
+      "bytes": 61983,
+      "sha256": "2f00cd9362842ca60b45f68a563793c027cb375d7f2fadc830c28aaebabdd5a4"
      }
     },
     "m-night": {
      "video": {
-      "file": "media/sler-m-night.0703d592f5.mp4",
-      "bytes": 371201,
-      "sha256": "0703d592f545c2638947d38ff9c95e03e42c2d8b4d6a302a64656caeb6e63e83"
+      "file": "media/sler-m-night.67994b459f.mp4",
+      "bytes": 387427,
+      "sha256": "67994b459f8e181dbf7e28105a7cbb7a13a6e509de33644851fe42d4153884b7"
      },
      "poster": {
-      "file": "media/sler-m-night.be418060c3.jpg",
-      "bytes": 58016,
-      "sha256": "be418060c326dbccfe513abe30d3fc9efe2a4379d5cf2036a88c960aa9d9815e"
+      "file": "media/sler-m-night.00f3989646.jpg",
+      "bytes": 56382,
+      "sha256": "00f39896465bb5e647be9a2076e86c5ae8f4f1519dfd5cd3f8e889791a7d1c4a"
      }
     }
    }
