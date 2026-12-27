@@ -42,11 +42,12 @@ function hideStatic(still: boolean) {
 
 function Screens({ overGreen }: { overGreen: boolean }) {
   const c = usePalette();
+  const dark = useColorScheme() === 'dark';
   return (
     <Stack
       screenOptions={{
-        // White clock and battery while the green launch screen covers the app.
-        statusBarStyle: overGreen ? 'light' : 'auto',
+        // White clock and battery while the green launch screen covers the app. Not 'auto' after that: it misses the choice in Settings > Appearance.
+        statusBarStyle: overGreen || dark ? 'light' : 'dark',
         headerTintColor: c.accent,
         headerBackButtonDisplayMode: 'minimal',
         headerShadowVisible: false,

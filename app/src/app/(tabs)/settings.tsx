@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Alert, Linking } from 'react-native';
 
+import { AppearancePicker } from '@/components/appearance-picker';
 import { Body, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
 import { WhoPicker } from '@/components/who-picker';
 import { restore, testMode } from '@/lib/purchases';
@@ -65,6 +66,11 @@ export default function Settings() {
       <Card>
         <Heading>Who demonstrates</Heading>
         <WhoPicker />
+      </Card>
+      <Card>
+        <Heading>Appearance</Heading>
+        <Body muted>System matches your {DEVICE}’s light or dark setting.</Body>
+        <AppearancePicker />
       </Card>
       {plan ? (
         <Card>
