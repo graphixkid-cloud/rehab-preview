@@ -13,7 +13,7 @@
         "dark": "./assets/images/icon.png"
       },
       "bundleIdentifier": "app.mendpace.patient",
-      "buildNumber": "4",
+      "buildNumber": "5",
       "appleTeamId": "CD4L974GMZ",
       "usesAppleSignIn": true,
       "infoPlist": {
