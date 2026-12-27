@@ -47,12 +47,20 @@ export function suggestedTimes(n: number): string[] {
   return SLOT_TIMES.slice(0, Math.min(n, SLOT_TIMES.length));
 }
 
+/** 10 am, 2 days before the trial ends. */
+export function trialReminderDay(ends: Date) {
+  const at = new Date(ends);
+  at.setDate(at.getDate() - 2);
+  at.setHours(10, 0, 0, 0);
+  return at;
+}
+
 /** One reminder 2 days before a free trial ends, as the paywall promises. Kept apart from the daily reminders. */
-export async function scheduleTrialReminder(startedAt: number, trialDays: number, price: string): Promise<boolean> {
+export async function scheduleTrialReminder(ends: Date, price: string): Promise<boolean> {
+  const at = trialReminderDay(ends);
+  if (at.getTime() <= Date.now()) return false;
   const perm = await Notifications.requestPermissionsAsync();
   if (!perm.granted) return false;
-  const at = new Date(startedAt + Math.max(1, trialDays - 2) * 86400000);
-  at.setHours(10, 0, 0, 0);
   await Notifications.scheduleNotificationAsync({
     identifier: 'trial-ending',
     content: { title: 'Your free week ends in 2 days', body: `Then ${price}. Keep going, or cancel any time in Settings.` },

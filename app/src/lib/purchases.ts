@@ -1,10 +1,13 @@
-// Subscriptions through RevenueCat. Until the App Store products and the RevenueCat key exist,
+// Purchases through RevenueCat. Until the App Store products and the RevenueCat key exist,
 // the app runs in "test mode": the paywall works the same but no money moves and nothing is sent to Apple.
 import { Platform } from 'react-native';
-import Purchases, { type PurchasesPackage } from 'react-native-purchases';
+import Purchases, { INTRO_ELIGIBILITY_STATUS, PURCHASES_ERROR_CODE, type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
 
-const IOS_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
-export const ENTITLEMENT = 'mendpace';
+import { accessFrom, MONTHLY_ID, PASS_ID, pretendAccess, type Access } from './access';
+
+// Only the public App Store key ("appl_") may ship inside the app. Anything else is ignored.
+const KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+const IOS_KEY = KEY?.startsWith('appl_') ? KEY : undefined;
 export const testMode = !IOS_KEY || Platform.OS !== 'ios';
 
 export type Product = {
@@ -12,71 +15,111 @@ export type Product = {
   title: string;
   price: string;
   detail: string;
+  /** 0 when there's no free trial, or this Apple ID has already used it. */
   trialDays: number;
   pkg?: PurchasesPackage;
 };
 
-const FALLBACK: Product[] = [
+const PRETEND: Product[] = [
   { id: 'monthly', title: 'Monthly', price: '$7.99 / month', detail: '7 days free, then $7.99 a month. Renews automatically until you cancel.', trialDays: 7 },
   { id: 'pass', title: 'Recovery Pass', price: '$29.99', detail: '6 months of guided sessions for one payment. Doesn’t renew.', trialDays: 0 },
 ];
 
-let configured = false;
+/** Starts RevenueCat and reports every change (a renewal, a refund, a purchase on another device). Call once. */
+export function startPurchases(onChange: (a: Access) => void) {
+  if (testMode) return;
+  // No user id here: RevenueCat remembers the last one, and signing in below carries over anything bought before the account.
+  Purchases.configure({ apiKey: IOS_KEY! });
+  Purchases.addCustomerInfoUpdateListener((info) => onChange(accessFrom(info)));
+}
 
 /** Anonymous until the patient makes an account; then purchases move to that account. */
-export function configure(userId: string | null) {
-  if (testMode) return;
-  if (!configured) {
-    Purchases.configure({ apiKey: IOS_KEY!, appUserID: userId ?? undefined });
-    configured = true;
-  } else if (userId) {
-    Purchases.logIn(userId).catch(() => {});
-  }
+export async function identify(userId: string): Promise<Access | null> {
+  if (testMode) return null;
+  const { customerInfo } = await Purchases.logIn(userId);
+  return accessFrom(customerInfo);
 }
 
+/** Back to an anonymous customer. What was bought stays with the account. */
+export async function forgetUser() {
+  if (testMode || (await Purchases.isAnonymous())) return;
+  await Purchases.logOut();
+}
+
+/** What the patient has now, or null when purchases are pretend. */
+export async function checkAccess(): Promise<Access | null> {
+  return testMode ? null : accessFrom(await Purchases.getCustomerInfo());
+}
+
+async function trialAllowed() {
+  const all = await Purchases.checkTrialOrIntroductoryPriceEligibility([MONTHLY_ID]).catch(() => null);
+  // When Apple can't say, show the full price: better than promising a free week that isn't there.
+  return all?.[MONTHLY_ID]?.status === INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE;
+}
+
+/** The plans on sale. Throws when none could be loaded, so nothing can be "bought" without Apple. */
 export async function loadProducts(): Promise<Product[]> {
-  if (testMode) return FALLBACK;
-  const offerings = await Purchases.getOfferings();
-  const pkgs = offerings.current?.availablePackages ?? [];
-  if (!pkgs.length) return FALLBACK;
-  return pkgs.map((pkg) => {
-    const monthly = pkg.packageType === 'MONTHLY';
-    const intro = pkg.product.introPrice;
+  if (testMode) return PRETEND;
+  const pkgs = (await Purchases.getOfferings()).current?.availablePackages ?? [];
+  const find = (id: string) => pkgs.find((p) => p.product.identifier === id);
+  const monthly = find(MONTHLY_ID);
+  const pass = find(PASS_ID);
+  const products: Product[] = [];
+  if (monthly) {
+    const { introPrice: intro, priceString } = monthly.product;
     const unitDays: Record<string, number> = { DAY: 1, WEEK: 7, MONTH: 30 };
-    const trial = intro?.price === 0 ? intro.periodNumberOfUnits * (unitDays[intro.periodUnit] ?? 1) : 0;
-    return {
-      id: monthly ? 'monthly' : 'pass',
-      title: monthly ? 'Monthly' : 'Recovery Pass',
-      price: monthly ? `${pkg.product.priceString} / month` : pkg.product.priceString,
-      detail: monthly
-        ? `${trial ? `${trial} days free, then ` : ''}${pkg.product.priceString} a month. Renews automatically until you cancel.`
-        : '6 months of guided sessions for one payment. Doesn’t renew.',
-      trialDays: trial,
-      pkg,
-    } satisfies Product;
-  });
+    const offered = intro?.price === 0 ? intro.periodNumberOfUnits * (unitDays[intro.periodUnit] ?? 1) : 0;
+    const trialDays = offered && (await trialAllowed()) ? offered : 0;
+    products.push({
+      id: 'monthly',
+      title: 'Monthly',
+      price: `${priceString} / month`,
+      detail: `${trialDays ? `${trialDays} days free, then ` : ''}${priceString} a month. Renews automatically until you cancel.`,
+      trialDays,
+      pkg: monthly,
+    });
+  }
+  if (pass) {
+    products.push({
+      id: 'pass',
+      title: 'Recovery Pass',
+      price: pass.product.priceString,
+      detail: '6 months of guided sessions for one payment. Doesn’t renew.',
+      trialDays: 0,
+      pkg: pass,
+    });
+  }
+  if (!products.length) throw new Error('No plans available');
+  return products;
 }
 
-/** Returns true when the patient now has access, false when they cancelled the Apple sheet. */
-export async function buy(p: Product): Promise<boolean> {
-  if (testMode || !p.pkg) return true;
+/** waiting: a parent or the bank still has to approve. unconfirmed: Apple took the purchase but access isn't showing yet. */
+export type Bought = { status: 'active'; access: Access } | { status: 'cancelled' | 'waiting' | 'unconfirmed' };
+
+export async function buy(p: Product): Promise<Bought> {
+  if (testMode) return { status: 'active', access: pretendAccess(p.id === 'pass' ? 'pass' : p.trialDays ? 'trial' : 'monthly') };
+  if (!p.pkg) throw new Error('This plan isn’t available right now.');
+  let info: CustomerInfo;
   try {
-    const { customerInfo } = await Purchases.purchasePackage(p.pkg);
-    return !!customerInfo.entitlements.active[ENTITLEMENT];
+    info = (await Purchases.purchasePackage(p.pkg)).customerInfo;
   } catch (e) {
-    if ((e as { userCancelled?: boolean }).userCancelled) return false;
+    const code = (e as { code?: string }).code;
+    if (code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) return { status: 'cancelled' };
+    if (code === PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR) return { status: 'waiting' };
     throw e;
   }
+  let access = accessFrom(info);
+  if (access.kind === 'none') {
+    // Ask once more, past the saved copy, before telling the patient something is wrong.
+    access = await Purchases.invalidateCustomerInfoCache()
+      .then(() => Purchases.getCustomerInfo())
+      .then((fresh) => accessFrom(fresh))
+      .catch(() => access);
+  }
+  return access.kind === 'none' ? { status: 'unconfirmed' } : { status: 'active', access };
 }
 
-export async function restore(): Promise<boolean> {
-  if (testMode) return false;
-  const info = await Purchases.restorePurchases();
-  return !!info.entitlements.active[ENTITLEMENT];
-}
-
-export async function hasAccess(): Promise<boolean | null> {
-  if (testMode || !configured) return null;
-  const info = await Purchases.getCustomerInfo();
-  return !!info.entitlements.active[ENTITLEMENT];
+/** Throws when Apple can't be reached; kind 'none' means there was nothing to restore. */
+export async function restore(): Promise<Access> {
+  return testMode ? { kind: 'none' } : accessFrom(await Purchases.restorePurchases());
 }

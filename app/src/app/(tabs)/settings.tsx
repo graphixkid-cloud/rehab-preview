@@ -1,46 +1,70 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Alert, Linking } from 'react-native';
 
 import { AppearancePicker } from '@/components/appearance-picker';
 import { Body, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
 import { WhoPicker } from '@/components/who-picker';
-import { restore, testMode } from '@/lib/purchases';
+import { currentAccess, type Access } from '@/lib/access';
+import { loadProducts, restore, testMode } from '@/lib/purchases';
 import { useStore } from '@/lib/store';
 import { DEVICE, space } from '@/theme';
 
-const ACCESS: Record<string, string> = {
-  none: 'Free first session',
-  trial: '7-day free trial',
-  monthly: 'Monthly, $7.99',
-  pass: 'Recovery Pass',
-};
+const ACCESS: Record<Access['kind'], string> = { none: 'Free first session', trial: 'Free trial', monthly: 'Monthly plan', pass: 'Recovery Pass' };
+
+/** When the plan renews or ends, in one sentence. */
+function accessDetail(a: Access, monthlyPrice: string | null) {
+  if (a.kind === 'none') return null;
+  // No date to show, or it just passed and the renewal hasn't come through yet.
+  if (!a.until || new Date(a.until).getTime() < Date.now()) return monthlyPrice;
+  const day = new Date(a.until).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+  if (a.kind === 'pass') return `Guided sessions until ${day}. It doesn’t renew.`;
+  if (a.willRenew === false) return `Cancelled. You keep guided sessions until ${day}.`;
+  if (a.kind === 'trial') return `Free until ${day}${monthlyPrice ? `, then ${monthlyPrice}` : ''}.`;
+  return `${monthlyPrice ? `${monthlyPrice}. ` : ''}Renews on ${day}.`;
+}
 
 export default function Settings() {
-  const { session, access, logs, grant, signOut, resetAll, plan, prefs } = useStore();
+  const { session, access: saved, logs, setAccess, signOut, resetAll, plan, prefs } = useStore();
+  const access = currentAccess(saved, testMode);
+  const [monthlyPrice, setMonthlyPrice] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadProducts().then(
+        (list) => setMonthlyPrice(list.find((p) => p.id === 'monthly')?.price ?? null),
+        () => {},
+      );
+    }, []),
+  );
 
   async function doRestore() {
     try {
-      if (await restore()) {
-        await grant('monthly', false);
-        Alert.alert('Purchases restored');
-      } else Alert.alert('Nothing to restore', 'No MendPace purchase was found for this Apple ID.');
-    } catch (e) {
-      Alert.alert("Couldn't restore", (e as Error).message);
+      const found = await restore();
+      if (found.kind === 'none') return Alert.alert('Nothing to restore', 'No active MendPace purchase was found for this Apple ID.');
+      await setAccess(found);
+      Alert.alert('Purchases restored', `${ACCESS[found.kind]}. ${accessDetail(found, monthlyPrice) ?? ''}`.trim());
+    } catch {
+      Alert.alert('Couldn’t check your purchases', 'Check your connection and try again.');
     }
   }
 
   function startOver() {
-    Alert.alert('Start over as a new customer?', `This erases your plan, sessions and test purchase on this ${DEVICE} and signs you out.`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Erase and start over',
-        style: 'destructive',
-        onPress: async () => {
-          await resetAll();
-          router.replace('/welcome');
+    Alert.alert(
+      'Start over as a new customer?',
+      `This erases your plan${testMode ? ', sessions and test purchase' : ' and sessions'} on this ${DEVICE} and signs you out.${testMode ? '' : ' Anything you bought stays with your Apple ID.'}`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Erase and start over',
+          style: 'destructive',
+          onPress: async () => {
+            await resetAll();
+            router.replace('/welcome');
+          },
         },
-      },
-    ]);
+      ],
+    );
   }
 
   return (
@@ -82,12 +106,7 @@ export default function Settings() {
       <Card>
         <Heading>Subscription</Heading>
         <Body>{ACCESS[access.kind]}</Body>
-        {access.kind === 'trial' ? (
-          <Body muted>
-            Free until {new Date(new Date(access.since).getTime() + 7 * 86400000).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}, then $7.99
-            a month.
-          </Body>
-        ) : null}
+        {accessDetail(access, monthlyPrice) ? <Body muted>{accessDetail(access, monthlyPrice)}</Body> : null}
         {access.kind === 'trial' || access.kind === 'monthly' ? (
           <Button
             title="Manage or cancel"
