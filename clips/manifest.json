@@ -30,7 +30,17 @@
    ],
    "dose": "10 reps, hold 6 seconds",
    "script": "Quad set. Lying on your back. Legs straight, rolled towel under the operated knee. Tighten the muscle on top of your thigh. Press the back of your knee down into the towel. Hold, then relax. 10 reps, hold 6 seconds.",
-   "aliases": [],
+   "aliases": [
+    "quad sets",
+    "quadriceps sets",
+    "quadriceps setting",
+    "isometric quad",
+    "static quads",
+    "quad squeeze",
+    "thigh squeeze",
+    "knee push down"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": "quad",
    "review": {
@@ -104,7 +114,14 @@
    ],
    "dose": "10 reps",
    "script": "Heel slides. Lying on your back. Legs straight. Slowly bend your knee, sliding your heel toward your buttock. Keep the heel on the bed. Slide back until the leg is straight. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "heel slide",
+    "supine heel slides",
+    "supine knee flexion",
+    "knee flexion slides",
+    "heel slides in bed"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": "heel",
    "review": {
@@ -178,7 +195,14 @@
    ],
    "dose": "10 reps, hold 3 seconds",
    "script": "Straight leg raise. Lying on your back. Operated leg straight, other knee bent with the foot flat. Tighten your thigh. Keep the leg completely straight and raise it about 12 inches. Hold, then lower slowly. 10 reps, hold 3 seconds.",
-   "aliases": [],
+   "aliases": [
+    "SLR",
+    "straight leg raises",
+    "supine straight leg raise",
+    "supine SLR",
+    "leg lifts lying"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": "slr",
    "review": {
@@ -251,7 +275,13 @@
    ],
    "dose": "10 reps, hold 3 seconds",
    "script": "Short arc quad. Lying on your back. Towel roll under the operated knee. Raise your heel off the bed until the knee is straight. Hold, then lower slowly. 10 reps, hold 3 seconds.",
-   "aliases": [],
+   "aliases": [
+    "SAQ",
+    "short arc quads",
+    "short arc quadriceps",
+    "knee extension over towel roll"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": "saq",
    "review": {
@@ -325,7 +355,14 @@
    ],
    "dose": "10 reps, hold 5 seconds",
    "script": "Seated knee bend. Sitting in a chair. Sit with the operated knee bent as far as is comfortable. Put your other foot in front of the operated ankle. Gently push the operated leg back to bend the knee further. Hold, then release. 10 reps, hold 5 seconds.",
-   "aliases": [],
+   "aliases": [
+    "seated knee flexion",
+    "chair slides",
+    "seated heel slides",
+    "knee flexion in sitting",
+    "seated knee flexion assisted by other leg"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": "bend",
    "review": {
@@ -398,7 +435,15 @@
    ],
    "dose": "10 reps, hold 3 seconds",
    "script": "Long arc quad. Sitting in a chair. Sit tall, feet flat, back against the chair. Straighten the operated knee until the leg is level. Hold, then lower slowly. 10 reps, hold 3 seconds.",
-   "aliases": [],
+   "aliases": [
+    "LAQ",
+    "long arc quads",
+    "seated knee extension",
+    "sitting knee extension",
+    "seated leg extension",
+    "knee kicks"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": null,
    "review": {
@@ -472,7 +517,14 @@
    ],
    "dose": "10 reps, hold 3 seconds",
    "script": "Terminal knee extension. Standing. Band looped behind the operated knee and anchored in front of you. Step back until the band is snug. Let the knee bend slightly. Push the knee back to straighten it against the band. Keep both feet planted. Hold, then relax. 10 reps, hold 3 seconds.",
-   "aliases": [],
+   "aliases": [
+    "TKE",
+    "terminal knee extensions",
+    "standing TKE",
+    "band terminal knee extension",
+    "standing knee extension with band"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -546,7 +598,13 @@
    ],
    "dose": "10 reps",
    "script": "Standing hamstring curls. Standing at a chair. Hold the chair back with both hands. Bend the operated knee, bringing the heel toward your buttock. Keep your thighs side by side. Lower slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "hamstring curls",
+    "standing knee flexion",
+    "standing knee curls",
+    "standing hamstring curl"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -620,7 +678,13 @@
    ],
    "dose": "10 reps",
    "script": "Prone knee bends. Lying on your stomach. Legs straight, forehead resting on your hands. Bend the operated knee, bringing the heel toward your buttock. Keep your hips down on the bed. Lower slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "prone knee flexion",
+    "prone hamstring curls",
+    "prone knee bend",
+    "lying knee bends on stomach"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -694,7 +758,12 @@
    ],
    "dose": "3 reps, hold 30 seconds",
    "script": "Seated hamstring stretch. Sitting on the edge of a chair. Operated leg straight out in front, heel on the floor. Sit tall and lean forward from your hips. Stop when you feel a stretch behind the thigh. Hold, then sit back up. 3 reps, hold 30 seconds.",
-   "aliases": [],
+   "aliases": [
+    "hamstring stretch",
+    "seated hamstring stretch",
+    "sitting hamstring stretch"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -768,7 +837,15 @@
    ],
    "dose": "5 minutes",
    "script": "Stationary bike, rocking. On a stationary bike. Seat high enough that the knee is only slightly bent at the bottom. Pedal forward as far as is comfortable. Rock back the other way. Rock back and forth until a full turn is easy. 5 minutes.",
-   "aliases": [],
+   "aliases": [
+    "stationary bike",
+    "exercise bike",
+    "bike rocking",
+    "partial revolutions",
+    "rocking on the bike",
+    "cycling"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -842,7 +919,13 @@
    ],
    "dose": "10 reps",
    "script": "Step-ups. Standing at a step. Hold a rail or counter. Operated foot on the step. Step up, straightening the operated knee. Bring the other foot up. Step down with the other foot first. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "step ups",
+    "forward step ups",
+    "step-up",
+    "stair step ups"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -915,7 +998,15 @@
    ],
    "dose": "Hold 2 to 5 minutes",
    "script": "Knee extension stretch. Sitting. Operated heel resting on a chair or stool in front of you, nothing under the knee. Relax the leg and let the knee sink straight. You can rest a hand gently on top of the thigh. Hold 2 to 5 minutes.",
-   "aliases": [],
+   "aliases": [
+    "knee extension stretch",
+    "heel prop",
+    "prone hang",
+    "passive knee extension",
+    "seated knee extension stretch",
+    "heel propped on a stool"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": null,
    "review": {
@@ -969,7 +1060,13 @@
    ],
    "dose": "10 reps",
    "script": "Mini squats at the counter. Standing at a counter. Hands on the counter, feet hip-width apart. Bend both knees a little, as if starting to sit. Keep your heels down and knees over your toes. Straighten back up. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "mini squats",
+    "partial squats",
+    "mini squat",
+    "counter squats"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": null,
    "review": {
@@ -1043,7 +1140,15 @@
    ],
    "dose": "10 reps",
    "script": "Sit to stand. Sitting in a firm chair. Scoot forward, feet flat and slightly back. Lean forward, nose over toes. Push through both legs to stand up. Sit back down slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "sit to stand",
+    "sit-to-stand",
+    "STS",
+    "chair rise",
+    "chair stands",
+    "chair squats"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": null,
    "review": {
@@ -1117,7 +1222,12 @@
    ],
    "dose": "5 reps, hold 10 seconds",
    "script": "Wall sits. Standing against a wall. Back flat against the wall, feet about a foot in front of you. Slide down until your knees are slightly bent. Keep your knees over your ankles. Hold, then slide back up. 5 reps, hold 10 seconds.",
-   "aliases": [],
+   "aliases": [
+    "wall sit",
+    "wall squat",
+    "wall slides"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -1171,7 +1281,14 @@
    ],
    "dose": "10 reps, hold 3 seconds",
    "script": "Bridges. Lying on your back. Knees bent, feet flat, arms at your sides. Tighten your buttocks. Lift your hips off the bed until your body is in a straight line. Hold, then lower slowly. 10 reps, hold 3 seconds.",
-   "aliases": [],
+   "aliases": [
+    "bridging",
+    "glute bridge",
+    "bridge",
+    "hip lift",
+    "pelvic lift"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": null,
    "review": {
@@ -1245,7 +1362,13 @@
    ],
    "dose": "10 reps",
    "script": "Standing hip abduction. Standing at a chair. Hold the chair back, stand tall. Lift the operated leg out to the side. Keep your toes pointing forward and your trunk upright. Lower slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "standing hip abduction",
+    "standing side leg raise",
+    "side kicks standing",
+    "hip abduction standing"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": null,
    "review": {
@@ -1319,7 +1442,13 @@
    ],
    "dose": "10 reps",
    "script": "Clamshells. Lying on your side. Operated side up, knees bent, heels together. Keep your feet together. Lift the top knee. Lower slowly. Don't roll your hips back. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "clam shells",
+    "clams",
+    "side-lying clamshell",
+    "side lying hip external rotation"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": null,
    "review": {
@@ -1393,7 +1522,14 @@
    ],
    "dose": "10 reps",
    "script": "Lying hip abduction. Lying on your back. Legs straight. Slide the operated leg out to the side. Keep the toes pointing up. Slide it back to the middle. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "supine hip abduction",
+    "hip abduction slides",
+    "lying hip abduction",
+    "abduction slides",
+    "leg slides out to the side"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -1467,7 +1603,13 @@
    ],
    "dose": "10 reps",
    "script": "Side-lying hip abduction. Lying on your side. Operated side up, bottom knee bent, top leg straight. Lift the top leg toward the ceiling. Keep it in line with your body, toes forward. Lower slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "side-lying hip abduction",
+    "side lying leg raise",
+    "side leg lifts",
+    "sidelying abduction"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -1541,7 +1683,13 @@
    ],
    "dose": "10 reps",
    "script": "Standing hip extension. Standing at a chair. Hold the chair back, stand tall. Move the operated leg straight back. Keep the knee straight and don't lean forward. Bring it back slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "standing hip extension",
+    "standing leg back",
+    "hip extension standing",
+    "back kicks"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -1615,7 +1763,13 @@
    ],
    "dose": "10 reps each side",
    "script": "Standing marching. Standing at a counter. Hold the counter, stand tall. Lift one knee toward your chest. Lower it, then lift the other. Keep your trunk upright. 10 reps each side.",
-   "aliases": [],
+   "aliases": [
+    "standing marching",
+    "marching in place",
+    "standing hip flexion",
+    "standing knee raises"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -1688,7 +1842,13 @@
    ],
    "dose": "10 reps each side",
    "script": "Seated marching. Sitting in a chair. Sit tall, feet flat. Lift one knee a few inches off the chair. Lower it, then lift the other. 10 reps each side.",
-   "aliases": [],
+   "aliases": [
+    "seated marching",
+    "seated hip flexion",
+    "sitting marches",
+    "seated knee lifts"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -1762,7 +1922,13 @@
    ],
    "dose": "3 reps, hold 30 seconds",
    "script": "Half-kneeling hip flexor stretch. Half kneeling. Operated knee down on a mat, with a cushion under it if the knee is sore. Other foot forward. Tighten your buttocks. Shift your weight gently forward. Stop when you feel a stretch at the front of the hip and hold. 3 reps, hold 30 seconds.",
-   "aliases": [],
+   "aliases": [
+    "hip flexor stretch",
+    "half kneeling hip flexor stretch",
+    "kneeling hip flexor stretch",
+    "lunge stretch"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -1815,7 +1981,14 @@
    ],
    "dose": "10 reps, hold 5 seconds",
    "script": "Glute sets. Lying on your back. Legs straight. Squeeze your buttocks together. Hold, then relax. 10 reps, hold 5 seconds.",
-   "aliases": [],
+   "aliases": [
+    "glute sets",
+    "gluteal sets",
+    "gluteal squeezes",
+    "buttock squeezes",
+    "glute squeezes"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": null,
    "review": {
@@ -1869,7 +2042,12 @@
    ],
    "dose": "3 reps, hold 30 seconds",
    "script": "Standing quad stretch. Standing at a wall. One hand on the wall for balance. Bend the operated knee and hold the ankle, or use a strap. Keep your knees side by side. Hold the stretch at the front of the thigh. 3 reps, hold 30 seconds.",
-   "aliases": [],
+   "aliases": [
+    "standing quad stretch",
+    "quadriceps stretch",
+    "standing quadriceps stretch"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -1923,7 +2101,13 @@
    ],
    "dose": "20 reps",
    "script": "Ankle pumps. Lying on your back. Legs straight and relaxed. Point your foot down. Pull it up toward you. Keep it moving at a steady pace. 20 reps.",
-   "aliases": [],
+   "aliases": [
+    "ankle pumps",
+    "ankle pump",
+    "foot pumps",
+    "ankle dorsiflexion plantarflexion"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": "ankle",
    "review": {
@@ -1997,7 +2181,13 @@
    ],
    "dose": "10 circles each way",
    "script": "Ankle circles. Sitting in a chair. Straighten the operated leg out in front of you. Draw slow circles with your foot. Move only at the ankle. Change direction halfway. 10 circles each way.",
-   "aliases": [],
+   "aliases": [
+    "ankle circles",
+    "ankle rotations",
+    "ankle range of motion",
+    "foot circles"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -2050,7 +2240,14 @@
    ],
    "dose": "10 reps",
    "script": "Band ankle presses. Sitting with the leg out. Band around the ball of the foot, ends held in your hands. Point your foot down against the band. Return slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "band ankle press",
+    "ankle plantarflexion with band",
+    "theraband ankle push",
+    "resisted plantarflexion",
+    "gas pedal"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -2124,7 +2321,13 @@
    ],
    "dose": "3 reps, hold 30 seconds",
    "script": "Calf stretch with a strap. Sitting with the leg out. Strap or towel around the ball of the foot. Keep the knee straight. Gently pull the strap to bring your toes toward you. Hold the stretch in your calf. 3 reps, hold 30 seconds.",
-   "aliases": [],
+   "aliases": [
+    "calf stretch with strap",
+    "towel calf stretch",
+    "seated calf stretch",
+    "gastrocnemius stretch with towel"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -2198,7 +2401,13 @@
    ],
    "dose": "3 reps, hold 30 seconds",
    "script": "Standing calf stretch at the wall. Standing facing a wall. Hands on the wall, operated leg back. Keep the back heel down and the knee straight. Bend the front knee and lean toward the wall. Hold the stretch in your calf. 3 reps, hold 30 seconds.",
-   "aliases": [],
+   "aliases": [
+    "standing calf stretch",
+    "wall calf stretch",
+    "gastroc stretch",
+    "runner's stretch"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -2251,7 +2460,12 @@
    ],
    "dose": "15 reps",
    "script": "Seated heel raises. Sitting in a chair. Feet flat on the floor. Lift both heels, keeping the toes down. Lower slowly. 15 reps.",
-   "aliases": [],
+   "aliases": [
+    "seated heel raises",
+    "seated calf raises",
+    "sitting heel lifts"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": null,
    "review": {
@@ -2324,7 +2538,14 @@
    ],
    "dose": "10 reps",
    "script": "Standing heel raises. Standing at a chair. Hold the chair back, feet hip-width apart. Rise up onto your toes. Lower slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "standing heel raises",
+    "calf raises",
+    "heel raises",
+    "toe raises standing",
+    "standing calf raises"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -2398,7 +2619,14 @@
    ],
    "dose": "30 seconds each way",
    "script": "Pendulums. Standing, leaning on a table. Lean on your good arm, let the operated arm hang. Let the arm swing gently in small circles. Use your body to start the swing, not the shoulder muscles. Change direction. 30 seconds each way.",
-   "aliases": [],
+   "aliases": [
+    "pendulums",
+    "pendulum",
+    "Codman's",
+    "Codman exercises",
+    "pendulum swings"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": null,
    "review": {
@@ -2472,7 +2700,13 @@
    ],
    "dose": "10 reps",
    "script": "Table slides. Sitting at a table. Operated hand on a towel on the table. Slide your hand forward along the table. Lean forward with it as far as is comfortable. Slide back. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "table slides",
+    "table slide",
+    "forward flexion table slides",
+    "towel slides on table"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": null,
    "review": {
@@ -2546,7 +2780,14 @@
    ],
    "dose": "10 reps",
    "script": "Cane-assisted shoulder flexion, lying. Lying on your back. Hold a cane with both hands, shoulder-width apart. Use your good arm to lift the cane overhead. Go as far as is comfortable. Lower slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "supine cane flexion",
+    "wand flexion lying",
+    "supine shoulder flexion with cane",
+    "AAROM flexion supine",
+    "assisted shoulder flexion lying"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": null,
    "review": {
@@ -2620,7 +2861,14 @@
    ],
    "dose": "10 reps",
    "script": "Shoulder flexion with a cane. Standing. Hold a cane with both hands. Use your good arm to raise the cane forward and up. Go as far as is comfortable. Lower slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "standing cane flexion",
+    "wand flexion",
+    "shoulder flexion with wand",
+    "AAROM flexion standing",
+    "standing shoulder flexion with stick"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -2694,7 +2942,13 @@
    ],
    "dose": "10 reps",
    "script": "Overhead pulley. Sitting under a door pulley. Hold a handle in each hand. Pull down with your good arm. Let the operated arm rise. Lower slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "overhead pulleys",
+    "shoulder pulleys",
+    "pulley flexion",
+    "door pulley"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -2768,7 +3022,14 @@
    ],
    "dose": "10 reps",
    "script": "Wall walks. Standing facing a wall. Fingertips of the operated hand on the wall. Walk your fingers up the wall. Go as high as is comfortable. Walk them back down. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "wall walks",
+    "wall crawl",
+    "finger walks",
+    "wall climbs",
+    "spider walks"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -2842,7 +3103,14 @@
    ],
    "dose": "10 reps",
    "script": "Band external rotation. Standing beside a closed door. Hold a band in both hands, elbows bent at your sides, with a rolled towel under each elbow. Keep both elbows at your sides. Turn both forearms out against the band. Return slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "band external rotation",
+    "resisted external rotation",
+    "theraband ER",
+    "external rotation with band",
+    "ER with band"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -2916,7 +3184,14 @@
    ],
    "dose": "10 reps",
    "script": "Band internal rotation. Standing. Band anchored to the side, elbow bent at your side. Keep the elbow at your side. Pull the hand in toward your stomach. Return slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "band internal rotation",
+    "resisted internal rotation",
+    "theraband IR",
+    "internal rotation with band",
+    "IR with band"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -2990,7 +3265,14 @@
    ],
    "dose": "10 reps",
    "script": "Band rows. Standing or sitting. Band anchored in front, an end in each hand. Pull your elbows back. Squeeze your shoulder blades together. Return slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "band rows",
+    "resisted rows",
+    "theraband rows",
+    "rowing",
+    "scapular rows"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -3064,7 +3346,13 @@
    ],
    "dose": "10 reps",
    "script": "Towel stretch behind the back. Standing. Towel over the good shoulder, operated hand holding the bottom end behind your back. Pull the towel up with your good hand. Let the operated hand slide up your back. Lower slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "towel stretch",
+    "behind the back stretch",
+    "internal rotation stretch with towel",
+    "towel internal rotation"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -3137,7 +3425,13 @@
    ],
    "dose": "10 reps",
    "script": "Seated elbow bends. Sitting in a chair. Operated arm at your side. Bend the elbow, bringing the hand toward the shoulder. Straighten it slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "elbow flexion and extension",
+    "elbow bends",
+    "elbow range of motion",
+    "elbow ROM"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -3211,7 +3505,12 @@
    ],
    "dose": "10 reps, hold 5 seconds",
    "script": "Isometric shoulder flexion. Standing facing a wall. Fist on a folded towel against the wall, elbow bent. Press your fist forward into the wall. Don't let the arm move. Hold, then relax. 10 reps, hold 5 seconds.",
-   "aliases": [],
+   "aliases": [
+    "isometric flexion",
+    "shoulder isometrics flexion",
+    "isometric shoulder flexion"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -3265,7 +3564,12 @@
    ],
    "dose": "10 reps, hold 5 seconds",
    "script": "Isometric shoulder abduction. Standing sideways to a wall. Elbow bent, outside of the elbow against a towel on the wall. Press the elbow out into the wall. Don't let the arm move. Hold, then relax. 10 reps, hold 5 seconds.",
-   "aliases": [],
+   "aliases": [
+    "isometric abduction",
+    "shoulder isometrics abduction",
+    "isometric shoulder abduction"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -3319,7 +3623,12 @@
    ],
    "dose": "10 reps, hold 5 seconds",
    "script": "Isometric external rotation. Standing beside a wall. Folded towel against the wall at waist height. Upper arm at your side, elbow bent, forearm pointing forward, thumb on top. Press the back of your hand out into the towel. Keep the elbow at your side and the wrist straight. Hold, then relax. 10 reps, hold 5 seconds.",
-   "aliases": [],
+   "aliases": [
+    "isometric external rotation",
+    "isometric ER",
+    "shoulder isometrics external rotation"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -3373,7 +3682,12 @@
    ],
    "dose": "10 reps, hold 5 seconds",
    "script": "Isometric internal rotation. Standing. Elbow of the operated arm bent at your side. Your other hand holds against its palm. Press the palm of the operated arm inward against your other hand. Your other hand resists; don't let the arm move. Hold, then relax. 10 reps, hold 5 seconds.",
-   "aliases": [],
+   "aliases": [
+    "isometric internal rotation",
+    "isometric IR",
+    "shoulder isometrics internal rotation"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -3427,7 +3741,14 @@
    ],
    "dose": "10 reps",
    "script": "Cane-assisted external rotation. Standing. Elbows bent at your sides, cane held in both hands. Keep the operated elbow at your side. Use your good arm to push the cane and turn the operated forearm out. Return slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "cane external rotation",
+    "wand external rotation",
+    "AAROM external rotation",
+    "assisted external rotation",
+    "stick ER"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -3481,7 +3802,12 @@
    ],
    "dose": "10 reps",
    "script": "Side-lying external rotation. Lying on your side. Operated side up, elbow bent at your side, towel under the elbow. Keep the elbow at your side. Turn the forearm up toward the ceiling. Lower slowly. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "side-lying external rotation",
+    "sidelying ER",
+    "side lying external rotation with weight"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -3535,7 +3861,12 @@
    ],
    "dose": "10 reps",
    "script": "Shoulder rolls. Sitting. Hands resting on your thighs. Lift your shoulders up. Roll them back and down. Repeat in a slow circle. 10 reps.",
-   "aliases": [],
+   "aliases": [
+    "shoulder rolls",
+    "shoulder circles",
+    "backward shoulder rolls"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -3588,7 +3919,14 @@
    ],
    "dose": "10 reps, hold 5 seconds",
    "script": "Shoulder blade squeezes. Sitting tall. Hands resting on your thighs. Squeeze your shoulder blades back and down. Hold, then relax. 10 reps, hold 5 seconds.",
-   "aliases": [],
+   "aliases": [
+    "shoulder blade squeezes",
+    "scapular squeezes",
+    "scapular retraction",
+    "scap squeezes",
+    "shoulder blade pinches"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": null,
    "review": {
@@ -3641,7 +3979,14 @@
    ],
    "dose": "10 reps, hold 3 seconds",
    "script": "Grip squeezes. Sitting. Foam ball in the operated hand. Squeeze the ball. Hold, then relax. 10 reps, hold 3 seconds.",
-   "aliases": [],
+   "aliases": [
+    "grip squeezes",
+    "ball squeezes",
+    "hand squeezes",
+    "grip strengthening",
+    "putty squeeze"
+   ],
+   "aliasesReviewed": false,
    "core": true,
    "prototypeId": null,
    "review": {
@@ -3695,7 +4040,14 @@
    ],
    "dose": "3 reps each side, hold 10 seconds",
    "script": "Single-leg stance. Standing at a chair. Hold the chair back lightly. Lift one foot off the floor. Stand tall and keep your balance. Lower it and switch legs. 3 reps each side, hold 10 seconds.",
-   "aliases": [],
+   "aliases": [
+    "single leg stance",
+    "single-leg balance",
+    "standing on one leg",
+    "one leg stand",
+    "SLS"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -3749,7 +4101,13 @@
    ],
    "dose": "3 reps, hold 10 seconds",
    "script": "Tandem stance. Standing at a chair. One hand lightly on the chair back. Place one foot directly in front of the other, heel to toe. Stand tall and hold your balance. Switch which foot is in front. 3 reps, hold 10 seconds.",
-   "aliases": [],
+   "aliases": [
+    "tandem stance",
+    "heel to toe stance",
+    "semi-tandem stance",
+    "tandem balance"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -3823,7 +4181,13 @@
    ],
    "dose": "10 reps each side",
    "script": "Side-to-side weight shifts. Standing at a counter. Feet hip-width apart, one hand on the counter. Shift your weight onto one leg. Shift it slowly onto the other. Keep your trunk upright. 10 reps each side.",
-   "aliases": [],
+   "aliases": [
+    "weight shifts",
+    "lateral weight shifting",
+    "side to side weight shift",
+    "weight shifting"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -3897,7 +4261,14 @@
    ],
    "dose": "10 reps each side",
    "script": "Lower trunk rotation. Lying on your back. Knees bent, feet flat. Let both knees fall gently to one side. Bring them back to the middle. Then let them fall to the other side. 10 reps each side.",
-   "aliases": [],
+   "aliases": [
+    "lower trunk rotation",
+    "LTR",
+    "trunk rotations",
+    "knee rocks",
+    "lumbar rotation"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -3971,7 +4342,13 @@
    ],
    "dose": "10 reps, hold 3 seconds",
    "script": "Chin tucks. Sitting tall. Look straight ahead. Glide your chin straight back, making a double chin. Don't tip your head up or down. Hold, then relax. 10 reps, hold 3 seconds.",
-   "aliases": [],
+   "aliases": [
+    "chin tucks",
+    "cervical retraction",
+    "neck retraction",
+    "chin tuck"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
@@ -4025,7 +4402,14 @@
    ],
    "dose": "10 reps, hold 5 seconds",
    "script": "Pelvic tilts. Lying on your back. Knees bent, feet flat. Tighten your stomach. Flatten your lower back into the bed. Hold, then relax. 10 reps, hold 5 seconds.",
-   "aliases": [],
+   "aliases": [
+    "pelvic tilts",
+    "posterior pelvic tilt",
+    "pelvic tilt",
+    "PPT",
+    "flatten back"
+   ],
+   "aliasesReviewed": false,
    "core": false,
    "prototypeId": null,
    "review": {
