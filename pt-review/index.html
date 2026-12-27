@@ -28,7 +28,7 @@ figure{margin:0}video{display:block;width:100%;aspect-ratio:4/3;background:#e8de
 figcaption{font-size:15px;color:var(--mute);padding:5px 2px 0}
 .ask{background:var(--accs);border-radius:10px;padding:10px 14px;margin:0 0 14px}
 fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}legend{font-weight:650;padding:0;margin-bottom:8px}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .opt{display:flex;gap:10px;align-items:center;min-height:52px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-weight:600}
 .opt input,.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin:0}
 .opt:has(input:checked){border-color:var(--acc);background:var(--accs)}
@@ -54,7 +54,7 @@ nav a span{font-weight:400;color:var(--mute);margin-left:7px}
 footer{color:var(--mute);font-size:15px;padding:22px 0 50px}
 [hidden]{display:none!important}
 @media (max-width:560px){#next{padding:6px 10px}.bar .wrap{gap:10px}body{font-size:16px}h1{font-size:26px}.pair{gap:8px}.two{grid-template-columns:1fr}.btns button{width:100%}}
-@media (max-width:360px){.opts{grid-template-columns:1fr}}
+@media (max-width:480px){.opts{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -62,13 +62,13 @@ footer{color:var(--mute);font-size:15px;padding:22px 0 50px}
 <header class="wrap">
   <div class="brand"><img src="icon.png" alt="">MendPace</div>
   <h1>Would you be comfortable with a patient copying these 60 demos?</h1>
-  <p>MendPace is a home exercise app. It guides people through the exercises their own physical therapist gave them. Before patients see these demos, we need a licensed PT to check them.</p>
+  <p>MendPace is a home exercise app. It guides people through the exercises their own therapist gave them. Before patients see these demos, we want licensed physical and occupational therapists to check them.</p>
   <ul class="plain">
     <li>Look at each demo. There is a woman and a man for every exercise. Most are short clips, and held positions are pictures.</li>
-    <li>Read the steps, then choose <b>Approve</b> or <b>Needs a fix</b>.</li>
-    <li>At the end, copy your review and paste it into your User Interviews message thread.</li>
+    <li>Read the steps, then choose <b>Approve</b> or <b>Needs a fix</b>. If an exercise is outside what you treat, choose <b>Not my area</b>.</li>
+    <li>At the end, copy your review and send it to the person who gave you this link.</li>
   </ul>
-  <p>The people in the clips are AI-generated, so please look closely for movement that isn't right. We want your honest opinion. You're paid the same whatever you decide.</p>
+  <p>The people in the clips are AI-generated, so please look closely for movement that isn't right. We want your honest opinion, so please say so if something looks wrong.</p>
   <p>Allow 60 to 90 minutes. You can stop and come back, because your answers are saved in this browser. Use the same device and browser each time, and not a private window.</p>
   <p id="nosave" class="miss" hidden>This browser is not saving your answers. Please open this page in a normal window before you start.</p>
 </header>
@@ -80,7 +80,7 @@ footer{color:var(--mute);font-size:15px;padding:22px 0 50px}
     <h2>Finish your review</h2>
     <div class="two">
       <div><label class="t" for="name">Your name</label><input type="text" id="name" autocomplete="name"></div>
-      <div><label class="t" for="cred">Credentials <span>(for example PT, DPT)</span></label><input type="text" id="cred"></div>
+      <div><label class="t" for="cred">Credentials <span>(for example PT, OT)</span></label><input type="text" id="cred"></div>
       <div><label class="t" for="state">State you're licensed in</label><input type="text" id="state"></div>
       <div><label class="t" for="lic">License number</label><input type="text" id="lic" autocomplete="off"></div>
     </div>
@@ -181,7 +181,8 @@ $('list').innerHTML = EX.map((e, i) => (i && EX[i - 1].area === e.area ? '' : `<
   ${e.ask ? `<p class="ask"><b>Please check:</b> ${esc(e.ask)}</p>` : ''}
   <fieldset><legend>Your decision</legend><div class="opts">
     <label class="opt"><input type="radio" name="v-${e.id}" value="approve">Approve</label>
-    <label class="opt bad"><input type="radio" name="v-${e.id}" value="fix">Needs a fix</label></div></fieldset>
+    <label class="opt bad"><input type="radio" name="v-${e.id}" value="fix">Needs a fix</label>
+    <label class="opt"><input type="radio" name="v-${e.id}" value="skip">Not my area</label></div></fieldset>
   <div class="more" id="more-${e.id}" hidden>
     <fieldset><legend>What needs fixing?</legend><div class="chks">${WHAT.map(w => `<label class="chk"><input type="checkbox" data-k="what" value="${w}">${w}</label>`).join('')}</div></fieldset>
     <fieldset><legend>In which clip?</legend><div class="chks">${['Woman','Man'].map(w => `<label class="chk"><input type="checkbox" data-k="who" value="${w}">${w}</label>`).join('')}</div></fieldset>
@@ -219,7 +220,7 @@ function review() {
   const L = ['MendPace exercise demo review', `Clips version: ${VERSION}`, `Reviewed on: ${new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'})}`,
     `Reviewer: ${$('name').value.trim()}, ${$('cred').value.trim()}`, `License: ${$('state').value.trim()} ${$('lic').value.trim()}`, ''];
   EX.forEach((e, i) => { const r = S.a[e.id];
-    L.push(`${i + 1}. ${e.name} [${e.id}]: ${r.v === 'approve' ? 'APPROVE' : r.v === 'fix' ? 'NEEDS A FIX' : 'NOT REVIEWED'}`);
+    L.push(`${i + 1}. ${e.name} [${e.id}]: ${r.v === 'approve' ? 'APPROVE' : r.v === 'fix' ? 'NEEDS A FIX' : r.v === 'skip' ? 'NOT MY AREA' : 'NOT REVIEWED'}`);
     if (r.v === 'fix' && r.what.length) L.push(`   Fix: ${r.what.join(', ')}`);
     if (r.v === 'fix' && r.who.length) L.push(`   Clip: ${r.who.join(' and ')}`);
     if (r.n.trim()) L.push(`   Notes: ${r.n.trim().replace(/\n/g, '\n   ')}`); });
@@ -228,7 +229,7 @@ function review() {
   return L.join('\n');
 }
 function ready() {
-  const miss = EX.filter(e => !S.a[e.id].v).map(e => [e.id, e.name + ': choose Approve or Needs a fix']);
+  const miss = EX.filter(e => !S.a[e.id].v).map(e => [e.id, e.name + ': make a choice']);
   EX.filter(e => S.a[e.id].v === 'fix' && !S.a[e.id].n.trim()).forEach(e => miss.push(['n-' + e.id, e.name + ': say what should change']));
   [['name','Your name'],['cred','Credentials'],['state','State'],['lic','License number']].forEach(([f, l]) => { if (!$(f).value.trim()) miss.push([f, l]); });
   $('miss').hidden = !miss.length;
@@ -241,14 +242,14 @@ $('miss').onclick = ev => { const g = ev.target.dataset.go; if (!g) return; ev.p
 $('copy').onclick = async () => {
   if (!ready()) return;
   const t = review(); $('out').value = t; $('outwrap').hidden = false;
-  try { await navigator.clipboard.writeText(t); $('status').textContent = 'Copied. Now paste it into your User Interviews message thread. If it is too long for one message, split it into two. Thank you!'; }
-  catch (e) { $('out').focus(); $('out').select(); $('status').textContent = 'Your browser blocked copying. Select the text below, copy it, and paste it into your User Interviews message thread.'; }
+  try { await navigator.clipboard.writeText(t); $('status').textContent = 'Copied. Now paste it into a message to the person who sent you this link. Thank you!'; }
+  catch (e) { $('out').focus(); $('out').select(); $('status').textContent = 'Your browser blocked copying. Select the text below, copy it, and paste it into a message to the person who sent you this link.'; }
 };
 $('next').onclick = () => {
   const e = EX.find(e => !S.a[e.id].v), t = $(e ? e.id : 'finish');
   t.scrollIntoView({block: 'start'}); t.querySelector('input').focus({preventScroll: true});
 };
-$('save').onclick = () => { if (ready()) { download('mendpace-demo-review.txt'); $('status').textContent = 'Saved as mendpace-demo-review.txt. If you can, paste the review into your User Interviews message thread too.'; } };
+$('save').onclick = () => { if (ready()) { download('mendpace-demo-review.txt'); $('status').textContent = 'Saved as mendpace-demo-review.txt. Please send that file to the person who gave you this link.'; } };
 $('backup').onclick = () => { download('mendpace-demo-review-unfinished.txt'); $('status').textContent = 'Backup saved. Your answers are still on this page, so you can carry on.'; };
 function download(name) {
   const u = URL.createObjectURL(new Blob([review()], {type: 'text/plain'})), a = document.createElement('a');
