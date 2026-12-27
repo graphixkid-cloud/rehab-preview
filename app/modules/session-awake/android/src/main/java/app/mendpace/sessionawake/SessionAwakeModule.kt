@@ -2,8 +2,11 @@ package app.mendpace.sessionawake
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.os.Build
 import android.os.PowerManager
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReactContext
 import com.facebook.react.jstasks.HeadlessJsTaskConfig
@@ -47,6 +50,17 @@ class SessionAwakeModule : Module() {
 
     AsyncFunction("stop") {
       release()
+    }.runOnQueue(Queues.MAIN)
+
+    // React Native colors the phone's Back/Home bar once, from the phone's setting, so it misses the choice in the app.
+    AsyncFunction("setDarkButtonBar") { dark: Boolean ->
+      val window = appContext.currentActivity?.window ?: return@AsyncFunction
+      WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = !dark
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+        // Older Androids don't tint the bar themselves.
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = if (dark) Color.argb(0x80, 0x1b, 0x1b, 0x1b) else Color.argb(0xe6, 0xff, 0xff, 0xff)
+      }
     }.runOnQueue(Queues.MAIN)
 
     OnDestroy {
