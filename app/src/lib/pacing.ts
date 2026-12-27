@@ -35,6 +35,11 @@ export const VO: Record<string, [string, string]> = {
   cane: ['Lift', 'Lower'],
   wand: ['Lift', 'Lower'],
 };
+/** On screen only, for moves that don't go out and come back: the voice says just the rep number for these. */
+export const WORDS: Record<string, [string, string]> = {
+  ankle: ['Circle', 'Keep circling'],
+  rolls: ['Lift', 'Roll back'],
+};
 /**
  * These move into position, hold, then come back: the move, hold and return are timed separately, so the hold's count
  * starts when the demo is in position. In the others the hold is the whole exercise (a quad set, pressing into a wall).

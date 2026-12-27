@@ -9,6 +9,7 @@ import { configure, hasAccess } from './purchases';
 import type { Pace } from './pacing';
 import { cancelReminders, restoreReminders } from './reminders';
 import { todayKey, type Plan } from './plan';
+import { applyAppearance, type AppearanceChoice } from '@/theme';
 
 type Session = { token: string; userId: string; name: string | null; expiresAt: number; kind: 'device' | 'apple' | 'dev' };
 type Access = { kind: 'none' } | { kind: 'trial' | 'monthly' | 'pass'; since: string; test: boolean };
@@ -23,6 +24,7 @@ export type Prefs = {
   reminders: boolean;
   pace: Pace;
   voice: boolean;
+  appearance: AppearanceChoice;
   /** After the first session: asked to save the plan with an account (P12), reminders (P13), sharing with the PT (P14). */
   accountAsked: boolean;
   /** Asked once more after session 3, if they still have no account. */
@@ -30,7 +32,7 @@ export type Prefs = {
   shareAsked: boolean;
   shareEmail: string | null;
 };
-const DEFAULT_PREFS: Prefs = { demonstrator: 'w', whoDone: false, dayDone: false, times: [], reminders: false, pace: 'normal', voice: true, accountAsked: false, accountAskedAgain: false, shareAsked: false, shareEmail: null };
+const DEFAULT_PREFS: Prefs = { demonstrator: 'w', whoDone: false, dayDone: false, times: [], reminders: false, pace: 'normal', voice: true, appearance: 'system', accountAsked: false, accountAskedAgain: false, shareAsked: false, shareEmail: null };
 
 type State = {
   ready: boolean;
@@ -79,9 +81,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const paid = await hasAccess().catch(() => null);
         if (paid === false && access.kind !== 'none' && !access.test) access = { kind: 'none' };
       }
+      const prefs: Prefs = { ...DEFAULT_PREFS, ...(rawPrefs ? JSON.parse(rawPrefs) : {}) };
+      // Before the first screen is drawn (the launch animation still covers the app), so it never shows in the wrong colors.
+      applyAppearance(prefs.appearance);
       setState({
         ready: true,
-        prefs: { ...DEFAULT_PREFS, ...(rawPrefs ? JSON.parse(rawPrefs) : {}) },
+        prefs,
         session,
         plan: rawPlan ? JSON.parse(rawPlan) : null,
         logs: rawLogs ? JSON.parse(rawLogs) : [],
@@ -130,6 +135,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setPrefs = useCallback(async (p: Partial<Prefs>) => {
+    if (p.appearance) applyAppearance(p.appearance);
     setState((st) => {
       const prefs = { ...st.prefs, ...p };
       AsyncStorage.setItem(K.prefs, JSON.stringify(prefs));
@@ -140,6 +146,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const resetAll = useCallback(async () => {
     await Promise.all([SecureStore.deleteItemAsync(K.session), AsyncStorage.multiRemove([K.plan, K.logs, K.access, K.prefs])]);
     await cancelReminders(true);
+    applyAppearance(DEFAULT_PREFS.appearance);
     setState({ ready: true, prefs: DEFAULT_PREFS, session: null, plan: null, logs: [], access: { kind: 'none' } });
   }, []);
 
