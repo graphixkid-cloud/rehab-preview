@@ -9,7 +9,7 @@ import { currentAccess, type Access } from './access';
 import { deviceSession } from './api';
 import { checkAccess, forgetUser, identify, startPurchases, testMode } from './purchases';
 import type { Pace } from './pacing';
-import { cancelReminders } from './reminders';
+import { cancelReminders, cancelTrialReminder } from './reminders';
 import { todayKey, type Plan } from './plan';
 import { applyAppearance, type AppearanceChoice } from '@/theme';
 
@@ -65,6 +65,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const setAccess = useCallback(async (access: Access) => {
     setState((st) => ({ ...st, access }));
     await AsyncStorage.setItem(K.access, JSON.stringify(access));
+    if (access.kind !== 'trial' || access.willRenew === false) await cancelTrialReminder().catch(() => {});
   }, []);
 
   useEffect(() => {

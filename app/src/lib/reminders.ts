@@ -55,7 +55,15 @@ export function trialReminderDay(ends: Date) {
   return at;
 }
 
-/** One reminder 2 days before a free trial ends, as the paywall promises. Kept apart from the daily reminders. */
+/** For when the trial was cancelled or replaced: "Then $7.99 / month" would no longer be true. */
+export async function cancelTrialReminder() {
+  await Notifications.cancelScheduledNotificationAsync('trial-ending');
+}
+
+/**
+ * One reminder 2 days before a free trial ends, as the paywall promises. Kept apart from the daily reminders.
+ * Returns false when none was set: the patient said no to notifications, or that day has passed.
+ */
 export async function scheduleTrialReminder(ends: Date, price: string): Promise<boolean> {
   const at = trialReminderDay(ends);
   if (at.getTime() <= Date.now()) return false;
