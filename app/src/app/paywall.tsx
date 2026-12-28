@@ -19,6 +19,7 @@ export default function Paywall() {
   const [held, setHeld] = useState<'waiting' | 'unconfirmed' | null>(null);
   const [pick, setPick] = useState<Product['id']>('monthly');
   const [busy, setBusy] = useState(false);
+  const [reminded, setReminded] = useState<boolean | null>(null);
   const [bought, setBought] = useState<{ p: Product; access: Exclude<Access, { kind: 'none' }> } | null>(null);
 
   const getPlans = useCallback(
@@ -48,7 +49,7 @@ export default function Paywall() {
       const { access } = result;
       if (access.kind === 'none') return;
       await setAccess(access);
-      if (access.kind === 'trial' && access.until) await scheduleTrialReminder(new Date(access.until), chosen.price).catch(() => false);
+      if (access.kind === 'trial' && access.until) setReminded(await scheduleTrialReminder(new Date(access.until), chosen.price).catch(() => false));
       setBought({ p: chosen, access });
     } catch {
       Alert.alert('That didn’t go through', 'Check your connection and try again. If Apple did charge you, tap Restore purchase.');
@@ -78,7 +79,7 @@ export default function Paywall() {
   const lateTrial = !bought && started?.access.kind === 'trial' ? started.access.until : null;
   const latePrice = started?.p.price;
   useEffect(() => {
-    if (lateTrial && latePrice) scheduleTrialReminder(new Date(lateTrial), latePrice).catch(() => false);
+    if (lateTrial && latePrice) scheduleTrialReminder(new Date(lateTrial), latePrice).then(setReminded, () => setReminded(false));
   }, [lateTrial, latePrice]);
 
   // P15c · Purchase confirmed.
@@ -106,7 +107,9 @@ export default function Paywall() {
         <Body>Session 2 is ready whenever you are.</Body>
         {kind === 'trial' && ends ? (
           <Notice title="What happens next">
-            {remind && remind.getTime() > new Date(started.access.since).getTime() ? <Bullet>We’ll remind you on {day(remind)}.</Bullet> : null}
+            {remind && remind.getTime() > new Date(started.access.since).getTime() && reminded !== null ? (
+              <Bullet>{reminded ? `We’ll remind you on ${day(remind)}.` : 'Notifications are off for MendPace, so we can’t send you a reminder.'}</Bullet>
+            ) : null}
             <Bullet>
               {started.p.price} starts {day(ends)}, unless you cancel before then.
             </Bullet>
