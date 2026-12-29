@@ -11,6 +11,8 @@ const DAY = 86400000;
 // With no connection a renewal can't be seen yet, so nobody is locked out of their exercises for a few days.
 const OFFLINE_GRACE = 3 * DAY;
 
+export type Billing = { kind: 'trial' | 'monthly'; until: string | null };
+
 export type Access =
   | { kind: 'none' }
   | {
@@ -20,6 +22,8 @@ export type Access =
       until?: string | null;
       /** False once the patient has cancelled. */
       willRenew?: boolean;
+      /** With a pass: the trial or monthly plan that runs next to it, and keeps charging until the patient cancels it. */
+      alongside?: Billing;
       /** A pretend purchase from a test build. */
       test: boolean;
     };
@@ -55,20 +59,37 @@ export function passEnd(purchaseDates: string[]): number | null {
   return end;
 }
 
-/** What Apple and RevenueCat say the patient has right now. */
+/** The plan Apple will keep charging for until the patient cancels it, if there is one. */
+export function stillBilling(a: Access): Billing | null {
+  if (a.kind === 'none') return null;
+  if (a.kind === 'pass') return a.alongside ?? null;
+  return a.willRenew === false ? null : { kind: a.kind, until: a.until ?? null };
+}
+
+export function billingNote(b: Billing) {
+  return b.kind === 'trial'
+    ? 'Your Monthly plan starts billing when your free week ends, unless you cancel it in Apple’s settings.'
+    : 'Your Monthly plan keeps billing until you cancel it in Apple’s settings.';
+}
+
+/** What Apple and RevenueCat say the patient has right now. A pass counts first, also while a trial or monthly plan still runs. */
 export function accessFrom(info: PurchaseInfo, now = Date.now()): Access {
   const subs = Object.values(info.subscriptionsByProductIdentifier).filter((s) => s.isActive);
   const sub = subs.sort((a, b) => ms(b.purchaseDate) - ms(a.purchaseDate))[0];
+  let plan: Access = { kind: 'none' };
   if (sub) {
     const until = sub.gracePeriodExpiresDate ?? sub.expiresDate;
     const a: Access = { kind: sub.periodType === 'TRIAL' ? 'trial' : 'monthly', since: sub.purchaseDate, until, willRenew: sub.willRenew, test: false };
-    if (currentAccess(a, false, now).kind !== 'none') return a;
+    if (currentAccess(a, false, now).kind !== 'none') plan = a;
   }
 
   const passes = info.nonSubscriptionTransactions.filter((t) => t.productIdentifier === PASS_ID).map((t) => t.purchaseDate);
   const end = passEnd(passes);
-  if (end && end > now)
-    return { kind: 'pass', since: passes.sort((a, b) => ms(b) - ms(a))[0], until: new Date(end).toISOString(), willRenew: false, test: false };
+  if (end && end > now) {
+    const since = passes.sort((a, b) => ms(b) - ms(a))[0];
+    return { kind: 'pass', since, until: new Date(end).toISOString(), willRenew: false, alongside: stillBilling(plan) ?? undefined, test: false };
+  }
+  if (plan.kind !== 'none') return plan;
 
   // Access given by hand in RevenueCat. The pass is left out: there it never ends.
   const e = info.entitlements.active[ENTITLEMENT];
@@ -78,10 +99,11 @@ export function accessFrom(info: PurchaseInfo, now = Date.now()): Access {
   return { kind: 'none' };
 }
 
-/** A pretend purchase, for test builds. */
-export function pretendAccess(kind: 'trial' | 'monthly' | 'pass', now = Date.now()): Access {
+/** A pretend purchase, for test builds. `before` is what the patient had until now. */
+export function pretendAccess(kind: 'trial' | 'monthly' | 'pass', now = Date.now(), before: Access = { kind: 'none' }): Access {
   const until = kind === 'trial' ? now + TRIAL_DAYS * DAY : kind === 'pass' ? addMonths(now, PASS_MONTHS) : null;
-  return { kind, since: new Date(now).toISOString(), until: until ? new Date(until).toISOString() : null, willRenew: kind !== 'pass', test: true };
+  const alongside = kind === 'pass' ? (stillBilling(before) ?? undefined) : undefined;
+  return { kind, since: new Date(now).toISOString(), until: until ? new Date(until).toISOString() : null, willRenew: kind !== 'pass', alongside, test: true };
 }
 
 /** The saved access as it stands today: ended passes and plans are gone, and pretend purchases don't count in a live build. */
@@ -92,7 +114,9 @@ export function currentAccess(a: Access, testBuild: boolean, now = Date.now()): 
   const until = a.until ? ms(a.until) : a.kind === 'trial' ? ms(a.since) + TRIAL_DAYS * DAY : a.kind === 'pass' ? addMonths(ms(a.since), PASS_MONTHS) : null;
   const dated = { ...a, until: until ? new Date(until).toISOString() : null };
   if (!until || until > now) return dated;
-  if (a.kind === 'pass') return { kind: 'none' };
+  // The pass is over, but a plan next to it may still run.
+  if (a.kind === 'pass')
+    return a.alongside ? currentAccess({ ...a.alongside, since: a.since, willRenew: true, test: a.test }, testBuild, now) : { kind: 'none' };
   // A pretend trial turns into the monthly plan, as the real one does.
   if (a.test) return { ...dated, kind: 'monthly', until: null };
   return a.willRenew !== false && until + OFFLINE_GRACE > now ? { ...dated, kind: 'monthly' } : { kind: 'none' };

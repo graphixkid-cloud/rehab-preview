@@ -1,7 +1,7 @@
 // Checks the purchase rules with made-up RevenueCat data. Run from app/: node scripts/check-access.mjs
 import assert from 'node:assert/strict';
 
-import { accessFrom, currentAccess, MONTHLY_ID, PASS_ID, passEnd, pretendAccess } from '../src/lib/access.ts';
+import { accessFrom, currentAccess, MONTHLY_ID, PASS_ID, passEnd, pretendAccess, stillBilling } from '../src/lib/access.ts';
 
 const DAY = 86400000;
 const now = new Date('2027-01-15T12:00:00').getTime();
@@ -44,9 +44,39 @@ check('saved pass ends with no connection', () => {
 check('second pass adds 6 months', () => assert.equal(ymd(passEnd(['2027-04-10T12:00:00', '2027-01-10T12:00:00'])), '2028-01-10'));
 check('second pass after a gap starts fresh', () => assert.equal(ymd(passEnd(['2026-01-10T12:00:00', '2027-01-10T12:00:00'])), '2027-07-10'));
 check('31 August + 6 months', () => assert.equal(ymd(passEnd(['2026-08-31T12:00:00'])), '2027-02-28'));
-check('monthly wins while both run, then the pass', () => {
-  assert.equal(accessFrom(info({ s: sub(), passes: [at(-10)] }), now).kind, 'monthly');
-  assert.equal(accessFrom(info({ s: sub({ isActive: false }), passes: [at(-10)] }), now).kind, 'pass');
+check('pass bought during the free trial: the pass counts, and the trial still turns into Monthly', () => {
+  const a = accessFrom(info({ s: sub({ periodType: 'TRIAL' }), passes: [at(0)] }), now);
+  assert.equal(a.kind, 'pass');
+  assert.equal(ymd(a.until), '2027-07-15');
+  assert.deepEqual(stillBilling(a), { kind: 'trial', until: at(4) });
+});
+check('pass bought during Monthly: the pass counts, and Monthly still bills', () => {
+  const a = accessFrom(info({ s: sub(), passes: [at(0)] }), now);
+  assert.equal(a.kind, 'pass');
+  assert.deepEqual(stillBilling(a), { kind: 'monthly', until: at(4) });
+});
+check('Monthly cancelled after the pass was bought: nothing bills any more', () => {
+  const a = accessFrom(info({ s: sub({ willRenew: false }), passes: [at(-1)] }), now);
+  assert.equal(a.kind, 'pass');
+  assert.equal(stillBilling(a), null);
+});
+check('Monthly over, pass still running', () => {
+  const a = accessFrom(info({ s: sub({ isActive: false }), passes: [at(-10)] }), now);
+  assert.equal(a.kind, 'pass');
+  assert.equal(stillBilling(a), null);
+});
+check('pass over, Monthly still running', () => assert.equal(accessFrom(info({ s: sub(), passes: [at(-190)] }), now).kind, 'monthly'));
+check('saved pass ends offline while Monthly still runs: not locked out', () => {
+  const a = accessFrom(info({ s: sub({ expiresDate: at(20) }), passes: [at(-175)] }), now);
+  assert.equal(a.kind, 'pass');
+  assert.equal(currentAccess(a, false, now + 15 * DAY).kind, 'monthly');
+  assert.equal(currentAccess(a, false, now + 30 * DAY).kind, 'none');
+});
+check('what still bills, without a pass', () => {
+  assert.equal(stillBilling({ kind: 'none' }), null);
+  assert.equal(stillBilling(accessFrom(info({ s: sub({ periodType: 'TRIAL' }) }), now)).kind, 'trial');
+  assert.equal(stillBilling(accessFrom(info({ s: sub({ willRenew: false }) }), now)), null);
+  assert.equal(stillBilling(accessFrom(info({ passes: [at(-10)] }), now)), null);
 });
 check('access given by hand in RevenueCat', () => {
   const ent = { productIdentifier: 'rc_promo_mendpace_monthly', latestPurchaseDate: at(-1), expirationDate: at(29), willRenew: false };
@@ -65,6 +95,11 @@ check('pretend purchases still work in a test build', () => {
   assert.equal(currentAccess(pretendAccess('trial', now), true, now + 6 * DAY).kind, 'trial');
   assert.equal(currentAccess(pretendAccess('trial', now), true, now + 8 * DAY).kind, 'monthly');
   assert.equal(currentAccess(pretendAccess('pass', now), true, now + 200 * DAY).kind, 'none');
+});
+check('pretend pass bought during a pretend trial', () => {
+  const a = pretendAccess('pass', now, pretendAccess('trial', now));
+  assert.equal(currentAccess(a, true, now).kind, 'pass');
+  assert.equal(stillBilling(a).kind, 'trial');
 });
 check('saved by builds 2 to 5, with no end date', () => {
   assert.equal(currentAccess({ kind: 'trial', since: at(-2), test: true }, true, now).until, at(5));
