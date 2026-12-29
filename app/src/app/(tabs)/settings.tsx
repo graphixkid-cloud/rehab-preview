@@ -7,6 +7,7 @@ import { Body, Button, Card, Heading, Notice, Screen, Title } from '@/components
 import { WhoPicker } from '@/components/who-picker';
 import { currentAccess, type Access } from '@/lib/access';
 import { useNow } from '@/lib/now';
+import { plural } from '@/lib/plan';
 import { loadProducts, restore, testMode } from '@/lib/purchases';
 import { useStore } from '@/lib/store';
 import { ANDROID, STORE_ACCOUNT, DEVICE, space } from '@/theme';
@@ -88,7 +89,13 @@ export default function Settings() {
         ) : null}
         <Body muted>
           {logs.length} {logs.length === 1 ? 'session' : 'sessions'} so far
-          {logs.length ? ` · ${logs.reduce((n, l) => n + l.done, 0)} of ${logs.reduce((n, l) => n + l.done + (l.started ?? 0) + l.skipped, 0)} exercises done` : ''}.
+          {logs.length
+            ? ` · ${logs.reduce((n, l) => n + l.done, 0)} of ${plural(
+                logs.reduce((n, l) => n + l.done + (l.started ?? 0) + l.skipped, 0),
+                'exercise',
+              )} done`
+            : ''}
+          .
         </Body>
       </Card>
       <Card>

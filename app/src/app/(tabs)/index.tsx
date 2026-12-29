@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { Thumb } from '@/components/demo';
 import { Badge, Body, Button, Card, Heading, Notice, Screen, Title, Bullet } from '@/components/ui';
-import { doseLabel, dueOn, sessionsPerDay, sessionExercises } from '@/lib/plan';
+import { doseLabel, dueOn, plural, sessionsPerDay, sessionExercises } from '@/lib/plan';
 import { useNow } from '@/lib/now';
 import { segsOf, sessionMinutes } from '@/lib/pacing';
 import { useLibrary } from '@/lib/library';
@@ -51,7 +51,7 @@ export default function Today() {
           </Heading>
           <Body muted>
             {left > 0
-              ? `${next.length} ${next.length === 1 ? 'exercise' : 'exercises'}, about ${minutes} minutes.`
+              ? `${plural(next.length, 'exercise')}, about ${plural(minutes, 'minute')}.`
               : `You finished ${done} ${done === 1 ? 'session' : 'sessions'} today. Nice work.`}
           </Body>
           <Button title={left > 0 ? 'Start session' : 'Do an extra session'} kind={left > 0 ? 'primary' : 'secondary'} onPress={start} />

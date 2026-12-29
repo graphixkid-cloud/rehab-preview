@@ -231,7 +231,8 @@ export function diffPlans(oldPlan: Plan | null, next: Plan): { exercise: PlanExe
   return rows;
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+/** "1 session", "3 sessions". */
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 const time = (s: number) => (s >= 60 && s % 60 === 0 ? plural(s / 60, 'minute') : `${s} s`);
 
