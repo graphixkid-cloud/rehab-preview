@@ -12,7 +12,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { Demo, type Cue } from '@/components/demo';
 import { SymbolView, type SFSymbol } from '@/components/symbol';
 import { Body, Bullet, Button, Card, Notice, Title, Text, useAnnounce } from '@/components/ui';
-import { letSleep, stayAwake } from '@/lib/awake';
+import { every, letSleep, stayAwake } from '@/lib/awake';
 import { useBack } from '@/lib/back';
 import { useLibrary, type LibraryExercise } from '@/lib/library';
 import { countsAloud, cueFor, ENCOURAGE, LIFT, segsOf, sessionMinutes, VO, WORDS, type Seg } from '@/lib/pacing';
@@ -222,8 +222,7 @@ export default function SessionPlayer() {
   const running = phase === 'run' && !paused && !!seg && seg.kind !== 'free';
   useEffect(() => {
     if (!running) return;
-    const id = setInterval(() => tick(), 1000);
-    return () => clearInterval(id);
+    return every(1000, () => tick());
   }, [running]);
 
   function start() {

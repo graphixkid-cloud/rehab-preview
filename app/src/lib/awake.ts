@@ -3,7 +3,7 @@
 import { requireOptionalNativeModule } from 'expo';
 import { AppRegistry, Platform } from 'react-native';
 
-type SessionAwake = { start(title: string, text: string): Promise<void>; stop(): Promise<void>; setDarkButtonBar(dark: boolean): Promise<void> };
+type SessionAwake = { start(title: string, text: string): Promise<void>; stop(): Promise<void>; wait(ms: number): Promise<void>; setDarkButtonBar(dark: boolean): Promise<void> };
 const native = Platform.OS === 'android' ? requireOptionalNativeModule<SessionAwake>('SessionAwake') : null;
 
 // Never finishes by itself: while it runs, React Native keeps JS timers going with the screen off. stop() ends it.
@@ -16,6 +16,27 @@ export function stayAwake() {
 
 export function letSleep() {
   native?.stop().catch(() => {});
+}
+
+/** setTimeout for the count and the voice. Samsung stops JS timers when another app is in front, so Android's own clock is used there. */
+export const wait = (ms: number) => native?.wait(ms) ?? new Promise<void>((r) => setTimeout(r, ms));
+
+/** setInterval that also keeps going in another app. Returns what stops it. */
+export function every(ms: number, tick: () => void) {
+  if (!native) {
+    const id = setInterval(tick, ms);
+    return () => clearInterval(id);
+  }
+  let on = true;
+  (async () => {
+    while (on) {
+      await wait(ms);
+      if (on) tick();
+    }
+  })();
+  return () => {
+    on = false;
+  };
 }
 
 /** The phone's own Back/Home bar follows the app's colors. Android only: the iPhone has no such bar. */

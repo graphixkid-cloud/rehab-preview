@@ -43,6 +43,8 @@ What Android does differently:
 - **Back button**: `src/lib/back.ts`. In a session it asks before ending, like the X.
 - **Voice with the phone locked**: `modules/session-awake` runs a foreground service with a quiet notification, because
   Android otherwise stops the count when the screen goes off. The iPhone uses its background audio mode instead.
+  Samsung also stops JS timers when another app is in front, so anything the count or the voice waits on must use
+  `wait` or `every` from `src/lib/awake.ts`, not `setTimeout` or `setInterval`.
 - **Tablets** may turn sideways (`TabletRotationPackage` in the same module); phones stay upright.
 - **Reminders** are set again each time the app opens, because a force stop wipes them. Android may deliver one up to an
   hour late; exact times need a permission the patient has to grant.

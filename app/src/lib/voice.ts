@@ -7,6 +7,7 @@ import * as Speech from 'expo-speech';
 
 import { ANDROID } from '@/theme';
 
+import { wait } from './awake';
 import { CLIPS } from './voice-clips';
 
 // Lenient match, so small wording changes don't lose the recording: case, punctuation, and "operated"/"working" are ignored.
@@ -110,8 +111,6 @@ export function preload(lines: string[]) {
   init();
   load(lines.map(clipKey).filter((k) => k != null));
 }
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // Left alone, iOS reads British English in a man's voice; the coach is a woman. Closest first.
 const WOMEN = ['Kate', 'Serena', 'Stephanie', 'Martha', 'Karen', 'Moira', 'Tessa', 'Samantha'];
