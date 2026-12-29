@@ -72,10 +72,14 @@ export async function restoreReminders() {
       });
     } else if (trigger && 'type' in trigger && trigger.type === 'date') {
       const { value } = trigger as unknown as { value: number }; // what Android gives back; the library's types miss it
+      // Android can deliver up to an hour late, and one whose time has passed would be dropped here. Still listed means it
+      // hasn't been shown, so show it now. After half a day its "in 2 days" is no longer true.
+      const late = Date.now() - value;
+      if (late > 12 * 3600000) continue;
       await Notifications.scheduleNotificationAsync({
         identifier,
         content: { title, body },
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: value, ...onChannel },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: late > 0 ? Date.now() + 5000 : value, ...onChannel },
       });
     }
   }
