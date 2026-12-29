@@ -1,5 +1,6 @@
 package app.mendpace.sessionawake
 
+import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -70,6 +71,19 @@ class SessionAwakeModule : Module() {
         // Older Androids don't tint the bar themselves.
         @Suppress("DEPRECATION")
         window.navigationBarColor = if (dark) Color.argb(0x80, 0x1b, 0x1b, 0x1b) else Color.argb(0xe6, 0xff, 0xff, 0xff)
+      }
+    }.runOnQueue(Queues.MAIN)
+
+    // Settings > Appearance, told to Android itself, which remembers it and uses it from the app's first moment. React Native
+    // only sets it inside the running app: at launch, newer Androids then put alerts back on the phone's own setting.
+    AsyncFunction("setNightMode") { choice: String ->
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val mode = when (choice) {
+          "light" -> UiModeManager.MODE_NIGHT_NO
+          "dark" -> UiModeManager.MODE_NIGHT_YES
+          else -> UiModeManager.MODE_NIGHT_AUTO // for one app this means: follow the phone
+        }
+        (reactContext.getSystemService(Context.UI_MODE_SERVICE) as UiModeManager).setApplicationNightMode(mode)
       }
     }.runOnQueue(Queues.MAIN)
 

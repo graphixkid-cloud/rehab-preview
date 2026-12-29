@@ -3,7 +3,7 @@
 import { requireOptionalNativeModule } from 'expo';
 import { AppRegistry, Platform } from 'react-native';
 
-type SessionAwake = { start(title: string, text: string): Promise<void>; stop(): Promise<void>; wait(ms: number): Promise<void>; setDarkButtonBar(dark: boolean): Promise<void> };
+type SessionAwake = { start(title: string, text: string): Promise<void>; stop(): Promise<void>; wait(ms: number): Promise<void>; setDarkButtonBar(dark: boolean): Promise<void>; setNightMode(choice: 'system' | 'light' | 'dark'): Promise<void> };
 const native = Platform.OS === 'android' ? requireOptionalNativeModule<SessionAwake>('SessionAwake') : null;
 
 // Never finishes by itself: while it runs, React Native keeps JS timers going with the screen off. stop() ends it.
@@ -42,4 +42,9 @@ export function every(ms: number, tick: () => void) {
 /** The phone's own Back/Home bar follows the app's colors. Android only: the iPhone has no such bar. */
 export function setDarkButtonBar(dark: boolean) {
   native?.setDarkButtonBar(dark).catch((e) => console.warn('setDarkButtonBar', e));
+}
+
+/** Tells Android the Appearance choice, so its own pop-ups match from the moment the app opens. */
+export function setNightMode(choice: 'system' | 'light' | 'dark') {
+  native?.setNightMode(choice).catch((e) => console.warn('setNightMode', e));
 }

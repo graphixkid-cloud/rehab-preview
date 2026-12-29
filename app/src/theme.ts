@@ -1,6 +1,8 @@
 // MendPace "Sage" palette, the same values as the test build (index.html .t-sage).
 import { Appearance, Dimensions, Platform, useColorScheme, useWindowDimensions } from 'react-native';
 
+import { setNightMode } from '@/lib/awake';
+
 const light = {
   canvas: '#F5F3EE',
   surface: '#FFFFFF',
@@ -53,6 +55,7 @@ export type AppearanceChoice = 'system' | 'light' | 'dark';
 /** Switches the whole app at once: useColorScheme, and native parts such as alerts, the tab bar and the keyboard. The device forgets it on restart, so the store applies the saved choice each time. */
 export function applyAppearance(choice: AppearanceChoice) {
   Appearance.setColorScheme(choice === 'system' ? 'auto' : choice);
+  setNightMode(choice);
 }
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
