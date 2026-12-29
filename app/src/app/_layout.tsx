@@ -12,7 +12,7 @@ import { LogBox, useColorScheme, View } from 'react-native';
 
 import { AppError, ScreenError } from '@/components/error-screen';
 import { Launch, useLaunch } from '@/components/launch';
-import { refreshTheme, setDarkButtonBar } from '@/lib/awake';
+import { setDarkButtonBar } from '@/lib/awake';
 import { StoreProvider, useStore } from '@/lib/store';
 import { usePalette } from '@/theme';
 
@@ -52,7 +52,6 @@ function Screens({ overGreen }: { overGreen: boolean }) {
   const dark = useColorScheme() === 'dark';
   const darkBars = overGreen || dark;
   useEffect(() => setDarkButtonBar(darkBars), [darkBars]);
-  useEffect(() => refreshTheme(), [dark, overGreen]);
   return (
     <Stack
       screenOptions={{

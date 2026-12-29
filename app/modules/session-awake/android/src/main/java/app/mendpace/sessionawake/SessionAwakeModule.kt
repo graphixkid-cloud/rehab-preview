@@ -73,15 +73,6 @@ class SessionAwakeModule : Module() {
       }
     }.runOnQueue(Queues.MAIN)
 
-    // Alerts take their background from the activity's theme. When the app starts with another Appearance than the phone's,
-    // newer Androids leave that theme on the phone's setting: dark box, dark buttons. This is what AppCompat does on a switch.
-    AsyncFunction("refreshTheme") {
-      appContext.currentActivity?.let {
-        val theme = it.resources.getIdentifier("AppTheme", "style", it.packageName)
-        if (theme != 0) it.theme.applyStyle(theme, true)
-      }
-    }.runOnQueue(Queues.MAIN)
-
     OnDestroy {
       clock.removeCallbacksAndMessages(null)
       wakeLock?.takeIf { it.isHeld }?.release()
