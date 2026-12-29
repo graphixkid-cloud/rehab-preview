@@ -6,6 +6,7 @@ import { AppearancePicker } from '@/components/appearance-picker';
 import { Body, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
 import { WhoPicker } from '@/components/who-picker';
 import { currentAccess, type Access } from '@/lib/access';
+import { useNow } from '@/lib/now';
 import { loadProducts, restore, testMode } from '@/lib/purchases';
 import { useStore } from '@/lib/store';
 import { DEVICE, space } from '@/theme';
@@ -26,7 +27,8 @@ function accessDetail(a: Access, monthlyPrice: string | null) {
 
 export default function Settings() {
   const { session, access: saved, logs, setAccess, signOut, resetAll, plan, prefs } = useStore();
-  const access = currentAccess(saved, testMode);
+  const now = useNow();
+  const access = currentAccess(saved, testMode, now.getTime());
   const [monthlyPrice, setMonthlyPrice] = useState<string | null>(null);
 
   useFocusEffect(

@@ -171,8 +171,8 @@ export function useStore() {
   return v;
 }
 
-export function sessionsToday(logs: SessionLog[]) {
-  const t = todayKey();
+export function sessionsToday(logs: SessionLog[], now = new Date()) {
+  const t = todayKey(now);
   return logs.filter((l) => l.date === t).length;
 }
 
