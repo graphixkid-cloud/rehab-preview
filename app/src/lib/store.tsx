@@ -5,7 +5,7 @@ import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
-import { currentAccess, type Access } from './access';
+import { currentAccess, stillBilling, type Access } from './access';
 import { deviceSession } from './api';
 import { checkAccess, forgetUser, identify, startPurchases, testMode } from './purchases';
 import type { Pace } from './pacing';
@@ -65,7 +65,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const setAccess = useCallback(async (access: Access) => {
     setState((st) => ({ ...st, access }));
     await AsyncStorage.setItem(K.access, JSON.stringify(access));
-    if (access.kind !== 'trial' || access.willRenew === false) await cancelTrialReminder().catch(() => {});
+    // A pass doesn't stop a trial from turning into Monthly, so the reminder stays until the trial is cancelled.
+    if (stillBilling(access)?.kind !== 'trial') await cancelTrialReminder().catch(() => {});
   }, []);
 
   useEffect(() => {

@@ -1,8 +1,10 @@
 // Purchases through RevenueCat. Until the App Store products and the RevenueCat key exist,
-// the app runs in "test mode": the paywall works the same but no money moves and nothing is sent to the store. Android always runs that way for now: Google Play has other product ids and trial rules.
-import { Platform } from 'react-native';
+// the app runs in "test mode": the paywall works the same but no money moves and nothing is sent to the store.
+// Android always runs that way for now: Google Play has other product ids and trial rules.
+import { Alert, Linking, Platform } from 'react-native';
 import Purchases, { INTRO_ELIGIBILITY_STATUS, PURCHASES_ERROR_CODE, type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
 
+import { ANDROID } from '@/theme';
 import { accessFrom, MONTHLY_ID, PASS_ID, pretendAccess, type Access } from './access';
 import { plural } from './plan';
 
@@ -97,8 +99,9 @@ export async function loadProducts(): Promise<Product[]> {
 /** waiting: a parent or the bank still has to approve. unconfirmed: Apple took the purchase but access isn't showing yet. */
 export type Bought = { status: 'active'; access: Access } | { status: 'cancelled' | 'waiting' | 'unconfirmed' };
 
-export async function buy(p: Product): Promise<Bought> {
-  if (testMode) return { status: 'active', access: pretendAccess(p.id === 'pass' ? 'pass' : p.trialDays ? 'trial' : 'monthly') };
+/** `before` is what the patient had until now. A pass bought next to a running plan only counts once the pass itself shows up. */
+export async function buy(p: Product, before: Access): Promise<Bought> {
+  if (testMode) return { status: 'active', access: pretendAccess(p.id === 'pass' ? 'pass' : p.trialDays ? 'trial' : 'monthly', Date.now(), before) };
   if (!p.pkg) throw new Error('This plan isn’t available right now.');
   let info: CustomerInfo;
   try {
@@ -109,15 +112,22 @@ export async function buy(p: Product): Promise<Bought> {
     if (code === PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR) return { status: 'waiting' };
     throw e;
   }
+  const missing = (a: Access) => (p.id === 'pass' ? a.kind !== 'pass' : a.kind === 'none');
   let access = accessFrom(info);
-  if (access.kind === 'none') {
+  if (missing(access)) {
     // Ask once more, past the saved copy, before telling the patient something is wrong.
     access = await Purchases.invalidateCustomerInfoCache()
       .then(() => Purchases.getCustomerInfo())
       .then((fresh) => accessFrom(fresh))
       .catch(() => access);
   }
-  return access.kind === 'none' ? { status: 'unconfirmed' } : { status: 'active', access };
+  return missing(access) ? { status: 'unconfirmed' } : { status: 'active', access };
+}
+
+/** The store's list of subscriptions: the only place where a plan can be cancelled. */
+export function openSubscriptions() {
+  if (testMode) Alert.alert('Test build', `In the real app this opens your ${ANDROID ? 'Google Play' : 'Apple'} subscriptions, where you can cancel.`);
+  else Linking.openURL(ANDROID ? 'https://play.google.com/store/account/subscriptions?package=app.mendpace.patient' : 'https://apps.apple.com/account/subscriptions');
 }
 
 /** Throws when Apple can't be reached; kind 'none' means there was nothing to restore. */

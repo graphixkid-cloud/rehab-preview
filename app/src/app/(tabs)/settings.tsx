@@ -1,16 +1,16 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Linking } from 'react-native';
+import { Alert } from 'react-native';
 
 import { AppearancePicker } from '@/components/appearance-picker';
 import { Body, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
 import { WhoPicker } from '@/components/who-picker';
-import { currentAccess, type Access } from '@/lib/access';
+import { billingNote, currentAccess, stillBilling, type Access } from '@/lib/access';
 import { useNow } from '@/lib/now';
 import { plural } from '@/lib/plan';
-import { loadProducts, restore, testMode } from '@/lib/purchases';
+import { loadProducts, openSubscriptions, restore, testMode } from '@/lib/purchases';
 import { useStore } from '@/lib/store';
-import { ANDROID, STORE_ACCOUNT, DEVICE, space } from '@/theme';
+import { ANDROID, STORE_ACCOUNT, STORE_SUBSCRIPTIONS, DEVICE, space } from '@/theme';
 
 const ACCESS: Record<Access['kind'], string> = { none: 'Free first session', trial: 'Free trial', monthly: 'Monthly plan', pass: 'Recovery Pass' };
 
@@ -30,6 +30,7 @@ export default function Settings() {
   const { session, access: saved, logs, setAccess, signOut, resetAll, plan, prefs } = useStore();
   const now = useNow();
   const access = currentAccess(saved, testMode, now.getTime());
+  const billing = stillBilling(access);
   const [monthlyPrice, setMonthlyPrice] = useState<string | null>(null);
 
   useFocusEffect(
@@ -118,22 +119,15 @@ export default function Settings() {
         <Heading>Subscription</Heading>
         <Body>{ACCESS[access.kind]}</Body>
         {accessDetail(access, monthlyPrice) ? <Body muted>{accessDetail(access, monthlyPrice)}</Body> : null}
-        {access.kind === 'trial' || access.kind === 'monthly' ? (
-          <Button
-            title="Manage or cancel"
-            kind="secondary"
-            onPress={() =>
-              testMode
-                ? Alert.alert('Test build', `In the real app this opens your ${ANDROID ? 'Google Play' : 'Apple'} subscriptions, where you can cancel.`)
-                : Linking.openURL(
-                    ANDROID
-                      ? 'https://play.google.com/store/account/subscriptions?package=app.mendpace.patient'
-                      : 'https://apps.apple.com/account/subscriptions',
-                  )
-            }
-          />
+        {access.kind === 'pass' && billing ? (
+          <Notice title="Your other plan is still on" kind="warn">
+            {billingNote(billing, STORE_SUBSCRIPTIONS)}
+          </Notice>
         ) : null}
-        {access.kind === 'none' ? <Button title="See plans" kind="secondary" onPress={() => router.push('/paywall')} /> : null}
+        {access.kind === 'trial' || access.kind === 'monthly' || billing ? (
+          <Button title="Manage or cancel" kind="secondary" onPress={openSubscriptions} />
+        ) : null}
+        {access.kind !== 'pass' ? <Button title="See plans" kind="secondary" onPress={() => router.push('/paywall')} /> : null}
         <Button title="Restore purchases" kind="plain" onPress={doRestore} />
       </Card>
       {testMode ? <Notice title="Test build">Purchases here are pretend until the {ANDROID ? 'Google Play' : 'App Store'} plans are set up. No money moves.</Notice> : null}
