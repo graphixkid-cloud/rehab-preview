@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, View } from '
 
 import { Badge, Body, Bullet, Button, Notice, Screen, Title } from '@/components/ui';
 import { currentAccess, type Access } from '@/lib/access';
+import { plural } from '@/lib/plan';
 import { scheduleTrialReminder, trialReminderDay } from '@/lib/reminders';
 import { buy, loadProducts, restore, testMode, type Product } from '@/lib/purchases';
 import { useStore } from '@/lib/store';
@@ -188,7 +189,7 @@ export default function Paywall() {
             <View style={{ flex: 1, gap: 4 }}>
               <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
                 <Body style={{ fontWeight: '700' }}>{p.title}</Body>
-                {p.trialDays ? <Badge label={`${p.trialDays} days free`} kind="ok" /> : null}
+                {p.trialDays ? <Badge label={`${plural(p.trialDays, 'day')} free`} kind="ok" /> : null}
               </View>
               <Body>{p.price}</Body>
               <Body muted style={{ fontSize: 15 }}>

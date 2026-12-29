@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import Purchases, { INTRO_ELIGIBILITY_STATUS, PURCHASES_ERROR_CODE, type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
 
 import { accessFrom, MONTHLY_ID, PASS_ID, pretendAccess, type Access } from './access';
+import { plural } from './plan';
 
 // Only the public App Store key ("appl_") may ship inside the app. Anything else is ignored.
 const KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
@@ -74,7 +75,7 @@ export async function loadProducts(): Promise<Product[]> {
       id: 'monthly',
       title: 'Monthly',
       price: `${priceString} / month`,
-      detail: `${trialDays ? `${trialDays} days free, then ` : ''}${priceString} a month. Renews automatically until you cancel.`,
+      detail: `${trialDays ? `${plural(trialDays, 'day')} free, then ` : ''}${priceString} a month. Renews automatically until you cancel.`,
       trialDays,
       pkg: monthly,
     });

@@ -14,7 +14,7 @@ import { Demo, type Cue } from '@/components/demo';
 import { Body, Bullet, Button, Card, Notice, Title, Text, useAnnounce } from '@/components/ui';
 import { useLibrary, type LibraryExercise } from '@/lib/library';
 import { countsAloud, cueFor, ENCOURAGE, LIFT, segsOf, sessionMinutes, VO, WORDS, type Seg } from '@/lib/pacing';
-import { doseLabel, dueOn, sessionExercises, sessionsPerDay, todayKey, type PlanExercise } from '@/lib/plan';
+import { doseLabel, dueOn, plural, sessionExercises, sessionsPerDay, todayKey, type PlanExercise } from '@/lib/plan';
 import { doseAloud, forSide, prepLines } from '@/lib/spoken';
 import { sessionsToday, useStore } from '@/lib/store';
 import { hush, preload, release, say, setVoiceOn, warmUp } from '@/lib/voice';
@@ -300,7 +300,7 @@ export default function SessionPlayer() {
           </Body>
           <PainScale value={painBefore} onPick={setPainBefore} />
         </Card>
-        <Row icon="timer" title={`${list.length} exercises, about ${sessionMinutes(timelines)} minutes`}>
+        <Row icon="timer" title={`${plural(list.length, 'exercise')}, about ${plural(sessionMinutes(timelines), 'minute')}`}>
           {list.map((e) => nameOf(e, lib?.[e.libraryId ?? ''])).join(', ')}.
         </Row>
         {positions.length ? (
@@ -620,7 +620,7 @@ export default function SessionPlayer() {
           {done.length < list.length ? 'Session ended' : prefs.accountAsked ? `Session ${slot + 1} done` : 'First session done'}
         </Title>
         <Body style={{ textAlign: 'center' }}>
-          {done.length} of {list.length} exercises done
+          {done.length} of {plural(list.length, 'exercise')} done
           {started.length ? `, ${started.length} started` : ''}
           {skipped.length ? `, ${skipped.length} skipped` : ''}.
         </Body>

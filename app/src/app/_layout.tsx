@@ -9,9 +9,14 @@ import {
 import * as SplashScreen from 'expo-splash-screen';
 import { LogBox, useColorScheme, View } from 'react-native';
 
+import { AppError, ScreenError } from '@/components/error-screen';
 import { Launch, useLaunch } from '@/components/launch';
 import { StoreProvider, useStore } from '@/lib/store';
 import { usePalette } from '@/theme';
+
+// A screen that breaks shows an error screen in its own place. Anything that breaks around the screens gets the second one.
+export const unstable_settings = { screenErrorBoundary: ScreenError };
+export { AppError as ErrorBoundary };
 
 SplashScreen.preventAutoHideAsync();
 // Dev builds only: the live-reload socket to Metro fails on Rick's Mac and its banner covers the tab bar.
