@@ -5,14 +5,15 @@ import { View } from 'react-native';
 import { Thumb } from '@/components/demo';
 import { Badge, Body, Button, Card, Heading, Notice, Screen, Title, Bullet } from '@/components/ui';
 import { doseLabel, dueOn, sessionsPerDay, sessionExercises } from '@/lib/plan';
+import { useNow } from '@/lib/now';
 import { segsOf, sessionMinutes } from '@/lib/pacing';
 import { useLibrary } from '@/lib/library';
 import { doseAloud } from '@/lib/spoken';
 import { needsPaywall, sessionsToday, useStore } from '@/lib/store';
 import { space } from '@/theme';
 
-function greeting(name: string | null) {
-  const h = new Date().getHours();
+function greeting(name: string | null, now: Date) {
+  const h = now.getHours();
   const part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   return name ? `${part}, ${name}` : part;
 }
@@ -20,12 +21,13 @@ function greeting(name: string | null) {
 export default function Today() {
   const store = useStore();
   const lib = useLibrary();
+  const now = useNow();
   const { plan, session } = store;
   if (!plan) return <Redirect href="/welcome" />;
 
-  const due = dueOn(plan);
+  const due = dueOn(plan, now);
   const total = sessionsPerDay(due);
-  const done = sessionsToday(store.logs);
+  const done = sessionsToday(store.logs, now);
   const left = Math.max(0, total - done);
   // Same list and timing the session itself will use.
   const next = sessionExercises(due, Math.min(done, Math.max(0, total - 1)), total);
@@ -38,7 +40,7 @@ export default function Today() {
 
   return (
     <Screen tabs>
-      <Title style={{ marginTop: space.xl }}>{greeting(session?.name ?? null)}</Title>
+      <Title style={{ marginTop: space.xl }}>{greeting(session?.name ?? null, now)}</Title>
       {due.length === 0 ? (
         <Notice title="Rest day">Your sheet has no exercises for today.</Notice>
       ) : (
