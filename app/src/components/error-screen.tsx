@@ -1,9 +1,9 @@
 // Shown instead of a screen that broke while it was being drawn, which would otherwise close the app.
 // It only draws: nothing saved on the phone is read, changed or removed here.
 import { router, usePathname, type ErrorBoundaryProps } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { View } from 'react-native';
 
+import { SymbolView } from '@/components/symbol';
 import { Body, Button, Screen, Title, useAnnounce } from '@/components/ui';
 import { DEVICE, space, usePalette } from '@/theme';
 

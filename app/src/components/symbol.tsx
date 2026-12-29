@@ -9,6 +9,7 @@ const ANDROID = {
   checkmark: 'check',
   'checkmark.circle': 'check_circle',
   'checkmark.circle.fill': 'check_circle',
+  'exclamationmark.circle': 'error',
   'checkmark.seal.fill': 'verified',
   'chevron.left': 'chevron_left',
   'doc.text': 'description',
