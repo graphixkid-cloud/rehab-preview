@@ -103,7 +103,7 @@ export default function Paywall() {
         bare
         footer={
           <Button
-            title={then === 'session' ? 'Start session 2' : 'Done'}
+            title={then === 'session' ? 'Start session' : 'Done'}
             onPress={() => {
               router.back();
               if (then === 'session') router.push('/session');
