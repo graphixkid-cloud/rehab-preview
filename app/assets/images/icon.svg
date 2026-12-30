@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>MendPace</title>
+<rect width="1024" height="1024" fill="#3C6351"/>
+<g fill="none" stroke-width="79.56">
+<circle cx="512" cy="512" r="291.72" stroke="#759183"/>
+<path d="M512 220.27999999999997 A291.72 291.72 0 0 1 797.65887 571.15715" stroke="#FFFFFF" stroke-linecap="round"/>
+</g>
+<circle cx="512" cy="512" r="66.3" fill="white"/>
+</svg>

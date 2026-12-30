@@ -1,0 +1,261 @@
+[
+ {
+  "id": "01",
+  "title": "Pat Morgan · knee, week 1",
+  "purpose": "Clean typed table. The baseline: everything should load with no questions.",
+  "expected": [
+   "Quad set: 10 reps, 1 set, hold 5 s, 5× a day",
+   "Heel slides: 10 reps, 1 set, 5× a day",
+   "Ankle pumps: 20 reps, 1 set, 5× a day",
+   "Straight leg raise: 10 reps, 3 sets, hold 2 s, 3× a day",
+   "Short arc quad: 10 reps, 3 sets, hold 5 s, 3× a day",
+   "Seated knee bend: 10 reps, 1 set, hold 10 s, 3× a day"
+  ],
+  "note": "No questions. Note the ice instruction.",
+  "files": [
+   "p-01.jpg"
+  ]
+ },
+ {
+  "id": "02",
+  "title": "Pat Morgan · knee, week 4 update",
+  "purpose": "Scan this AFTER sheet 01, using \"My PT changed it\". Tests a plan update with handwritten edits.",
+  "expected": [
+   "Quad set: hold 5 → 10 s (handwritten, old value crossed out)",
+   "Heel slides: 10 → 15 reps",
+   "Ankle pumps: REMOVED (struck through, \"stop these\")",
+   "Straight leg raise: 3 → 2 sets",
+   "Short arc quad: hold 10 s",
+   "Seated knee bend: 15 reps",
+   "New: Sit to stand, 10 reps, 2 sets, 2× a day",
+   "New: Step-ups, 10 reps, 2 sets, 1× a day (handwritten)",
+   "Everything else 3× a day"
+  ],
+  "note": "The app should show what changed before replacing the plan. \"Walk 10 min twice a day\" is a note, not an exercise.",
+  "files": [
+   "p-02.jpg"
+  ]
+ },
+ {
+  "id": "03",
+  "title": "Linda Okafor · hip, handwritten",
+  "purpose": "A blank clinic form filled in by hand. Tests handwriting and empty rows.",
+  "expected": [
+   "Glute sets: 10 reps, 1 set, hold 5 s",
+   "Ankle pumps: 20 reps, 1 set",
+   "Bridges: 10 reps, 2 sets, hold 3 s",
+   "Clamshells: 10 reps, 2 sets (left side up)",
+   "Standing hip abduction: 10 reps, 2 sets",
+   "Standing marching: 15 reps, 1 set",
+   "All 2× a day"
+  ],
+  "note": "Rows 7 and 8 are blank and must be ignored. The hip precautions should be kept and shown.",
+  "files": [
+   "p-03.jpg"
+  ]
+ },
+ {
+  "id": "04",
+  "title": "Tom Reyes · shoulder, two pages",
+  "purpose": "Tests a plan that runs over two pages. Try photographing page 2 first, too.",
+  "expected": [
+   "Pendulums: 2 sets, 30 s each direction",
+   "Table slides: 10 reps, hold 5 s",
+   "Cane-assisted shoulder flexion, lying: 10 reps, hold 5 s",
+   "Grip squeezes: 20 reps",
+   "Isometric external rotation: 10 reps, hold 5 s",
+   "Shoulder blade squeezes: 10 reps, hold 5 s",
+   "Seated elbow bends: 15 reps",
+   "All 1 set, 3× a day"
+  ],
+  "note": "If only page 1 is photographed, the app should notice \"Page 1 of 2\" and ask for page 2. Keep the lifting limit note.",
+  "files": [
+   "p-04.jpg",
+   "p-05.jpg"
+  ]
+ },
+ {
+  "id": "04a",
+  "title": "Tom Reyes · shoulder, page 1 only",
+  "purpose": "Only page 1 of the two-page plan is photographed.",
+  "expected": [
+   "Exercises from page 1 only",
+   "Page 1 of 2 noticed, so the app asks for page 2"
+  ],
+  "note": "totalPages should be 2 so the app can ask for the missing page.",
+  "files": [
+   "p-04.jpg"
+  ]
+ },
+ {
+  "id": "04b",
+  "title": "Tom Reyes · shoulder, page 2 first",
+  "purpose": "Page 2 photographed before page 1.",
+  "expected": [
+   "Same 7 exercises as sheet 04"
+  ],
+  "note": "Order of photos should not matter.",
+  "files": [
+   "p-05.jpg",
+   "p-04.jpg"
+  ]
+ },
+ {
+  "id": "05",
+  "title": "Ruth Feldman · knee, unclear marks",
+  "purpose": "Tests questions. The app should ASK, not guess.",
+  "expected": [
+   "Quad set: two hold times circled (5 and 10) → must ask",
+   "Heel slides: reps \"as tolerated\" → ask, or say there is no fixed number",
+   "Long arc quad: 15 reps (10 crossed out), 2 sets, hold 3 s",
+   "Seated hamstring stretch: 3 reps, hold \"30\" in messy writing → confirm 30 s",
+   "Mini squats: 10 reps, 2 sets, times a day blank → use \"twice a day\" from the top or ask",
+   "Stationary bike: 10 minutes, 1× a day (a time, not reps)"
+  ],
+  "note": "The sticky note (stop if pain is above 6 out of 10) should be kept as a safety note.",
+  "files": [
+   "p-06.jpg"
+  ]
+ },
+ {
+  "id": "06",
+  "title": "Walter Chen · balance, large print",
+  "purpose": "Tests weekly schedules instead of times a day.",
+  "expected": [
+   "Single-leg stance: 5 each leg, hold 10 s, Mon/Wed/Fri",
+   "Tandem stance: 3 reps, hold 30 s, Mon/Wed/Fri",
+   "Side-to-side weight shifts: 10 reps, Mon/Wed/Fri",
+   "Sit to stand: 10 reps, 2 sets, every other day",
+   "Standing heel raises: 15 reps, 2 sets, every other day",
+   "Standing marching: 20 reps, daily"
+  ],
+  "note": "Today's plan should depend on the day of the week. \"Each leg\" should double the work.",
+  "files": [
+   "p-07.jpg"
+  ]
+ },
+ {
+  "id": "07",
+  "title": "Maria Santos · ankle, unknown exercises",
+  "purpose": "Tests exercises the app has no demonstration for.",
+  "expected": [
+   "Ankle alphabet: A to Z, 2 sets (NOT in the library)",
+   "Band ankle presses: 15 reps, 3 sets",
+   "Calf stretch with a strap: 3 reps, hold 30 s",
+   "Seated heel raises: 15 reps, 2 sets",
+   "Single-leg stance: 3 reps, hold 30 s",
+   "Towel scrunches: 10 reps, 2 sets (NOT in the library)",
+   "All 1× a day"
+  ],
+  "note": "Unknown exercises should be kept with the PT's own words, never swapped for a similar-looking library exercise.",
+  "files": [
+   "p-08.jpg"
+  ]
+ },
+ {
+  "id": "08",
+  "title": "James Whitfield · back, checklist",
+  "purpose": "A printed menu of 10 exercises where the PT ticked 5. Tests picking only the ticked ones.",
+  "expected": [
+   "Pelvic tilts: 10 reps, hold 5 s",
+   "Lower trunk rotation: 10 reps, hold 5 s",
+   "Bridges: 10 reps, 2 sets, hold 3 s",
+   "Seated hamstring stretch: 3 reps, hold 30 s",
+   "Glute sets: 10 reps, hold 5 s",
+   "All daily, 1× a day"
+  ],
+  "note": "The 5 unticked exercises (knee to chest, bird dog, prone press-ups, cat and camel, wall sits) must NOT load.",
+  "files": [
+   "p-09.jpg"
+  ]
+ },
+ {
+  "id": "09",
+  "title": "Dorothy Hale · knee, picture cards",
+  "purpose": "A website printout with picture cards instead of a table, and small print.",
+  "expected": [
+   "Long arc quad: 10 reps, 2 sets, hold 3 s",
+   "Seated hamstring stretch: 3 reps, hold 30 s",
+   "Knee extension stretch: 1 rep, hold 3 minutes",
+   "Prone knee bends: 10 reps, 2 sets",
+   "Wall sits: 5 reps, hold 20 s",
+   "Mini squats at the counter: 10 reps, 2 sets",
+   "All 2× a day, LEFT leg"
+  ],
+  "note": "Side (left) should be kept. Hold of 3 minutes is a long hold, not 3 seconds.",
+  "files": [
+   "p-10.jpg"
+  ]
+ },
+ {
+  "id": "10",
+  "title": "Not an exercise sheet",
+  "purpose": "An appointment letter. Tests what happens with the wrong paper.",
+  "expected": [
+   "No exercises"
+  ],
+  "note": "The app should say it found no exercises and leave the current plan alone. It should not read the dates, prices or phone number as a plan.",
+  "files": [
+   "p-11.jpg"
+  ]
+ },
+ {
+  "id": "11",
+  "title": "Kevin Brooks · frozen shoulder",
+  "purpose": "Typed table using clinic names that differ from the app's names.",
+  "expected": [
+   "Shoulder flexion with a cane (\"Wand flexion\"): 10 reps",
+   "Overhead pulley: 10 reps",
+   "Wall walks (\"Finger walks up the wall\"): 10 reps",
+   "Towel stretch behind the back: 10 reps, hold 5 s",
+   "Cane-assisted external rotation (\"Cane ER\"): 10 reps",
+   "Side-lying external rotation: 10 reps, 2 sets, 1× a day (handwritten)",
+   "Shoulder rolls: 10 reps",
+   "All others 1 set, 3× a day"
+  ],
+  "note": "The handwritten note (no weight yet) should be kept.",
+  "files": [
+   "p-12.jpg"
+  ]
+ },
+ {
+  "id": "12",
+  "title": "Nadia Ferreira · shoulder strength",
+  "purpose": "Dose written as sets × reps in one column.",
+  "expected": [
+   "Band external rotation: 3 sets of 10, daily",
+   "Band internal rotation: 3 sets of 10, daily",
+   "Band rows: 2 sets of 15, daily",
+   "Isometric shoulder flexion: 10 reps, hold 5 s, 2× a day",
+   "Isometric shoulder abduction: 10 reps, hold 5 s, 2× a day",
+   "Isometric internal rotation: 10 reps, hold 5 s, 2× a day",
+   "Chin tucks: 10 reps, hold 3 s, \"every hour at the desk\" → ask or keep as written"
+  ],
+  "note": "\"3 × 10\" means 3 sets of 10 reps, not 30 reps. Keep the yellow band and pinching notes.",
+  "files": [
+   "p-13.jpg"
+  ]
+ },
+ {
+  "id": "13",
+  "title": "Frank Delgado · knee and hip, shorthand",
+  "purpose": "PT abbreviations instead of full names.",
+  "expected": [
+   "Terminal knee extension (TKE): 10 reps, 2 sets, hold 3 s",
+   "Standing hamstring curls (HS): 10 reps, 2 sets",
+   "Lying hip abduction (supine): 10 reps, 2 sets",
+   "Side-lying hip abduction (SL), right side up: 10 reps, 2 sets",
+   "Standing hip extension: 10 reps, 2 sets",
+   "Seated marching: 10 each side",
+   "Half-kneeling hip flexor stretch: 3 reps, hold 30 s",
+   "Standing quad stretch: 3 reps, hold 30 s",
+   "Ankle circles: 10 each way",
+   "Standing calf stretch at the wall (\"Gastroc stretch\"): 3 reps, hold 30 s",
+   "All 2× a day, right leg"
+  ],
+  "note": "Supine hip abd and SL hip abd are two different exercises and must not be merged.",
+  "files": [
+   "p-14.jpg"
+  ]
+ }
+]

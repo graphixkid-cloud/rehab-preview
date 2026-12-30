@@ -1,0 +1,149 @@
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Alert } from 'react-native';
+
+import { AppearancePicker } from '@/components/appearance-picker';
+import { Body, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
+import { WhoPicker } from '@/components/who-picker';
+import { billingNote, currentAccess, stillBilling, type Access } from '@/lib/access';
+import { useNow } from '@/lib/now';
+import { plural } from '@/lib/plan';
+import { loadProducts, openSubscriptions, restore, testMode } from '@/lib/purchases';
+import { useStore } from '@/lib/store';
+import { DEVICE, space } from '@/theme';
+
+const ACCESS: Record<Access['kind'], string> = { none: 'Free first session', trial: 'Free trial', monthly: 'Monthly plan', pass: 'Recovery Pass' };
+
+/** When the plan renews or ends, in one sentence. */
+function accessDetail(a: Access, monthlyPrice: string | null) {
+  if (a.kind === 'none') return null;
+  // No date to show, or it just passed and the renewal hasn't come through yet.
+  if (!a.until || new Date(a.until).getTime() < Date.now()) return monthlyPrice;
+  const day = new Date(a.until).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+  if (a.kind === 'pass') return `Guided sessions until ${day}. It doesn’t renew.`;
+  if (a.willRenew === false) return `Cancelled. You keep guided sessions until ${day}.`;
+  if (a.kind === 'trial') return `Free until ${day}${monthlyPrice ? `, then ${monthlyPrice}` : ''}.`;
+  return `${monthlyPrice ? `${monthlyPrice}. ` : ''}Renews on ${day}.`;
+}
+
+export default function Settings() {
+  const { session, access: saved, logs, setAccess, signOut, resetAll, plan, prefs } = useStore();
+  const now = useNow();
+  const access = currentAccess(saved, testMode, now.getTime());
+  const billing = stillBilling(access);
+  const [monthlyPrice, setMonthlyPrice] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadProducts().then(
+        (list) => setMonthlyPrice(list.find((p) => p.id === 'monthly')?.price ?? null),
+        () => {},
+      );
+    }, []),
+  );
+
+  async function doRestore() {
+    try {
+      const found = await restore();
+      if (found.kind === 'none') return Alert.alert('Nothing to restore', 'No active MendPace purchase was found for this Apple ID.');
+      await setAccess(found);
+      Alert.alert('Purchases restored', `${ACCESS[found.kind]}. ${accessDetail(found, monthlyPrice) ?? ''}`.trim());
+    } catch {
+      Alert.alert('Couldn’t check your purchases', 'Check your connection and try again.');
+    }
+  }
+
+  function startOver() {
+    Alert.alert(
+      'Start over as a new customer?',
+      `This erases your plan${testMode ? ', sessions and test purchase' : ' and sessions'} on this ${DEVICE} and signs you out.${testMode ? '' : ' Anything you bought stays with your Apple ID.'}`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Erase and start over',
+          style: 'destructive',
+          onPress: async () => {
+            await resetAll();
+            router.replace('/welcome');
+          },
+        },
+      ],
+    );
+  }
+
+  return (
+    <Screen tabs>
+      <Title style={{ marginTop: space.xl }}>Settings</Title>
+      <Card>
+        <Heading>Account</Heading>
+        <Body muted>
+          {session?.kind === 'dev'
+            ? 'Test account (Mac simulator only).'
+            : session?.kind === 'apple'
+              ? `Signed in with Apple${session?.name ? ` as ${session.name}` : ''}.`
+              : `No account yet. Your plan is on this ${DEVICE} only.`}
+        </Body>
+        {session?.kind !== 'apple' && session?.kind !== 'dev' ? (
+          <Button title="Save my plan with an account" kind="secondary" onPress={() => router.push({ pathname: '/save-plan', params: { from: 'settings' } })} />
+        ) : null}
+        <Body muted>
+          {logs.length} {logs.length === 1 ? 'session' : 'sessions'} so far
+          {logs.length
+            ? ` · ${logs.reduce((n, l) => n + l.done, 0)} of ${plural(
+                logs.reduce((n, l) => n + l.done + (l.started ?? 0) + l.skipped, 0),
+                'exercise',
+              )} done`
+            : ''}
+          .
+        </Body>
+      </Card>
+      <Card>
+        <Heading>Who demonstrates</Heading>
+        <WhoPicker />
+      </Card>
+      <Card>
+        <Heading>Appearance</Heading>
+        <Body muted>System matches your {DEVICE}’s light or dark setting.</Body>
+        <AppearancePicker />
+      </Card>
+      {plan ? (
+        <Card>
+          <Heading>Your day</Heading>
+          <Body muted>{prefs.times.length ? `${prefs.times.join(', ')}. Reminders ${prefs.reminders ? 'on' : 'off'}.` : 'Session times and reminders.'}</Body>
+          <Button title="Change times" kind="secondary" onPress={() => router.push('/day')} />
+        </Card>
+      ) : null}
+      <Card>
+        <Heading>Subscription</Heading>
+        <Body>{ACCESS[access.kind]}</Body>
+        {accessDetail(access, monthlyPrice) ? <Body muted>{accessDetail(access, monthlyPrice)}</Body> : null}
+        {access.kind === 'pass' && billing ? (
+          <Notice title="Your other plan is still on" kind="warn">
+            {billingNote(billing)}
+          </Notice>
+        ) : null}
+        {access.kind === 'trial' || access.kind === 'monthly' || billing ? (
+          <Button title="Manage or cancel" kind="secondary" onPress={openSubscriptions} />
+        ) : null}
+        {access.kind !== 'pass' ? <Button title="See plans" kind="secondary" onPress={() => router.push('/paywall')} /> : null}
+        <Button title="Restore purchases" kind="plain" onPress={doRestore} />
+      </Card>
+      {testMode ? <Notice title="Test build">Purchases here are pretend until the App Store plans are set up. No money moves.</Notice> : null}
+      <Card>
+        <Heading>Testing</Heading>
+        <Body muted>Go back to the very first screen, like someone who just downloaded the app.</Body>
+        <Button title="Erase and start over" kind="secondary" onPress={startOver} />
+        {session?.kind === 'apple' || session?.kind === 'dev' ? (
+          <Button
+            title="Sign out"
+            kind="plain"
+            onPress={async () => {
+              await signOut();
+              router.replace('/welcome');
+            }}
+          />
+        ) : null}
+      </Card>
+    </Screen>
+  );
+}
