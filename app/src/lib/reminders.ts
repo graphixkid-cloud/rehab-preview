@@ -56,6 +56,19 @@ export async function scheduleReminders(times: string[]): Promise<boolean> {
 }
 
 /**
+ * Without Android's "Alarms & reminders" permission a reminder is only approximate, and Samsung holds it back for as long
+ * as it keeps the app frozen: 7 of 7 came late on a Galaxy A16, up to 16 hours. Always true on the iPhone.
+ */
+export async function canRemindOnTime() {
+  return (await Notifications.getExactAlarmPermissionsAsync()).granted;
+}
+
+/** Opens the settings screen for that permission; carries on when the patient comes back, with what they chose. */
+export async function askToRemindOnTime() {
+  return (await Notifications.requestExactAlarmPermissionsAsync()).granted;
+}
+
+/**
  * Android forgets an app's alarms when the app is force stopped, which some phones also do to save battery. The list of
  * reminders survives, so set each one again when the app opens. It also moves them to the right hour after travel.
  */

@@ -37,6 +37,9 @@
       "predictiveBackGestureEnabled": false,
       "package": "app.mendpace.patient",
       "allowBackup": false,
+      "permissions": [
+        "android.permission.SCHEDULE_EXACT_ALARM"
+      ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.READ_EXTERNAL_STORAGE",

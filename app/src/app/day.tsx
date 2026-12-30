@@ -7,7 +7,7 @@ import { ChoiceSheet } from '@/components/choice-sheet';
 import { Body, Button, Card, Heading, Screen, Title } from '@/components/ui';
 import { useLibrary } from '@/lib/library';
 import { dueOn, plural, sessionExercises, sessionsPerDay, type PlanExercise } from '@/lib/plan';
-import { cancelReminders, scheduleReminders, suggestedTimes } from '@/lib/reminders';
+import { askToRemindOnTime, cancelReminders, canRemindOnTime, scheduleReminders, suggestedTimes } from '@/lib/reminders';
 import { useStore } from '@/lib/store';
 import { ANDROID, DEVICE, DEVICE_NAME, radius, space, usePalette } from '@/theme';
 
@@ -20,6 +20,23 @@ function why(list: PlanExercise[]) {
     .sort((a, b) => b[0] - a[0])
     .map(([t, n]) => `${plural(n, 'exercise')} ${t === 1 ? 'once' : t === 2 ? 'twice' : `${t} times`} a day`);
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0];
+}
+
+/** Android only: true when the patient has just allowed reminders at the exact time. */
+async function offerOnTime() {
+  if (await canRemindOnTime()) return false;
+  const yes = await new Promise<boolean>((answer) =>
+    Alert.alert(
+      'Get reminders on time?',
+      `Your ${DEVICE} can hold reminders back for hours while MendPace is closed. To get them on time, turn on the switch on the next screen, then come back here.`,
+      [
+        { text: 'Not now', style: 'cancel', onPress: () => answer(false) },
+        { text: 'Open settings', onPress: () => answer(true) },
+      ],
+      { cancelable: true, onDismiss: () => answer(false) },
+    ),
+  );
+  return yes && askToRemindOnTime();
 }
 
 // P13 · Reminders. After the first session it is part of setup; later it opens from Settings.
@@ -54,6 +71,8 @@ export default function Day() {
     }
     if (!reminders) await cancelReminders();
     await setPrefs({ times, reminders, dayDone: true });
+    // Reminders set before the permission was given stay approximate, so set them again.
+    if (reminders && (await offerOnTime().catch(() => false))) await scheduleReminders(times);
     if (first) router.replace('/share');
     else router.back();
   }

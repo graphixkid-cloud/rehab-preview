@@ -46,8 +46,9 @@ What Android does differently:
   Samsung also stops JS timers when another app is in front, so anything the count or the voice waits on must use
   `wait` or `every` from `src/lib/awake.ts`, not `setTimeout` or `setInterval`.
 - **Tablets** may turn sideways (`TabletRotationPackage` in the same module); phones stay upright.
-- **Reminders** are set again each time the app opens, because a force stop wipes them. Android may deliver one up to an
-  hour late; exact times need a permission the patient has to grant.
+- **Reminders** are set again each time the app opens, because a force stop wipes them. They are only on time
+  with "Alarms & reminders" allowed (`SCHEDULE_EXACT_ALARM`), which "Your day" offers. Without it Android may take an hour
+  and Samsung many. Don't use `USE_EXACT_ALARM`: Google Play keeps it for alarm and calendar apps.
 - **Scanner**: Google's document scanner, from Play services. Without it the app offers photos.
 - **Sign-in** isn't built (it needs Google sign-in on the server). The button is there and says so.
 - **Purchases** run in test mode until `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` is set.
