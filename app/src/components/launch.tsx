@@ -50,6 +50,12 @@ function hand(left: boolean, t: number) {
   return { cx: CX + R * Math.sin(a), cy: CY - R * Math.cos(a), r: 4.875 + 1.25 * opacity, opacity };
 }
 
+function dot(t: number) {
+  'worklet';
+  const opacity = ease(0, 415, t);
+  return { cy: CY + 12 * (1 - opacity), opacity };
+}
+
 /** The part of the white arc the hands have passed. */
 function arc(t: number) {
   'worklet';
@@ -104,10 +110,10 @@ export function Launch({ go, onStart, onLeave, onEnd }: { go: boolean; onStart: 
   const arcProps = useAnimatedProps(() => ({ d: arc(still ? END : t.get()) }));
   const leftProps = useAnimatedProps(() => hand(true, still ? END : t.get()));
   const rightProps = useAnimatedProps(() => hand(false, still ? END : t.get()));
-  const dotProps = useAnimatedProps(() => {
-    const opacity = still ? 1 : ease(0, 415, t.get());
-    return { cy: CY + 12 * (1 - opacity), opacity };
-  });
+  const dotProps = useAnimatedProps(() => dot(still ? END : t.get()));
+  // Every shape also gets its first values as plain props: Android crashes if it draws a circle that has no cx, cy or r, and
+  // the animated ones can be missing for a frame.
+  const first = still ? END : 0;
   const title = useAnimatedStyle(() => ({ opacity: still ? 1 : ease(758, 1277, t.get()) }));
   const line = useAnimatedStyle(() => ({ opacity: still ? 1 : ease(1010, 1503, t.get()) }));
   const lockup = useAnimatedStyle(() => ({ opacity: 1 - ease(1760, 1950, t.get()) }));
@@ -122,10 +128,10 @@ export function Launch({ go, onStart, onLeave, onEnd }: { go: boolean; onStart: 
       <Animated.View style={[styles.stack, lockup]}>
         <Svg width={BOX} height={BOX} style={StyleSheet.absoluteFill}>
           <AnimatedCircle animatedProps={ringProps} cx={CX} cy={CY} r={R} stroke="#759183" strokeWidth={9.75} fill="none" />
-          <AnimatedPath animatedProps={arcProps} stroke="#FFFFFF" strokeWidth={9.75} strokeLinecap="round" fill="none" />
-          <AnimatedCircle animatedProps={leftProps} fill="#FFFFFF" />
-          <AnimatedCircle animatedProps={rightProps} fill="#FFFFFF" />
-          <AnimatedCircle animatedProps={dotProps} cx={CX} r={8.125} fill="#FFFFFF" />
+          <AnimatedPath animatedProps={arcProps} d={arc(first)} stroke="#FFFFFF" strokeWidth={9.75} strokeLinecap="round" fill="none" />
+          <AnimatedCircle animatedProps={leftProps} {...hand(true, first)} fill="#FFFFFF" />
+          <AnimatedCircle animatedProps={rightProps} {...hand(false, first)} fill="#FFFFFF" />
+          <AnimatedCircle animatedProps={dotProps} {...dot(first)} cx={CX} r={8.125} fill="#FFFFFF" />
         </Svg>
         {/* Only once the fonts are in, or it would be drawn in the system font. Wider than the box, so a word never wraps. */}
         {go ? (
