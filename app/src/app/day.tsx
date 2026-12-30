@@ -7,7 +7,7 @@ import { ChoiceSheet } from '@/components/choice-sheet';
 import { Body, Button, Card, Heading, Screen, Title } from '@/components/ui';
 import { useLibrary } from '@/lib/library';
 import { dueOn, plural, sessionExercises, sessionsPerDay, type PlanExercise } from '@/lib/plan';
-import { askToRemindOnTime, cancelReminders, canRemindOnTime, scheduleReminders, suggestedTimes } from '@/lib/reminders';
+import { askToRemindOnTime, cancelReminders, canRemindOnTime, restoreReminders, scheduleReminders, suggestedTimes } from '@/lib/reminders';
 import { useStore } from '@/lib/store';
 import { ANDROID, DEVICE, DEVICE_NAME, radius, space, usePalette } from '@/theme';
 
@@ -71,8 +71,8 @@ export default function Day() {
     }
     if (!reminders) await cancelReminders();
     await setPrefs({ times, reminders, dayDone: true });
-    // Reminders set before the permission was given stay approximate, so set them again.
-    if (reminders && (await offerOnTime().catch(() => false))) await scheduleReminders(times);
+    // Reminders set before the permission was given stay approximate, so set them all again, the free-week one too.
+    if (reminders && (await offerOnTime().catch(() => false))) await restoreReminders().catch(() => {});
     if (first) router.replace('/share');
     else router.back();
   }
