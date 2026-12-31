@@ -27,7 +27,7 @@ function accessDetail(a: Access, monthlyPrice: string | null) {
 }
 
 export default function Settings() {
-  const { session, access: saved, logs, setAccess, signOut, resetAll, plan, prefs } = useStore();
+  const { session, access: saved, logs, setAccess, signOut, resetAll, plan, prefs, setPrefs } = useStore();
   const now = useNow();
   const access = currentAccess(saved, testMode, now.getTime());
   const billing = stillBilling(access);
@@ -56,7 +56,7 @@ export default function Settings() {
   function startOver() {
     Alert.alert(
       'Start over as a new customer?',
-      `This erases your plan${testMode ? ', sessions and test purchase' : ' and sessions'} on this ${DEVICE} and signs you out.${testMode ? '' : ' Anything you bought stays with your ${STORE_ACCOUNT}.'}`,
+      `This erases your plan${testMode ? ', sessions and test purchase' : ' and sessions'} on this ${DEVICE} and signs you out.${testMode ? '' : ` Anything you bought stays with your ${STORE_ACCOUNT}.`}`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -113,6 +113,13 @@ export default function Settings() {
           <Heading>Your day</Heading>
           <Body muted>{prefs.times.length ? `${prefs.times.join(', ')}. Reminders ${prefs.reminders ? 'on' : 'off'}.` : 'Session times and reminders.'}</Body>
           <Button title="Change times" kind="secondary" onPress={() => router.push('/day')} />
+        </Card>
+      ) : null}
+      {prefs.shareEmail ? (
+        <Card>
+          <Heading>Sharing with your PT</Heading>
+          <Body muted>{`Set up for ${prefs.shareEmail}. In this test build nothing is sent yet.`}</Body>
+          <Button title="Stop sharing" kind="secondary" onPress={() => setPrefs({ shareEmail: null })} />
         </Card>
       ) : null}
       <Card>

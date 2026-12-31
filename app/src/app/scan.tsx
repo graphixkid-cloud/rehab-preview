@@ -18,7 +18,7 @@ import { useStore } from '@/lib/store';
 import { ANDROID, DEVICE, radius, space, usePalette } from '@/theme';
 
 const MAX_PAGES = 4;
-type Phase = 'start' | 'reading' | 'unreadable' | 'notplan' | 'question' | 'check';
+type Phase = 'start' | 'reading' | 'unreadable' | 'notplan' | 'question' | 'check' | 'held';
 
 // Only when every exercise that names a side names the same one; mixed sheets must ask.
 function usualSide(list: { side: Side | null; libraryId: string | null }[]): Side | null {
@@ -54,6 +54,8 @@ export default function Scan() {
   const [q, setQ] = useState(0);
   const [side, setSide] = useState<Side | null>(null);
   const [tries, setTries] = useState(0);
+  // Photos that couldn't be read because of the connection or the server, kept so they don't have to be taken again.
+  const [held, setHeld] = useState<{ all: Page[]; keep: Page[]; offline: boolean; message: string } | null>(null);
   const [why, setWhy] = useState<string | null>(null);
   const started = useRef(false);
   const readId = useRef(0);
@@ -65,9 +67,7 @@ export default function Scan() {
       const more = source === 'scan' && canScan() ? (await scanPages()).slice(0, room) : await pickPhotos(room);
       setOpening(false);
       if (!more.length) return;
-      const all = [...keep, ...more];
-      setPages(all);
-      if (!(await read(all))) setPages(keep);
+      await readPages([...keep, ...more], keep);
     } catch (e) {
       setOpening(false);
       console.warn(`Couldn't get pages from ${source}:`, e);
@@ -93,14 +93,31 @@ export default function Scan() {
     }
   }
 
+  /** `keep` is what stays when these pages turn out to be no use. */
+  async function readPages(all: Page[], keep: Page[]) {
+    setPages(all);
+    if (!(await read(all, keep))) setPages(keep);
+  }
+
+  function dropHeld() {
+    if (!held) return;
+    setPages(held.keep);
+    setHeld(null);
+    setPhase(result ? 'check' : 'start');
+  }
+
   // Android's back button: to the question before, instead of losing the scan.
   useBack(() => {
+    if (phase === 'held' && result) {
+      dropHeld();
+      return true;
+    }
     if (phase !== 'question' || q === 0) return false;
     setQ(q - 1);
     return true;
   });
 
-  async function read(all: Page[]): Promise<boolean> {
+  async function read(all: Page[], keep: Page[]): Promise<boolean> {
     setPhase('reading');
     const id = ++readId.current;
     try {
@@ -131,10 +148,14 @@ export default function Scan() {
         setPhase('unreadable');
         return false;
       }
-      setPhase(result ? 'check' : 'start');
-      if (err.code === 'signed_out') Alert.alert('Please start again', err.message, [{ text: 'OK', onPress: signOut }]);
-      else Alert.alert(err.code === 'offline' ? 'You’re offline' : "Couldn't read the sheet", err.message);
-      return false;
+      if (err.code === 'signed_out') {
+        setPhase(result ? 'check' : 'start');
+        Alert.alert('Please start again', err.message, [{ text: 'OK', onPress: signOut }]);
+        return false;
+      }
+      setHeld({ all, keep, offline: err.code === 'offline', message: err.message });
+      setPhase('held');
+      return true;
     }
   }
 
@@ -182,6 +203,27 @@ export default function Scan() {
         <Body muted>{canScan() ? 'Lay each page flat in good light. The camera finds the edges for you.' : 'Choose a clear photo of each page, taken in good light.'}</Body>
         {canScan() ? <Button title="Scan with camera" onPress={() => add('scan')} /> : null}
         <Button title="Choose photos I already took" kind={canScan() ? 'secondary' : 'primary'} onPress={() => add('photos')} />
+      </Screen>
+    );
+  }
+
+  if (phase === 'held' && held) {
+    const n = held.all.length;
+    return (
+      <Screen
+        footer={
+          <>
+            <Button title="Try again" onPress={() => readPages(held.all, held.keep)} />
+            <Button title={result ? 'Leave out the new page' : 'Use a different photo'} kind="plain" onPress={dropHeld} />
+          </>
+        }>
+        {thumbs}
+        <Title>{held.offline ? 'You’re offline' : 'We couldn’t read it yet'}</Title>
+        {held.offline ? null : <Body>{held.message}</Body>}
+        <Body>
+          {held.offline ? 'Connect to the internet, then tap Try again. ' : ''}
+          {n === 1 ? 'Your photo stays' : 'Your photos stay'} here while this screen is open.
+        </Body>
       </Screen>
     );
   }

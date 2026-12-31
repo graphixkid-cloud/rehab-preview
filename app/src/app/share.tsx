@@ -35,7 +35,7 @@ export default function Share() {
         <Bullet>Sessions done each day</Bullet>
         <Bullet>Your pain scores</Bullet>
       </Card>
-      <Body muted>Never your photos, contacts or anything else. Stop sharing any time.</Body>
+      <Body muted>Never your photos, contacts or anything else. Stop sharing any time in Settings.</Body>
       <TextInput
         value={email}
         onChangeText={setEmail}

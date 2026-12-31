@@ -107,6 +107,7 @@
         }
       ],
       "./plugins/android-accent.js",
+      "./plugins/keep-screen-on-size-change.js",
       "./plugins/light-launch-status-bar.js"
     ],
     "experiments": {

@@ -13,6 +13,8 @@ export class ApiError extends Error {
   }
 }
 
+const OFFLINE = "You're offline. Connect to the internet to read a sheet.";
+
 async function call<T>(path: string, token: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
@@ -22,7 +24,7 @@ async function call<T>(path: string, token: string, body?: unknown): Promise<T> 
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError('offline', "You're offline. Connect to the internet to read a sheet.", 0);
+    throw new ApiError('offline', OFFLINE, 0);
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -41,7 +43,7 @@ export async function deviceSession() {
   try {
     res = await fetch(API_BASE + '/v1/device', { method: 'POST' });
   } catch {
-    throw new ApiError('offline', "You're offline. Your photos are saved; try again when you're back online.", 0);
+    throw new ApiError('offline', OFFLINE, 0);
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(data.error ?? 'server', data.message ?? 'Something went wrong. Try again.', res.status);

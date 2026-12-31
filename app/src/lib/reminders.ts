@@ -32,6 +32,14 @@ export function parseTime(t: string) {
   return { hour, minute: Number(m[2]) };
 }
 
+const minutesOf = (t: string) => {
+  const at = parseTime(t);
+  return at ? at.hour * 60 + at.minute : 0;
+};
+
+/** Session 1 is the first of the day, whichever row the patient changed. */
+export const inOrder = (times: string[]) => [...times].sort((a, b) => minutesOf(a) - minutesOf(b));
+
 /** Cancels the daily session reminders. `all` also cancels the trial reminder (Erase and start over). */
 export async function cancelReminders(all = false) {
   if (all) return Notifications.cancelAllScheduledNotificationsAsync();

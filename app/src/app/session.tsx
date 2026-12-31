@@ -88,6 +88,7 @@ export default function SessionPlayer() {
   const total = sessionsPerDay(all);
   // Fixed when the session opens: logging the session moves sessionsToday on, which must not change this screen.
   const [slot] = useState(() => Math.min(sessionsToday(logs), Math.max(0, total - 1)));
+  const [extra] = useState(() => total > 0 && sessionsToday(logs) >= total);
   const list = useMemo(() => sessionExercises(all, slot, total), [all, slot, total]);
   const timelines = useMemo(() => list.map((e) => segsOf(e, prefs.pace)), [list, prefs.pace]);
 
@@ -104,6 +105,8 @@ export default function SessionPlayer() {
   const done = withOutcome('done');
   const started = withOutcome('started');
   const skipped = withOutcome('skipped');
+  // Every exercise skipped: not a session, so it stays on today's list and the free one isn't used up.
+  const counts = done.length + started.length > 0;
   // Where Skip was tapped, so one tap goes back. Offered for a few seconds.
   const [undo, setUndo] = useState<{ i: number; k: number; left: number; phase: Phase; outcome: Record<string, Outcome> } | null>(null);
 
@@ -236,8 +239,19 @@ export default function SessionPlayer() {
     enterSeg(0);
   }
 
+  // After the first session that counted comes setup: account, reminders, sharing. The account is asked about once more after session 3.
+  const askAgain = prefs.accountAsked && !prefs.accountAskedAgain && logs.length >= 3 && store.session?.kind !== 'apple' && store.session?.kind !== 'dev';
+  const askNext = counts && (!prefs.accountAsked || askAgain);
+  function leaveSummary() {
+    hush();
+    if (askNext) router.replace({ pathname: '/save-plan', params: askAgain ? { again: '1' } : {} });
+    else router.dismissTo('/');
+  }
+
   function close() {
-    if (phase === 'done' || phase === 'stop' || phase === 'intro') {
+    // Close and Android's back go where the button goes, so setup isn't missed.
+    if (phase === 'done') return leaveSummary();
+    if (phase === 'stop' || phase === 'intro') {
       hush();
       return router.dismissTo('/');
     }
@@ -270,15 +284,17 @@ export default function SessionPlayer() {
 
   async function finish() {
     setUndo(null);
-    await logSession({
-      date: todayKey(),
-      at: new Date().toISOString(),
-      done: done.length,
-      started: started.length,
-      skipped: skipped.length,
-      painBefore,
-      painAfter,
-    });
+    if (counts) {
+      await logSession({
+        date: todayKey(),
+        at: new Date().toISOString(),
+        done: done.length,
+        started: started.length,
+        skipped: skipped.length,
+        painBefore,
+        painAfter,
+      });
+    }
     setPhase('done');
     if (done.length === list.length) say(['Every exercise done. Well done.']);
     else if (done.length || started.length) say(['Well done for what you did today.']);
@@ -306,8 +322,7 @@ export default function SessionPlayer() {
       <>
         <View>
           <Body muted style={{ fontWeight: '600' }}>
-            Session {slot + 1} of {total}
-            {prefs.times[slot] ? ` · ${prefs.times[slot]}` : ''}
+            {extra ? 'Extra session' : `Session ${slot + 1} of ${total}${prefs.times[slot] ? ` · ${prefs.times[slot]}` : ''}`}
           </Body>
           <Title>Before you begin</Title>
         </View>
@@ -636,7 +651,7 @@ export default function SessionPlayer() {
           tintColor={done.length ? c.ok : c.text2}
         />
         <Title style={{ textAlign: 'center' }}>
-          {done.length < list.length ? 'Session ended' : prefs.accountAsked ? `Session ${slot + 1} done` : 'First session done'}
+          {done.length < list.length ? 'Session ended' : logs.length <= 1 ? 'First session done' : extra ? 'Extra session done' : `Session ${slot + 1} done`}
         </Title>
         <Body style={{ textAlign: 'center' }}>
           {done.length} of {plural(list.length, 'exercise')} done
@@ -650,7 +665,7 @@ export default function SessionPlayer() {
           {!done.length
             ? started.length
               ? 'What you did still counts.'
-              : ''
+              : `You skipped every exercise, so this one isn’t counted.${extra ? '' : ' It’s still on your list for today.'}`
             : streakDays > 1
               ? `You’ve exercised on ${streakDays} days.`
               : logs.length <= 1
@@ -664,13 +679,7 @@ export default function SessionPlayer() {
         ) : null}
       </View>,
     );
-    const askAgain = prefs.accountAsked && !prefs.accountAskedAgain && logs.length >= 3 && store.session?.kind !== 'apple' && store.session?.kind !== 'dev';
-    footer =
-      !prefs.accountAsked || askAgain ? (
-        <Button title="Continue" onPress={() => router.replace({ pathname: '/save-plan', params: askAgain ? { again: '1' } : {} })} />
-      ) : (
-        <Button title="Back to today" onPress={() => router.dismissTo('/')} />
-      );
+    footer = <Button title={askNext ? 'Continue' : 'Back to today'} onPress={leaveSummary} />;
   }
 
   const inPlayer = phase === 'prep' || phase === 'run';

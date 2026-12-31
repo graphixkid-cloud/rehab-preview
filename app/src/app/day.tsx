@@ -5,9 +5,11 @@ import { ActionSheetIOS, Alert, Pressable, StyleSheet, Switch, View } from 'reac
 
 import { ChoiceSheet } from '@/components/choice-sheet';
 import { Body, Button, Card, Heading, Screen, Title } from '@/components/ui';
+import { currentAccess, stillBilling, type Access } from '@/lib/access';
 import { useLibrary } from '@/lib/library';
 import { dueOn, plural, sessionExercises, sessionsPerDay, type PlanExercise } from '@/lib/plan';
-import { askToRemindOnTime, cancelReminders, canRemindOnTime, restoreReminders, scheduleReminders, suggestedTimes } from '@/lib/reminders';
+import { loadProducts, testMode } from '@/lib/purchases';
+import { askToRemindOnTime, cancelReminders, canRemindOnTime, inOrder, restoreReminders, scheduleReminders, scheduleTrialReminder, suggestedTimes } from '@/lib/reminders';
 import { useStore } from '@/lib/store';
 import { ANDROID, DEVICE, DEVICE_NAME, radius, space, usePalette } from '@/theme';
 
@@ -39,15 +41,23 @@ async function offerOnTime() {
   return yes && askToRemindOnTime();
 }
 
+/** The free-week reminder can't be set at purchase when notifications are off, so set it once they're allowed. */
+async function remindOfTrial(access: Access) {
+  const billing = stillBilling(currentAccess(access, testMode));
+  if (billing?.kind !== 'trial' || !billing.until) return;
+  const price = (await loadProducts()).find((p) => p.id === 'monthly')?.price;
+  if (price) await scheduleTrialReminder(new Date(billing.until), price);
+}
+
 // P13 · Reminders. After the first session it is part of setup; later it opens from Settings.
 export default function Day() {
   const { first } = useLocalSearchParams<{ first?: string }>();
   const c = usePalette();
   const lib = useLibrary();
-  const { plan, prefs, setPrefs } = useStore();
+  const { plan, prefs, access, setPrefs } = useStore();
   const list = plan ? dueOn(plan) : [];
   const n = sessionsPerDay(list);
-  const [times, setTimes] = useState(prefs.times.length === n ? prefs.times : suggestedTimes(n));
+  const [times, setTimes] = useState(prefs.times.length === n ? inOrder(prefs.times) : suggestedTimes(n));
   const [remind, setRemind] = useState(first ? true : prefs.reminders);
 
   const [picking, setPicking] = useState<number | null>(null); // Android only
@@ -60,7 +70,7 @@ export default function Day() {
   }
 
   function setTime(k: number, i: number) {
-    setTimes((t) => t.map((x, j) => (j === k ? CHOICES[i] : x)));
+    setTimes((t) => inOrder(t.map((x, j) => (j === k ? CHOICES[i] : x))));
   }
 
   async function done() {
@@ -73,6 +83,8 @@ export default function Day() {
     await setPrefs({ times, reminders, dayDone: true });
     // Reminders set before the permission was given stay approximate, so set them all again, the free-week one too.
     if (reminders && (await offerOnTime().catch(() => false))) await restoreReminders().catch(() => {});
+    // Not waited for: the price may have to come from the store.
+    if (reminders) remindOfTrial(access).catch(() => {});
     if (first) router.replace('/share');
     else router.back();
   }
