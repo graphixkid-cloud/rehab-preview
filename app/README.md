@@ -12,7 +12,7 @@ The paying-customer flow for the TestFlight test:
 4. **Session** (`src/app/session.tsx`): pain check, demo, reps, holds, timers, rests, pain check. 7/10 or more = rest
    and tell your PT (interim rule, not yet signed off by a PT).
 5. **Paywall** (`src/app/paywall.tsx`): before the second session. Monthly $7.99 with a 7-day trial, or the $29.99
-   Recovery Pass, through RevenueCat. Without `EXPO_PUBLIC_REVENUECAT_IOS_KEY` it runs in test mode (no money moves).
+   Recovery Pass, through RevenueCat. Without the phone's RevenueCat key (`EXPO_PUBLIC_REVENUECAT_IOS_KEY` or `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`) it runs in test mode (no money moves).
 
 Settings has **Erase and start over**, which returns the phone to a brand-new customer for the next test.
 
@@ -24,7 +24,7 @@ npx expo run:ios            # builds with Xcode and opens the simulator
 npx expo run:ios --device   # a plugged-in iPhone
 ```
 
-Optional `.env.local` (not committed): `EXPO_PUBLIC_API_BASE`, `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_CLIP_BASE`.
+Optional `.env.local` (not committed): `EXPO_PUBLIC_API_BASE`, `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`, `EXPO_PUBLIC_CLIP_BASE`.
 
 ## Android
 
@@ -51,5 +51,7 @@ What Android does differently:
   and Samsung many. Don't use `USE_EXACT_ALARM`: Google Play keeps it for alarm and calendar apps.
 - **Scanner**: Google's document scanner, from Play services. Without it the app offers photos.
 - **Sign-in** isn't built (it needs Google sign-in on the server). The button is there and says so.
-- **Purchases** run in test mode until `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` is set.
+- **Purchases** use the public `goog_` key in `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`; without it they are pretend.
+  Google only sells to copies whose package was uploaded to Play, signed in with a tester's Google account. The Recovery Pass
+  must stay "consumable" in RevenueCat, or it can't be bought again.
 - Google Play needs MendPace's own Terms of Use; the paywall leaves the link out until they exist.
