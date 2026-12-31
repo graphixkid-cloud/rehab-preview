@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
-import { AccessibilityInfo, Alert, Pressable, StyleSheet, View, ScrollView } from 'react-native';
+import { AccessibilityInfo, Alert, Pressable, StyleSheet, useWindowDimensions, View, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -77,7 +77,8 @@ export default function SessionPlayer() {
   // During the exercise a name that needs two lines takes its second line from the demo, not from the rep count.
   // Android phones are often shorter than an iPhone: the demo gives way there too. 530 is everything else on the screen.
   const room = height - insets.top - insets.bottom - 530 - 150 * (fontScale - 1);
-  const runH = ANDROID && !tablet && !wide && !big ? Math.max(140, Math.min(demoH, room)) : demoH;
+  // Large text on a short Android window: a small demo, so the countdown shows without scrolling.
+  const runH = !ANDROID || tablet || wide ? demoH : big ? (height < 720 ? 110 : demoH) : Math.max(140, Math.min(demoH, room));
   const runDemoH = (name: string) => (tablet || wide || big || name.length <= 22 ? runH : runH - 34 * fontScale);
   const ringSize = tablet ? 220 : big ? 120 : snug ? 130 : 150;
   // Large text on a narrow Android phone: the two main buttons go one above the other, or their words break in the middle.
@@ -787,12 +788,14 @@ function Section({ label, children }: { label: string; children: React.ReactNode
 }
 
 function Ring({ frac, size, color, track, children }: { frac: number; size: number; color: string; track: string; children: React.ReactNode }) {
+  const { scale } = useWindowDimensions();
   const stroke = 12;
   const r = (size - stroke) / 2 - 0.5; // half a point spare, or Android shaves the edge flat
   const len = 2 * Math.PI * r;
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+      {/* Android: the ring keeps the display size it was first drawn at, so a new display size draws a new one. */}
+      <Svg key={scale} width={size} height={size} style={StyleSheet.absoluteFill}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={track} strokeWidth={stroke} fill="none" />
         <Circle
           cx={size / 2}
