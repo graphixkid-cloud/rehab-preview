@@ -68,7 +68,7 @@ export default function SessionPlayer() {
   useKeepAwake();
   const c = usePalette();
   const insets = useSafeAreaInsets();
-  const { height, fontScale, tablet, wide, windowed, split } = useLayout();
+  const { width, height, fontScale, tablet, wide, windowed, split } = useLayout();
   const big = fontScale > 1.3;
   // Bigger demo and timer on iPad; iPad landscape puts the demo beside the instructions or the timer.
   const demoH = tablet ? Math.min(510, height * (split ? 0.54 : 0.46)) : big ? 190 : wide ? height * 0.36 : Math.min(278, height * 0.3);
@@ -80,6 +80,10 @@ export default function SessionPlayer() {
   const runH = ANDROID && !tablet && !wide && !big ? Math.max(140, Math.min(demoH, room)) : demoH;
   const runDemoH = (name: string) => (tablet || wide || big || name.length <= 22 ? runH : runH - 34 * fontScale);
   const ringSize = tablet ? 220 : big ? 120 : snug ? 130 : 150;
+  // Large text on a narrow Android phone: the two main buttons go one above the other, or their words break in the middle.
+  const stacked = ANDROID && width < 315 * Math.min(fontScale, 1.3);
+  const pair = stacked ? { gap: space.xs } : styles.row;
+  const grow = stacked ? undefined : { flex: 1 };
   const lib = useLibrary();
   const store = useStore();
   const { plan, prefs, logSession, logs, setPrefs } = store;
@@ -454,14 +458,14 @@ export default function SessionPlayer() {
     );
     footer = (
       <>
-        <View style={styles.row}>
-          <Button title="I’m ready" icon="play.fill" style={{ flex: 1 }} onPress={ready} />
+        <View style={pair}>
+          <Button title="I’m ready" icon="play.fill" style={grow} onPress={ready} />
           <Button title="Skip exercise" kind="secondary" style={{ paddingHorizontal: 20 }} onPress={skip} />
         </View>
         <View style={styles.row}>
           {/* Side by side the long names don't fit on a small Android phone, and Android can't shrink them neatly. */}
-          <Button title={ANDROID && i > 0 ? 'Replay' : 'Replay instructions'} icon="speaker.wave.2" kind="plain" style={{ flex: 1 }} onPress={() => say(prepLines(cur, ex, null))} />
-          {i > 0 ? <Button title={ANDROID ? 'Previous' : 'Previous exercise'} icon="arrow.counterclockwise" kind="plain" style={{ flex: 1 }} onPress={() => prep(i - 1, null)} /> : null}
+          <Button title={ANDROID && i > 0 ? 'Replay' : 'Replay instructions'} icon={stacked ? undefined : 'speaker.wave.2'} kind="plain" style={{ flex: 1 }} onPress={() => say(prepLines(cur, ex, null))} />
+          {i > 0 ? <Button title={ANDROID ? 'Previous' : 'Previous exercise'} icon={stacked ? undefined : 'arrow.counterclockwise'} kind="plain" style={{ flex: 1 }} onPress={() => prep(i - 1, null)} /> : null}
         </View>
       </>
     );
@@ -596,17 +600,17 @@ export default function SessionPlayer() {
     );
     footer =
       seg.kind === 'free' ? (
-        <View style={styles.row}>
-          <Button title="Done" icon="checkmark" style={{ flex: 1 }} onPress={() => finishExercise(true)} />
+        <View style={pair}>
+          <Button title="Done" icon="checkmark" style={grow} onPress={() => finishExercise(true)} />
           <Button title="Skip exercise" kind="secondary" style={{ paddingHorizontal: 20 }} onPress={skip} />
         </View>
       ) : (
         <>
-          <View style={styles.row}>
+          <View style={pair}>
             <Button
               title={paused ? 'Resume' : 'Pause'}
               icon={paused ? 'play.fill' : 'pause.fill'}
-              style={{ flex: 1 }}
+              style={grow}
               onPress={() => {
                 if (!paused) hush();
                 setPaused((p) => !p);
