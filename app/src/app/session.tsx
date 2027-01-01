@@ -5,20 +5,22 @@ import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
-import { AccessibilityInfo, Alert, Pressable, StyleSheet, View, ScrollView } from 'react-native';
+import { AccessibilityInfo, Alert, Pressable, StyleSheet, useWindowDimensions, View, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
 
 import { Demo, type Cue } from '@/components/demo';
+import { SymbolView, type SFSymbol } from '@/components/symbol';
 import { Body, Bullet, Button, Card, Notice, Title, Text, useAnnounce } from '@/components/ui';
+import { every, letSleep, stayAwake } from '@/lib/awake';
+import { useBack } from '@/lib/back';
 import { useLibrary, type LibraryExercise } from '@/lib/library';
 import { countsAloud, cueFor, ENCOURAGE, LIFT, segsOf, sessionMinutes, VO, WORDS, type Seg } from '@/lib/pacing';
 import { doseLabel, dueOn, plural, sessionExercises, sessionsPerDay, todayKey, type PlanExercise } from '@/lib/plan';
 import { doseAloud, forSide, prepLines } from '@/lib/spoken';
-import { sessionsToday, useStore } from '@/lib/store';
+import { sessionsToday, hasAccount, useStore } from '@/lib/store';
 import { hush, preload, release, say, setVoiceOn, warmUp } from '@/lib/voice';
-import { COLUMN, DEVICE, radius, space, useLayout, usePalette } from '@/theme';
+import { ANDROID, COLUMN, DEVICE, radius, space, useLayout, usePalette } from '@/theme';
 
 const PAIN_STOP = 7;
 
@@ -66,15 +68,23 @@ export default function SessionPlayer() {
   useKeepAwake();
   const c = usePalette();
   const insets = useSafeAreaInsets();
-  const { height, fontScale, tablet, wide, windowed, split } = useLayout();
+  const { width, height, fontScale, tablet, wide, windowed, split } = useLayout();
   const big = fontScale > 1.3;
   // Bigger demo and timer on iPad; iPad landscape puts the demo beside the instructions or the timer.
   const demoH = tablet ? Math.min(510, height * (split ? 0.54 : 0.46)) : big ? 190 : wide ? height * 0.36 : Math.min(278, height * 0.3);
   // Slightly larger text on a phone: a little less demo and ring, so the rep count stays above the buttons.
   const snug = !tablet && fontScale > 1.1;
   // During the exercise a name that needs two lines takes its second line from the demo, not from the rep count.
-  const runDemoH = (name: string) => (tablet || wide || big || name.length <= 22 ? demoH : demoH - 34 * fontScale);
+  // Android phones are often shorter than an iPhone: the demo gives way there too. 530 is everything else on the screen.
+  const room = height - insets.top - insets.bottom - 530 - 150 * (fontScale - 1);
+  // Large text on a short Android window: a small demo, so the countdown shows without scrolling.
+  const runH = !ANDROID || tablet || wide ? demoH : big ? (height < 720 ? 110 : demoH) : Math.max(140, Math.min(demoH, room));
+  const runDemoH = (name: string) => (tablet || wide || big || name.length <= 22 ? runH : runH - 34 * fontScale);
   const ringSize = tablet ? 220 : big ? 120 : snug ? 130 : 150;
+  // Large text on a narrow Android phone: the two main buttons go one above the other, or their words break in the middle.
+  const stacked = ANDROID && width < 315 * Math.min(fontScale, 1.3);
+  const pair = stacked ? { gap: space.xs } : styles.row;
+  const grow = stacked ? undefined : { flex: 1 };
   const lib = useLibrary();
   const store = useStore();
   const { plan, prefs, logSession, logs, setPrefs } = store;
@@ -83,6 +93,7 @@ export default function SessionPlayer() {
   const total = sessionsPerDay(all);
   // Fixed when the session opens: logging the session moves sessionsToday on, which must not change this screen.
   const [slot] = useState(() => Math.min(sessionsToday(logs), Math.max(0, total - 1)));
+  const [extra] = useState(() => total > 0 && sessionsToday(logs) >= total);
   const list = useMemo(() => sessionExercises(all, slot, total), [all, slot, total]);
   const timelines = useMemo(() => list.map((e) => segsOf(e, prefs.pace)), [list, prefs.pace]);
 
@@ -99,6 +110,8 @@ export default function SessionPlayer() {
   const done = withOutcome('done');
   const started = withOutcome('started');
   const skipped = withOutcome('skipped');
+  // Every exercise skipped: not a session, so it stays on today's list and the free one isn't used up.
+  const counts = done.length + started.length > 0;
   // Where Skip was tapped, so one tap goes back. Offered for a few seconds.
   const [undo, setUndo] = useState<{ i: number; k: number; left: number; phase: Phase; outcome: Record<string, Outcome> } | null>(null);
 
@@ -108,6 +121,14 @@ export default function SessionPlayer() {
     return () => hush();
   }, [prefs.voice]);
   useEffect(() => release, []);
+
+  // Android: the count goes on with the phone locked. Asked for again at each exercise, see lib/awake.ts.
+  const exercising = phase === 'prep' || phase === 'run';
+  useEffect(() => {
+    if (exercising) stayAwake();
+    else letSleep();
+  }, [exercising, i]);
+  useEffect(() => letSleep, []);
 
   useEffect(() => {
     if (!undo) return;
@@ -209,8 +230,7 @@ export default function SessionPlayer() {
   const running = phase === 'run' && !paused && !!seg && seg.kind !== 'free';
   useEffect(() => {
     if (!running) return;
-    const id = setInterval(() => tick(), 1000);
-    return () => clearInterval(id);
+    return every(1000, () => tick());
   }, [running]);
 
   function start() {
@@ -224,8 +244,19 @@ export default function SessionPlayer() {
     enterSeg(0);
   }
 
+  // After the first session that counted comes setup: account, reminders, sharing. The account is asked about once more after session 3.
+  const askAgain = prefs.accountAsked && !prefs.accountAskedAgain && logs.length >= 3 && !hasAccount(store.session) && store.session?.kind !== 'dev';
+  const askNext = counts && (!prefs.accountAsked || askAgain);
+  function leaveSummary() {
+    hush();
+    if (askNext) router.replace({ pathname: '/save-plan', params: askAgain ? { again: '1' } : {} });
+    else router.dismissTo('/');
+  }
+
   function close() {
-    if (phase === 'done' || phase === 'stop' || phase === 'intro') {
+    // Close and Android's back go where the button goes, so setup isn't missed.
+    if (phase === 'done') return leaveSummary();
+    if (phase === 'stop' || phase === 'intro') {
       hush();
       return router.dismissTo('/');
     }
@@ -250,17 +281,25 @@ export default function SessionPlayer() {
     ]);
   }
 
+  // Android's back button does the same as the X: it asks first when there is something to lose.
+  useBack(() => {
+    close();
+    return true;
+  });
+
   async function finish() {
     setUndo(null);
-    await logSession({
-      date: todayKey(),
-      at: new Date().toISOString(),
-      done: done.length,
-      started: started.length,
-      skipped: skipped.length,
-      painBefore,
-      painAfter,
-    });
+    if (counts) {
+      await logSession({
+        date: todayKey(),
+        at: new Date().toISOString(),
+        done: done.length,
+        started: started.length,
+        skipped: skipped.length,
+        painBefore,
+        painAfter,
+      });
+    }
     setPhase('done');
     if (done.length === list.length) say(['Every exercise done. Well done.']);
     else if (done.length || started.length) say(['Well done for what you did today.']);
@@ -288,8 +327,7 @@ export default function SessionPlayer() {
       <>
         <View>
           <Body muted style={{ fontWeight: '600' }}>
-            Session {slot + 1} of {total}
-            {prefs.times[slot] ? ` · ${prefs.times[slot]}` : ''}
+            {extra ? 'Extra session' : `Session ${slot + 1} of ${total}${prefs.times[slot] ? ` · ${prefs.times[slot]}` : ''}`}
           </Body>
           <Title>Before you begin</Title>
         </View>
@@ -421,13 +459,14 @@ export default function SessionPlayer() {
     );
     footer = (
       <>
-        <View style={styles.row}>
-          <Button title="I’m ready" icon="play.fill" style={{ flex: 1 }} onPress={ready} />
+        <View style={pair}>
+          <Button title="I’m ready" icon="play.fill" style={grow} onPress={ready} />
           <Button title="Skip exercise" kind="secondary" style={{ paddingHorizontal: 20 }} onPress={skip} />
         </View>
         <View style={styles.row}>
-          <Button title="Replay instructions" icon="speaker.wave.2" kind="plain" style={{ flex: 1 }} onPress={() => say(prepLines(cur, ex, null))} />
-          {i > 0 ? <Button title="Previous exercise" icon="arrow.counterclockwise" kind="plain" style={{ flex: 1 }} onPress={() => prep(i - 1, null)} /> : null}
+          {/* Side by side the long names don't fit on a small Android phone, and Android can't shrink them neatly. */}
+          <Button title={ANDROID && i > 0 ? 'Replay' : 'Replay instructions'} icon={stacked ? undefined : 'speaker.wave.2'} kind="plain" style={{ flex: 1 }} onPress={() => say(prepLines(cur, ex, null))} />
+          {i > 0 ? <Button title={ANDROID ? 'Previous' : 'Previous exercise'} icon={stacked ? undefined : 'arrow.counterclockwise'} kind="plain" style={{ flex: 1 }} onPress={() => prep(i - 1, null)} /> : null}
         </View>
       </>
     );
@@ -562,17 +601,17 @@ export default function SessionPlayer() {
     );
     footer =
       seg.kind === 'free' ? (
-        <View style={styles.row}>
-          <Button title="Done" icon="checkmark" style={{ flex: 1 }} onPress={() => finishExercise(true)} />
+        <View style={pair}>
+          <Button title="Done" icon="checkmark" style={grow} onPress={() => finishExercise(true)} />
           <Button title="Skip exercise" kind="secondary" style={{ paddingHorizontal: 20 }} onPress={skip} />
         </View>
       ) : (
         <>
-          <View style={styles.row}>
+          <View style={pair}>
             <Button
               title={paused ? 'Resume' : 'Pause'}
               icon={paused ? 'play.fill' : 'pause.fill'}
-              style={{ flex: 1 }}
+              style={grow}
               onPress={() => {
                 if (!paused) hush();
                 setPaused((p) => !p);
@@ -617,7 +656,7 @@ export default function SessionPlayer() {
           tintColor={done.length ? c.ok : c.text2}
         />
         <Title style={{ textAlign: 'center' }}>
-          {done.length < list.length ? 'Session ended' : prefs.accountAsked ? `Session ${slot + 1} done` : 'First session done'}
+          {done.length < list.length ? 'Session ended' : logs.length <= 1 ? 'First session done' : extra ? 'Extra session done' : `Session ${slot + 1} done`}
         </Title>
         <Body style={{ textAlign: 'center' }}>
           {done.length} of {plural(list.length, 'exercise')} done
@@ -631,7 +670,7 @@ export default function SessionPlayer() {
           {!done.length
             ? started.length
               ? 'What you did still counts.'
-              : ''
+              : `You skipped every exercise, so this one isn’t counted.${extra ? '' : ' It’s still on your list for today.'}`
             : streakDays > 1
               ? `You’ve exercised on ${streakDays} days.`
               : logs.length <= 1
@@ -645,20 +684,14 @@ export default function SessionPlayer() {
         ) : null}
       </View>,
     );
-    const askAgain = prefs.accountAsked && !prefs.accountAskedAgain && logs.length >= 3 && store.session?.kind !== 'apple' && store.session?.kind !== 'dev';
-    footer =
-      !prefs.accountAsked || askAgain ? (
-        <Button title="Continue" onPress={() => router.replace({ pathname: '/save-plan', params: askAgain ? { again: '1' } : {} })} />
-      ) : (
-        <Button title="Back to today" onPress={() => router.dismissTo('/')} />
-      );
+    footer = <Button title={askNext ? 'Continue' : 'Back to today'} onPress={leaveSummary} />;
   }
 
   const inPlayer = phase === 'prep' || phase === 'run';
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas }}>
       <View
-        style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom + space.sm, maxWidth: split && inPlayer ? 1100 : COLUMN + 2 * space.md }]}>
+        style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom + (ANDROID ? space.md : space.sm), maxWidth: split && inPlayer ? 1100 : COLUMN + 2 * space.md }]}>
         <View style={styles.top}>
           {/* On iPad this is as wide as the two buttons on the right, so the count sits in the centre. In a window the arrow moves clear of the window buttons. */}
           <View style={windowed ? { width: 96, alignItems: 'flex-end' } : { width: wide ? 88 : 44 }}>
@@ -755,12 +788,14 @@ function Section({ label, children }: { label: string; children: React.ReactNode
 }
 
 function Ring({ frac, size, color, track, children }: { frac: number; size: number; color: string; track: string; children: React.ReactNode }) {
+  const { scale } = useWindowDimensions();
   const stroke = 12;
-  const r = (size - stroke) / 2;
+  const r = (size - stroke) / 2 - 0.5; // half a point spare, or Android shaves the edge flat
   const len = 2 * Math.PI * r;
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+      {/* Android: the ring keeps the display size it was first drawn at, so a new display size draws a new one. */}
+      <Svg key={scale} width={size} height={size} style={StyleSheet.absoluteFill}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={track} strokeWidth={stroke} fill="none" />
         <Circle
           cx={size / 2}

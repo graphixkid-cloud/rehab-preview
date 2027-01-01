@@ -1,10 +1,10 @@
 // "Reading your sheet": the page large, a scan line moving over it, and steps that tick off while Claude reads.
 // The steps are paced to the usual ~15 s read; the last one waits until the answer arrives.
 import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
 
+import { SymbolView } from '@/components/symbol';
 import { Body, Button, Text, Title } from '@/components/ui';
 import { space, usePalette } from '@/theme';
 

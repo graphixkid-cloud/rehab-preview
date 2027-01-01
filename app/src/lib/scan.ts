@@ -1,4 +1,4 @@
-// Getting sheet photos: the iPhone document scanner (finds the page edges, flattens it, any number of pages),
+// Getting sheet photos: the phone's document scanner (Apple's on iPhone, Google's on Android; finds the page edges, flattens it, any number of pages),
 // or photos the patient already took. Each page is shrunk before upload so it stays well under the server's 5 MB.
 import { CameraView } from 'expo-camera';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';

@@ -1,15 +1,16 @@
 // Welcome, from the test build (Rick, 22 Dec): photo, three steps, Get started. No account needed; scanning comes next.
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import { Redirect, router } from 'expo-router';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { Alert, ScrollView, StyleSheet, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { SymbolView, type SFSymbol } from '@/components/symbol';
 import { Body, Button, Text } from '@/components/ui';
 import { startSession } from '@/lib/api';
-import { useStore } from '@/lib/store';
-import { COLUMN, space, useLayout, usePalette } from '@/theme';
+import { googleSession } from '@/lib/google';
+import { useStore, type Session } from '@/lib/store';
+import { ANDROID, COLUMN, DEVICE, space, useLayout, usePalette } from '@/theme';
 
 const STEPS: [SFSymbol, string, string][] = [
   ['camera', 'Bring in your plan', 'Take a photo of the sheet your PT gave you.'],
@@ -25,7 +26,7 @@ const HERO = {
 export default function Welcome() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
-  const { signIn, prefs } = useStore();
+  const { signIn, prefs, plan, session } = useStore();
   const dark = useColorScheme() === 'dark';
   const who = prefs.demonstrator === 'm' ? 'm' : 'w';
   const { width, height, wide, split, fontScale } = useLayout();
@@ -34,21 +35,37 @@ export default function Welcome() {
   // Simulator only: Apple sign-in can't finish there. Needs EXPO_PUBLIC_DEV_TOKEN in app/.env.local; never in release builds.
   const devToken = __DEV__ ? process.env.EXPO_PUBLIC_DEV_TOKEN : undefined;
 
+  async function enter(s: Session) {
+    const { signedIn, hasPlan, reached } = await signIn(s);
+    if (!signedIn) return;
+    if (hasPlan) {
+      return Alert.alert('Welcome back', `Your plan is on this ${DEVICE}. To get reminders here, turn them on in Settings.`);
+    }
+    if (reached) Alert.alert('No saved plan yet', 'You’re signed in, but this account has no plan. Scan your sheet, and it’s saved with your account.');
+    else Alert.alert('Couldn’t look for your plan', 'You’re signed in. Your plan shows up here once MendPace can reach the internet, or you can scan your sheet.');
+  }
+
   async function haveAccount() {
     if (devToken) {
-      await signIn({ token: devToken, expiresAt: Math.floor(Date.now() / 1000) + 30 * 86400, userId: 'dev', name: 'Rick', kind: 'dev' });
-      return Alert.alert('Signed in (test)', 'Plans aren’t backed up online in this test build yet, so scan your sheet to continue.');
+      return enter({ token: devToken, expiresAt: Math.floor(Date.now() / 1000) + 30 * 86400, userId: 'dev', name: 'Rick', kind: 'dev' });
+    }
+    if (ANDROID) {
+      const s = await googleSession();
+      if (s) await enter(s);
+      return;
     }
     try {
       const cred = await AppleAuthentication.signInAsync({ requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME] });
       if (!cred.identityToken) return;
       const s = await startSession(cred.identityToken);
-      await signIn({ token: s.token, expiresAt: s.expiresAt, userId: cred.user, name: cred.fullName?.givenName ?? null, kind: 'apple' });
-      Alert.alert('Signed in', 'Plans aren’t backed up online in this test build yet, so scan your sheet to continue.');
+      await enter({ token: s.token, expiresAt: s.expiresAt, userId: cred.user, name: cred.fullName?.givenName ?? null, kind: 'apple' });
     } catch (e) {
       if ((e as { code?: string }).code !== 'ERR_REQUEST_CANCELED') Alert.alert("Couldn't sign in", (e as Error).message);
     }
   }
+
+  // Signed in, and the plan came back from the account: now, or later if the phone was offline.
+  if (plan && session && session.kind !== 'device') return <Redirect href="/" />;
 
   // The welcome photo, faded into the page at the edge that meets the text.
   function hero(style: object, fade: 'bottom' | 'right') {

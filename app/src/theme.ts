@@ -1,6 +1,8 @@
 // MendPace "Sage" palette, the same values as the test build (index.html .t-sage).
 import { Appearance, Dimensions, Platform, useColorScheme, useWindowDimensions } from 'react-native';
 
+import { setNightMode } from '@/lib/awake';
+
 const light = {
   canvas: '#F5F3EE',
   surface: '#FFFFFF',
@@ -53,6 +55,7 @@ export type AppearanceChoice = 'system' | 'light' | 'dark';
 /** Switches the whole app at once: useColorScheme, and native parts such as alerts, the tab bar and the keyboard. The device forgets it on restart, so the store applies the saved choice each time. */
 export function applyAppearance(choice: AppearanceChoice) {
   Appearance.setColorScheme(choice === 'system' ? 'auto' : choice);
+  setNightMode(choice);
 }
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
@@ -62,7 +65,15 @@ export const radius = { sm: 10, md: 16, lg: 24, pill: 999 };
 export const COLUMN = 680;
 
 /** What to call this device in the app's text. */
-export const DEVICE = Platform.OS === 'ios' && Platform.isPad ? 'iPad' : 'phone';
+export const ANDROID = Platform.OS === 'android';
+export const STORE = ANDROID ? 'Google' : 'Apple';
+export const STORE_ACCOUNT = ANDROID ? 'Google account' : 'Apple ID';
+/** Where a plan is cancelled: "until you cancel it in …". */
+export const STORE_SUBSCRIPTIONS = ANDROID ? 'Google Play' : 'Apple’s settings';
+const androidTablet = ANDROID && Math.min(Dimensions.get('screen').width, Dimensions.get('screen').height) >= 600;
+export const DEVICE = Platform.OS === 'ios' && Platform.isPad ? 'iPad' : androidTablet ? 'tablet' : 'phone';
+/** The device's own name, for "in your iPhone Settings". */
+export const DEVICE_NAME = ANDROID ? DEVICE : DEVICE === 'iPad' ? 'iPad' : 'iPhone';
 
 /**
  * Layout facts for responsive screens: tablet = iPad-sized window, split = wide enough for side-by-side panes,

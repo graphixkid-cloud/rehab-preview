@@ -6,6 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 APPLE_BUNDLE_ID = "app.mendpace.patient"
+GOOGLE_CLIENT_ID = "585716059322-p8kc3i2b2pgqccettt3c16ggeh5vdgrc.apps.googleusercontent.com"
 DAILY_READS = "40"
 
 # Secrets, set once with: npx wrangler secret put ANTHROPIC_API_KEY  (and TEST_TOKEN)
@@ -14,3 +15,12 @@ DAILY_READS = "40"
 [[kv_namespaces]]
 binding = "USAGE"
 id = "f8a724b818ee4fb7a036051e10869cb0"
+
+# One saved plan per account (src/backup.ts). Deleting or renaming the class deletes every patient's saved plan.
+[[durable_objects.bindings]]
+name = "PLANS"
+class_name = "PlanBackup"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PlanBackup"]

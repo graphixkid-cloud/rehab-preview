@@ -1,0 +1,6 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": ["app.mendpace.sessionawake.SessionAwakeModule"]
+  }
+}

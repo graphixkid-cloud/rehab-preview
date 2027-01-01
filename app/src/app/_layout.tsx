@@ -7,10 +7,12 @@ import {
   useFonts,
 } from '@expo-google-fonts/hanken-grotesk';
 import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 import { LogBox, useColorScheme, View } from 'react-native';
 
 import { AppError, ScreenError } from '@/components/error-screen';
 import { Launch, useLaunch } from '@/components/launch';
+import { setDarkButtonBar } from '@/lib/awake';
 import { StoreProvider, useStore } from '@/lib/store';
 import { usePalette } from '@/theme';
 
@@ -48,11 +50,13 @@ function hideStatic(still: boolean) {
 function Screens({ overGreen }: { overGreen: boolean }) {
   const c = usePalette();
   const dark = useColorScheme() === 'dark';
+  const darkBars = overGreen || dark;
+  useEffect(() => setDarkButtonBar(darkBars), [darkBars]);
   return (
     <Stack
       screenOptions={{
         // White clock and battery while the green launch screen covers the app. Not 'auto' after that: it misses the choice in Settings > Appearance.
-        statusBarStyle: overGreen || dark ? 'light' : 'dark',
+        statusBarStyle: darkBars ? 'light' : 'dark',
         headerTintColor: c.accent,
         headerBackButtonDisplayMode: 'minimal',
         headerShadowVisible: false,

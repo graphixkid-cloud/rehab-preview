@@ -4,18 +4,20 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
+import { GoogleButton } from '@/components/google-button';
 import { Badge, Body, Bullet, Button, Notice, Screen, Title } from '@/components/ui';
 import { billingNote, currentAccess, stillBilling, type Access } from '@/lib/access';
 import { plural } from '@/lib/plan';
 import { scheduleTrialReminder, trialReminderDay } from '@/lib/reminders';
-import { buy, loadProducts, openSubscriptions, restore, testMode, type Product } from '@/lib/purchases';
-import { useStore } from '@/lib/store';
-import { DEVICE, radius, space, usePalette } from '@/theme';
+import { buy, identify, loadProducts, openSubscriptions, restore, testMode, type Product } from '@/lib/purchases';
+import { googleSession } from '@/lib/google';
+import { hasAccount, useStore } from '@/lib/store';
+import { ANDROID, STORE, STORE_ACCOUNT, STORE_SUBSCRIPTIONS, DEVICE, DEVICE_NAME, radius, space, usePalette } from '@/theme';
 
 export default function Paywall() {
   const { then } = useLocalSearchParams<{ then?: string }>();
   const c = usePalette();
-  const { access: saved, setAccess } = useStore();
+  const { access: saved, session, setAccess, signIn } = useStore();
   const now = currentAccess(saved, testMode);
   // What they had when the page opened: buying changes `now` before the confirmation shows.
   const [switching] = useState(now.kind === 'trial' || now.kind === 'monthly');
@@ -45,11 +47,30 @@ export default function Paywall() {
   }, [getPlans]);
 
   const chosen = products.find((p) => p.id === pick) ?? products[0];
+  // Google can't look up a pass again after a reinstall or on a new phone, as it can a subscription. Only the account keeps it.
+  const passNeedsAccount = ANDROID && !testMode && chosen?.id === 'pass';
+  const signInFirst = passNeedsAccount && !hasAccount(session);
+
+  async function google() {
+    setBusy(true);
+    const s = await googleSession();
+    if (s) await signIn(s);
+    setBusy(false);
+  }
 
   async function purchase() {
     if (!chosen) return;
     setBusy(true);
     try {
+      if (passNeedsAccount && session) {
+        // Also catches a pass this account already has, before it's paid for twice.
+        const mine = await identify(session.userId);
+        if (mine?.kind === 'pass') {
+          await setAccess(mine);
+          Alert.alert('You already have a Recovery Pass', 'It’s on your account, and guided sessions are open. You haven’t been charged.');
+          return router.back();
+        }
+      }
       const result = await buy(chosen, now);
       if (result.status === 'cancelled') return;
       if (result.status !== 'active') return setHeld(result.status);
@@ -59,7 +80,7 @@ export default function Paywall() {
       if (access.kind === 'trial' && access.until) setReminded(await scheduleTrialReminder(new Date(access.until), chosen.price).catch(() => false));
       setBought({ p: chosen, access });
     } catch {
-      Alert.alert('That didn’t go through', 'Check your connection and try again. If Apple did charge you, tap Restore purchase.');
+      Alert.alert('That didn’t go through', `Check your connection and try again. If ${STORE} did charge you, tap Restore purchase.`);
     } finally {
       setBusy(false);
     }
@@ -69,7 +90,7 @@ export default function Paywall() {
     setBusy(true);
     try {
       const access = await restore();
-      if (access.kind === 'none') return Alert.alert('Nothing to restore', 'No active MendPace purchase was found for this Apple ID.');
+      if (access.kind === 'none') return Alert.alert('Nothing to restore', `No active MendPace purchase was found for this ${STORE_ACCOUNT}.`);
       await setAccess(access);
       if (switching && access.kind !== 'pass') return Alert.alert('No Recovery Pass found', 'Your current plan is still active.');
       router.back();
@@ -100,6 +121,7 @@ export default function Paywall() {
     const remind = ends && trialReminderDay(ends);
     return (
       <Screen
+        bare
         footer={
           <Button
             title={then === 'session' ? 'Start session' : 'Done'}
@@ -133,7 +155,7 @@ export default function Paywall() {
         {other ? (
           <>
             <Notice title="Your other plan is still on" kind="warn">
-              {billingNote(other)}
+              {billingNote(other, STORE_SUBSCRIPTIONS)}
             </Notice>
             <Button title="Manage or cancel" kind="secondary" onPress={openSubscriptions} />
           </>
@@ -145,6 +167,7 @@ export default function Paywall() {
 
   return (
     <Screen
+      bare
       footer={
         <>
           {load === 'failed' ? (
@@ -155,7 +178,15 @@ export default function Paywall() {
                 getPlans();
               }}
             />
-          ) : held ? null : (
+          ) : held ? null : signInFirst ? (
+            <>
+              <Body muted style={{ fontSize: 15 }}>
+                Sign in first, so you keep your pass if you reinstall MendPace or change phones. Your plan, sessions and pain scores are then saved
+                on MendPace’s server too. You can delete them in Settings.
+              </Body>
+              <GoogleButton onPress={google} busy={busy} />
+            </>
+          ) : (
             <Button
               title={
                 !chosen
@@ -185,7 +216,7 @@ export default function Paywall() {
       {/* Above the price, so it's seen before Buy also with large text. */}
       {switching && billing ? (
         <Notice title="This doesn’t cancel your other plan" kind="warn">
-          {billingNote(billing)}
+          {billingNote(billing, STORE_SUBSCRIPTIONS)}
         </Notice>
       ) : null}
       {load === 'loading' ? <ActivityIndicator accessibilityLabel="Loading plans" color={c.accent} style={{ marginVertical: space.xl }} /> : null}
@@ -197,13 +228,13 @@ export default function Paywall() {
       {held === 'waiting' ? (
         <Notice title="Waiting for approval" announce>
           {switching
-            ? 'Apple is waiting for this purchase to be approved. Your current plan stays as it is until then.'
-            : 'Apple is waiting for this purchase to be approved. Your sessions unlock as soon as it is.'}
+            ? `${STORE} is waiting for this purchase to be approved. Your current plan stays as it is until then.`
+            : `${STORE} is waiting for this purchase to be approved. Your sessions unlock as soon as it is.`}
         </Notice>
       ) : null}
       {held === 'unconfirmed' ? (
         <Notice title="Your purchase isn’t showing yet" kind="warn" announce>
-          Apple accepted it, but we can’t see it yet. Wait a minute, then tap Restore purchase. Restoring never charges you.
+          {STORE} accepted it, but we can’t see it yet. Wait a minute, then tap Restore purchase. Restoring never charges you.
         </Notice>
       ) : null}
       {(held ? [] : products).map((p) => {
@@ -238,15 +269,19 @@ export default function Paywall() {
         {switching ? 'Not now changes nothing.' : `Not now keeps your plan and history on this ${DEVICE}. Only guided sessions pause.`}
       </Body>
       {testMode ? (
-        <Notice title="Test build">This purchase is pretend. No money moves and nothing is sent to Apple.</Notice>
+        <Notice title="Test build">This purchase is pretend. No money moves and nothing is sent to {STORE}.</Notice>
       ) : (
         <Body muted style={{ fontSize: 13 }}>
-          Payment is charged to your Apple ID. The monthly plan renews unless you cancel at least 24 hours before the period ends, in your{' '}
-          {DEVICE === 'iPad' ? 'iPad' : 'iPhone'}’s Settings.
+          {ANDROID
+            ? 'Payment is charged to your Google Play account. The monthly plan renews unless you cancel before the period ends, in Google Play under Subscriptions.'
+            : `Payment is charged to your Apple ID. The monthly plan renews unless you cancel at least 24 hours before the period ends, in your ${DEVICE_NAME}’s Settings.`}
         </Body>
       )}
       <View style={{ flexDirection: 'row', gap: space.md }}>
-        <Button title="Terms of Use" kind="plain" onPress={() => Linking.openURL('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/')} />
+        {/* Apple's standard terms only cover the App Store. Google Play needs MendPace's own, not written yet. */}
+        {ANDROID ? null : (
+          <Button title="Terms of Use" kind="plain" onPress={() => Linking.openURL('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/')} />
+        )}
         <Button title="Privacy" kind="plain" onPress={() => Linking.openURL('https://mendpace.com/privacy')} />
       </View>
     </Screen>

@@ -9,15 +9,16 @@ import { Thumb } from '@/components/demo';
 import { Reading } from '@/components/reading';
 import { Badge, Body, Bullet, Button, Card, Heading, Notice, Screen, Title } from '@/components/ui';
 import { readSheet, type ApiError } from '@/lib/api';
+import { useBack } from '@/lib/back';
 import { useLibrary } from '@/lib/library';
 import { buildPlan, diffPlans, doseLabel, type Change, type SheetResult, type Side, isUnsure, isTwoSided, NOT_SURE } from '@/lib/plan';
 import { canScan, pickPhotos, scanPages, type Page } from '@/lib/scan';
 import { doseAloud } from '@/lib/spoken';
 import { useStore } from '@/lib/store';
-import { DEVICE, radius, space, usePalette } from '@/theme';
+import { ANDROID, DEVICE, radius, space, usePalette } from '@/theme';
 
 const MAX_PAGES = 4;
-type Phase = 'start' | 'reading' | 'unreadable' | 'notplan' | 'question' | 'check';
+type Phase = 'start' | 'reading' | 'unreadable' | 'notplan' | 'question' | 'check' | 'held';
 
 // Only when every exercise that names a side names the same one; mixed sheets must ask.
 function usualSide(list: { side: Side | null; libraryId: string | null }[]): Side | null {
@@ -53,17 +54,12 @@ export default function Scan() {
   const [q, setQ] = useState(0);
   const [side, setSide] = useState<Side | null>(null);
   const [tries, setTries] = useState(0);
+  // Photos that couldn't be read because of the connection or the server, kept so they don't have to be taken again.
+  const [held, setHeld] = useState<{ all: Page[]; keep: Page[]; offline: boolean; message: string } | null>(null);
   const [why, setWhy] = useState<string | null>(null);
   const started = useRef(false);
   const readId = useRef(0);
   const [opening, setOpening] = useState(!!go);
-
-  useEffect(() => {
-    if (started.current || !go) return;
-    started.current = true;
-    add(go);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [go]);
 
   async function add(source: 'scan' | 'photos', keep = pages) {
     try {
@@ -71,15 +67,24 @@ export default function Scan() {
       const more = source === 'scan' && canScan() ? (await scanPages()).slice(0, room) : await pickPhotos(room);
       setOpening(false);
       if (!more.length) return;
-      const all = [...keep, ...more];
-      setPages(all);
-      if (!(await read(all))) setPages(keep);
-    } catch {
+      await readPages([...keep, ...more], keep);
+    } catch (e) {
       setOpening(false);
-      // E01: the camera is off for MendPace.
+      console.warn(`Couldn't get pages from ${source}:`, e);
+      if (source === 'photos' || !canScan()) {
+        Alert.alert('We couldn’t open that photo', 'Try again, or choose a different photo.', [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Choose photos', onPress: () => add('photos', keep) },
+        ]);
+        return;
+      }
+      // E01: the camera is off for MendPace. On Android the scanner belongs to Google Play services and needs no camera
+      // permission; it fails when it can't be downloaded or the phone has too little memory.
       Alert.alert(
-        'The camera is off for MendPace',
-        'No problem. You can still bring in your plan from photos you already took. To scan instead, turn on the camera in Settings, then MendPace.',
+        ANDROID ? 'The scanner didn’t open' : 'The camera is off for MendPace',
+        ANDROID
+          ? 'No problem. Take a photo of each page with your camera app, then choose the photos here. Or check your connection and try the scanner again.'
+          : 'No problem. You can still bring in your plan from photos you already took. To scan instead, turn on the camera in Settings, then MendPace.',
         [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Choose photos', onPress: () => add('photos', keep) },
@@ -88,7 +93,31 @@ export default function Scan() {
     }
   }
 
-  async function read(all: Page[]): Promise<boolean> {
+  /** `keep` is what stays when these pages turn out to be no use. */
+  async function readPages(all: Page[], keep: Page[]) {
+    setPages(all);
+    if (!(await read(all, keep))) setPages(keep);
+  }
+
+  function dropHeld() {
+    if (!held) return;
+    setPages(held.keep);
+    setHeld(null);
+    setPhase(result ? 'check' : 'start');
+  }
+
+  // Android's back button: to the question before, instead of losing the scan.
+  useBack(() => {
+    if (phase === 'held' && result) {
+      dropHeld();
+      return true;
+    }
+    if (phase !== 'question' || q === 0) return false;
+    setQ(q - 1);
+    return true;
+  });
+
+  async function read(all: Page[], keep: Page[]): Promise<boolean> {
     setPhase('reading');
     const id = ++readId.current;
     try {
@@ -119,12 +148,24 @@ export default function Scan() {
         setPhase('unreadable');
         return false;
       }
-      setPhase(result ? 'check' : 'start');
-      if (err.code === 'signed_out') Alert.alert('Please start again', err.message, [{ text: 'OK', onPress: signOut }]);
-      else Alert.alert(err.code === 'offline' ? 'You’re offline' : "Couldn't read the sheet", err.message);
-      return false;
+      if (err.code === 'signed_out') {
+        setPhase(result ? 'check' : 'start');
+        Alert.alert('Please start again', err.message, [{ text: 'OK', onPress: signOut }]);
+        return false;
+      }
+      setHeld({ all, keep, offline: err.code === 'offline', message: err.message });
+      setPhase('held');
+      return true;
     }
   }
+
+  // Comes straight from the camera tips: open the scanner or the photos right away.
+  useEffect(() => {
+    if (started.current || !go) return;
+    started.current = true;
+    add(go);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [go]);
 
   async function save() {
     if (!result) return;
@@ -159,9 +200,30 @@ export default function Scan() {
     return (
       <Screen>
         <Title>Scan your sheet</Title>
-        <Body muted>Lay each page flat in good light. The camera finds the edges for you.</Body>
+        <Body muted>{canScan() ? 'Lay each page flat in good light. The camera finds the edges for you.' : 'Choose a clear photo of each page, taken in good light.'}</Body>
         {canScan() ? <Button title="Scan with camera" onPress={() => add('scan')} /> : null}
         <Button title="Choose photos I already took" kind={canScan() ? 'secondary' : 'primary'} onPress={() => add('photos')} />
+      </Screen>
+    );
+  }
+
+  if (phase === 'held' && held) {
+    const n = held.all.length;
+    return (
+      <Screen
+        footer={
+          <>
+            <Button title="Try again" onPress={() => readPages(held.all, held.keep)} />
+            <Button title={result ? 'Leave out the new page' : 'Use a different photo'} kind="plain" onPress={dropHeld} />
+          </>
+        }>
+        {thumbs}
+        <Title>{held.offline ? 'You’re offline' : 'We couldn’t read it yet'}</Title>
+        {held.offline ? null : <Body>{held.message}</Body>}
+        <Body>
+          {held.offline ? 'Connect to the internet, then tap Try again. ' : ''}
+          {n === 1 ? 'Your photo stays' : 'Your photos stay'} here while this screen is open.
+        </Body>
       </Screen>
     );
   }

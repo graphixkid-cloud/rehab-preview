@@ -9,8 +9,8 @@ import { billingNote, currentAccess, stillBilling, type Access } from '@/lib/acc
 import { useNow } from '@/lib/now';
 import { plural } from '@/lib/plan';
 import { loadProducts, openSubscriptions, restore, testMode } from '@/lib/purchases';
-import { useStore } from '@/lib/store';
-import { DEVICE, space } from '@/theme';
+import { hasAccount, useStore } from '@/lib/store';
+import { ANDROID, STORE_ACCOUNT, STORE_SUBSCRIPTIONS, DEVICE, space } from '@/theme';
 
 const ACCESS: Record<Access['kind'], string> = { none: 'Free first session', trial: 'Free trial', monthly: 'Monthly plan', pass: 'Recovery Pass' };
 
@@ -27,7 +27,7 @@ function accessDetail(a: Access, monthlyPrice: string | null) {
 }
 
 export default function Settings() {
-  const { session, access: saved, logs, setAccess, signOut, resetAll, plan, prefs } = useStore();
+  const { session, access: saved, logs, setAccess, signOut, deleteAccount, backedUp, resetAll, plan, prefs, setPrefs } = useStore();
   const now = useNow();
   const access = currentAccess(saved, testMode, now.getTime());
   const billing = stillBilling(access);
@@ -45,7 +45,7 @@ export default function Settings() {
   async function doRestore() {
     try {
       const found = await restore();
-      if (found.kind === 'none') return Alert.alert('Nothing to restore', 'No active MendPace purchase was found for this Apple ID.');
+      if (found.kind === 'none') return Alert.alert('Nothing to restore', `No active MendPace purchase was found for this ${STORE_ACCOUNT}.`);
       await setAccess(found);
       Alert.alert('Purchases restored', `${ACCESS[found.kind]}. ${accessDetail(found, monthlyPrice) ?? ''}`.trim());
     } catch {
@@ -53,10 +53,33 @@ export default function Settings() {
     }
   }
 
+  const signedIn = hasAccount(session) || session?.kind === 'dev';
+
+  function askDelete() {
+    Alert.alert(
+      'Delete your account?',
+      `This erases the plan, sessions and pain scores saved with your account, for good. The plan on this ${DEVICE} stays until you erase it.${
+        billing ? ` It doesn’t cancel your ${billing.kind === 'trial' ? 'free trial' : 'Monthly plan'}: do that with Manage or cancel first.` : ''
+      }`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete account',
+          style: 'destructive',
+          onPress: () =>
+            deleteAccount().then(
+              () => Alert.alert('Account deleted', 'What was saved with your account is gone, and you’re signed out.'),
+              () => Alert.alert('Couldn’t delete your account', 'Nothing was deleted. Check your connection and try again.'),
+            ),
+        },
+      ],
+    );
+  }
+
   function startOver() {
     Alert.alert(
       'Start over as a new customer?',
-      `This erases your plan${testMode ? ', sessions and test purchase' : ' and sessions'} on this ${DEVICE} and signs you out.${testMode ? '' : ' Anything you bought stays with your Apple ID.'}`,
+      `This erases your plan${testMode ? ', sessions and test purchase' : ' and sessions'} on this ${DEVICE} and signs you out.${signedIn ? ' The copy saved with your account stays.' : ''}${testMode ? '' : ` Anything you bought stays with your ${STORE_ACCOUNT}.`}`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -78,12 +101,17 @@ export default function Settings() {
         <Heading>Account</Heading>
         <Body muted>
           {session?.kind === 'dev'
-            ? 'Test account (Mac simulator only).'
-            : session?.kind === 'apple'
-              ? `Signed in with Apple${session?.name ? ` as ${session.name}` : ''}.`
+            ? ANDROID
+              ? 'Test account (emulator only).'
+              : 'Test account (Mac simulator only).'
+            : hasAccount(session)
+              ? `Signed in with ${session?.kind === 'google' ? 'Google' : 'Apple'}${session?.name ? ` as ${session.name}` : ''}.`
               : `No account yet. Your plan is on this ${DEVICE} only.`}
         </Body>
-        {session?.kind !== 'apple' && session?.kind !== 'dev' ? (
+        {signedIn && plan ? (
+          <Body muted>{backedUp ? 'Your plan and sessions are saved with your account.' : 'Not saved with your account yet. MendPace keeps trying while you’re online.'}</Body>
+        ) : null}
+        {!signedIn ? (
           <Button title="Save my plan with an account" kind="secondary" onPress={() => router.push({ pathname: '/save-plan', params: { from: 'settings' } })} />
         ) : null}
         <Body muted>
@@ -96,6 +124,7 @@ export default function Settings() {
             : ''}
           .
         </Body>
+        {signedIn ? <Button title="Delete account" kind="plain" onPress={askDelete} /> : null}
       </Card>
       <Card>
         <Heading>Who demonstrates</Heading>
@@ -113,13 +142,21 @@ export default function Settings() {
           <Button title="Change times" kind="secondary" onPress={() => router.push('/day')} />
         </Card>
       ) : null}
+      {prefs.shareEmail ? (
+        <Card>
+          <Heading>Sharing with your PT</Heading>
+          <Body muted>{`Set up for ${prefs.shareEmail}. In this test build nothing is sent yet.`}</Body>
+          <Button title="Stop sharing" kind="secondary" onPress={() => setPrefs({ shareEmail: null })} />
+        </Card>
+      ) : null}
       <Card>
         <Heading>Subscription</Heading>
-        <Body>{ACCESS[access.kind]}</Body>
+        <Body>{access.kind === 'none' && logs.length ? 'No active plan' : ACCESS[access.kind]}</Body>
+        {access.kind === 'none' && logs.length ? <Body muted>Your first guided session was free. Pick a plan to keep getting guided sessions.</Body> : null}
         {accessDetail(access, monthlyPrice) ? <Body muted>{accessDetail(access, monthlyPrice)}</Body> : null}
         {access.kind === 'pass' && billing ? (
           <Notice title="Your other plan is still on" kind="warn">
-            {billingNote(billing)}
+            {billingNote(billing, STORE_SUBSCRIPTIONS)}
           </Notice>
         ) : null}
         {access.kind === 'trial' || access.kind === 'monthly' || billing ? (
@@ -128,12 +165,12 @@ export default function Settings() {
         {access.kind !== 'pass' ? <Button title="See plans" kind="secondary" onPress={() => router.push('/paywall')} /> : null}
         <Button title="Restore purchases" kind="plain" onPress={doRestore} />
       </Card>
-      {testMode ? <Notice title="Test build">Purchases here are pretend until the App Store plans are set up. No money moves.</Notice> : null}
+      {testMode ? <Notice title="Test build">Purchases here are pretend until the {ANDROID ? 'Google Play' : 'App Store'} plans are set up. No money moves.</Notice> : null}
       <Card>
         <Heading>Testing</Heading>
         <Body muted>Go back to the very first screen, like someone who just downloaded the app.</Body>
         <Button title="Erase and start over" kind="secondary" onPress={startOver} />
-        {session?.kind === 'apple' || session?.kind === 'dev' ? (
+        {signedIn ? (
           <Button
             title="Sign out"
             kind="plain"

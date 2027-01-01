@@ -1,9 +1,12 @@
 // What the patient has paid for, and until when. Pure rules with no store or phone calls, so they can be tested on their own.
 
-/** Product ids in App Store Connect. Apple never lets an id be changed or reused. */
+/** Product ids, the same in App Store Connect and Google Play. Neither store lets an id be changed or reused. */
 export const MONTHLY_ID = 'app.mendpace.patient.monthly';
 export const PASS_ID = 'app.mendpace.patient.recoverypass';
 export const ENTITLEMENT = 'mendpace';
+
+/** On Google Play a plan's id can end in its base plan ("….monthly:monthly"). */
+export const productId = (id: string) => id.split(':')[0];
 
 const TRIAL_DAYS = 7;
 const PASS_MONTHS = 6;
@@ -66,10 +69,11 @@ export function stillBilling(a: Access): Billing | null {
   return a.willRenew === false ? null : { kind: a.kind, until: a.until ?? null };
 }
 
-export function billingNote(b: Billing) {
+/** `where` is the place to cancel: STORE_SUBSCRIPTIONS. */
+export function billingNote(b: Billing, where: string) {
   return b.kind === 'trial'
-    ? 'Your Monthly plan starts billing when your free week ends, unless you cancel it in Apple’s settings.'
-    : 'Your Monthly plan keeps billing until you cancel it in Apple’s settings.';
+    ? `Your Monthly plan starts billing when your free week ends, unless you cancel it in ${where}.`
+    : `Your Monthly plan keeps billing until you cancel it in ${where}.`;
 }
 
 /** What Apple and RevenueCat say the patient has right now. A pass counts first, also while a trial or monthly plan still runs. */
@@ -83,7 +87,7 @@ export function accessFrom(info: PurchaseInfo, now = Date.now()): Access {
     if (currentAccess(a, false, now).kind !== 'none') plan = a;
   }
 
-  const passes = info.nonSubscriptionTransactions.filter((t) => t.productIdentifier === PASS_ID).map((t) => t.purchaseDate);
+  const passes = info.nonSubscriptionTransactions.filter((t) => productId(t.productIdentifier) === PASS_ID).map((t) => t.purchaseDate);
   const end = passEnd(passes);
   if (end && end > now) {
     const since = passes.sort((a, b) => ms(b) - ms(a))[0];
@@ -93,7 +97,7 @@ export function accessFrom(info: PurchaseInfo, now = Date.now()): Access {
 
   // Access given by hand in RevenueCat. The pass is left out: there it never ends.
   const e = info.entitlements.active[ENTITLEMENT];
-  if (e && e.productIdentifier !== PASS_ID && !subs.length) {
+  if (e && productId(e.productIdentifier) !== PASS_ID && !subs.length) {
     return { kind: 'monthly', since: e.latestPurchaseDate, until: e.expirationDate, willRenew: e.willRenew, test: false };
   }
   return { kind: 'none' };

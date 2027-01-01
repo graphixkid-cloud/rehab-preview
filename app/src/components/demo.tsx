@@ -1,13 +1,13 @@
 // A silent demo of one exercise from the library, or its still picture. In a session it moves, holds and returns with the count.
 import { useEventListener } from 'expo';
 import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
 import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { StyleSheet, useColorScheme, View } from 'react-native';
 
 import { demoFor, type LibraryExercise } from '@/lib/library';
 import { useStore } from '@/lib/store';
+import { SymbolView } from './symbol';
 import { Badge } from './ui';
 import { radius, useLayout, usePalette } from '@/theme';
 
@@ -198,7 +198,8 @@ export function Demo({ exercise, side, height: asked, cue, holds = false }: Demo
           <View style={[StyleSheet.absoluteFill, src.mirrored && styles.mirrored]}>
             {/* Shows until the first video frame is ready, so the demo doesn't blink off between screens. */}
             <Image source={src.poster} style={StyleSheet.absoluteFill} contentFit="cover" />
-            <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
+            {/* textureView: Android's default surface ignores the box's rounded corners. */}
+            <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} surfaceType="textureView" />
           </View>
         ) : (
           <Image source={src.poster} style={[StyleSheet.absoluteFill, src.mirrored && styles.mirrored]} contentFit="cover" />

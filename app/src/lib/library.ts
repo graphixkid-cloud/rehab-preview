@@ -21,29 +21,48 @@ export type LibraryExercise = {
 
 const CACHE = 'mendpace.library';
 let memo: Record<string, LibraryExercise> | null = null;
+let loading: Promise<Record<string, LibraryExercise>> | null = null;
 
+/** Keeps the list for as long as the app runs. With no internet and nothing saved it gives an empty list and keeps nothing, so the next call tries again. */
 async function load(): Promise<Record<string, LibraryExercise>> {
-  if (memo) return memo;
   try {
     const res = await fetch(CLIP_BASE + 'manifest.json');
     if (!res.ok) throw new Error(String(res.status));
     const text = await res.text();
-    await AsyncStorage.setItem(CACHE, text);
     memo = index(JSON.parse(text));
+    AsyncStorage.setItem(CACHE, text).catch(() => {});
   } catch {
-    const saved = await AsyncStorage.getItem(CACHE);
-    memo = saved ? index(JSON.parse(saved)) : {};
+    const saved = await AsyncStorage.getItem(CACHE).catch(() => null);
+    if (saved) memo = index(JSON.parse(saved));
   }
-  return memo;
+  return memo ?? {};
 }
 
 const index = (m: { exercises: LibraryExercise[] }) => Object.fromEntries(m.exercises.map((e) => [e.id, e]));
 
+const RETRY = 4000;
+
 export function useLibrary() {
   const [lib, setLib] = useState<Record<string, LibraryExercise> | null>(memo);
   useEffect(() => {
-    if (!lib) load().then(setLib);
-  }, [lib]);
+    let on = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const go = async () => {
+      if (!memo) {
+        loading ??= load().finally(() => (loading = null));
+        await loading.catch(() => {});
+      }
+      if (!on) return;
+      setLib(memo ?? {});
+      // Opened offline on a new phone: keep trying, or every exercise would say it has no film until the app restarts.
+      if (!memo) timer = setTimeout(go, RETRY);
+    };
+    go();
+    return () => {
+      on = false;
+      clearTimeout(timer);
+    };
+  }, []);
   return lib;
 }
 

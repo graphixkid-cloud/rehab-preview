@@ -1,4 +1,5 @@
 // Talks to the MendPace server (server/ in this repo). The Claude key lives there, never in the app.
+import type { Backup } from './backup';
 import type { SheetResult } from './plan';
 
 export const API_BASE = process.env.EXPO_PUBLIC_API_BASE ?? 'https://mendpace-api.graphixkid.workers.dev';
@@ -13,6 +14,8 @@ export class ApiError extends Error {
   }
 }
 
+const OFFLINE = "You're offline. Connect to the internet to read a sheet.";
+
 async function call<T>(path: string, token: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
@@ -22,7 +25,7 @@ async function call<T>(path: string, token: string, body?: unknown): Promise<T> 
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError('offline', "You're offline. Connect to the internet to read a sheet.", 0);
+    throw new ApiError('offline', OFFLINE, 0);
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -41,16 +44,26 @@ export async function deviceSession() {
   try {
     res = await fetch(API_BASE + '/v1/device', { method: 'POST' });
   } catch {
-    throw new ApiError('offline', "You're offline. Your photos are saved; try again when you're back online.", 0);
+    throw new ApiError('offline', OFFLINE, 0);
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(data.error ?? 'server', data.message ?? 'Something went wrong. Try again.', res.status);
   return data as { token: string; expiresAt: number };
 }
 
-/** Trades a Sign in with Apple identity token (valid ~10 minutes) for a MendPace session token. */
-export function startSession(appleIdentityToken: string) {
-  return call<{ token: string; expiresAt: number }>('/v1/session', appleIdentityToken);
+/** Trades an Apple or Google identity token (they only live minutes) for a MendPace session token. */
+export function startSession(identityToken: string, from: 'apple' | 'google' = 'apple') {
+  return call<{ token: string; expiresAt: number; userId: string }>(from === 'google' ? '/v1/session/google' : '/v1/session', identityToken);
+}
+
+/** Saves what's on this phone with the account and returns it merged with what was already saved. */
+export function syncPlan(sessionToken: string, mine: Backup) {
+  return call<Backup>('/v1/plan/sync', sessionToken, mine);
+}
+
+/** Erases everything saved with the account, for good. */
+export function deleteAccount(sessionToken: string) {
+  return call<{ ok: true }>('/v1/account/delete', sessionToken);
 }
 
 export type SheetImage = { mediaType: 'image/jpeg'; data: string };
