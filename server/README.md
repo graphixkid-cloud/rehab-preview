@@ -3,6 +3,7 @@
 A small Cloudflare Worker that reads photographed exercise sheets with Claude, so the Anthropic key never ships inside the app.
 
 - `POST /v1/read-sheet` with `Authorization: Bearer <Sign in with Apple identity token>` and `{ "images": [{ "mediaType": "image/jpeg", "data": "<base64>" }] }` (1 to 4 pages of one sheet). Returns the plan: exercises matched to the 60-exercise library (or kept in the PT's words), questions where a mark is unclear, safety notes and page numbers.
+- `POST /v1/session` and `POST /v1/session/google` trade a Sign in with Apple or Google identity token for a 180-day session token. `GOOGLE_CLIENT_ID` in `wrangler.toml` is the web client in Google Cloud (not a secret).
 - `GET /health`
 
 ## Set up (once)

@@ -6,6 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 APPLE_BUNDLE_ID = "app.mendpace.patient"
+GOOGLE_CLIENT_ID = "585716059322-p8kc3i2b2pgqccettt3c16ggeh5vdgrc.apps.googleusercontent.com"
 DAILY_READS = "40"
 
 # Secrets, set once with: npx wrangler secret put ANTHROPIC_API_KEY  (and TEST_TOKEN)

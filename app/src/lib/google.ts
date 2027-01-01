@@ -6,7 +6,7 @@ import { startSession } from './api';
 import type { Session } from './store';
 
 /** The "web" client in Google Cloud (project mendpace-purchases). Public: the server only accepts tokens made for it. */
-const CLIENT_ID = 'GOOGLE_WEB_CLIENT_ID';
+const CLIENT_ID = '585716059322-p8kc3i2b2pgqccettt3c16ggeh5vdgrc.apps.googleusercontent.com';
 
 type GoogleSignIn = { signIn(serverClientId: string): Promise<{ idToken: string; name: string | null } | null>; signOut(): Promise<void> };
 const native = Platform.OS === 'android' ? requireOptionalNativeModule<GoogleSignIn>('GoogleSignIn') : null;
