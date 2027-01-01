@@ -15,3 +15,12 @@ DAILY_READS = "40"
 [[kv_namespaces]]
 binding = "USAGE"
 id = "f8a724b818ee4fb7a036051e10869cb0"
+
+# One saved plan per account (src/backup.ts). Deleting or renaming the class deletes every patient's saved plan.
+[[durable_objects.bindings]]
+name = "PLANS"
+class_name = "PlanBackup"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PlanBackup"]

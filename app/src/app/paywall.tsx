@@ -181,7 +181,8 @@ export default function Paywall() {
           ) : held ? null : signInFirst ? (
             <>
               <Body muted style={{ fontSize: 15 }}>
-                Sign in first, so you keep your pass if you reinstall MendPace or change phones.
+                Sign in first, so you keep your pass if you reinstall MendPace or change phones. Your plan, sessions and pain scores are then saved
+                on MendPace’s server too. You can delete them in Settings.
               </Body>
               <GoogleButton onPress={google} busy={busy} />
             </>

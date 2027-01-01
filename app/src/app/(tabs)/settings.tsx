@@ -27,7 +27,7 @@ function accessDetail(a: Access, monthlyPrice: string | null) {
 }
 
 export default function Settings() {
-  const { session, access: saved, logs, setAccess, signOut, resetAll, plan, prefs, setPrefs } = useStore();
+  const { session, access: saved, logs, setAccess, signOut, deleteAccount, backedUp, resetAll, plan, prefs, setPrefs } = useStore();
   const now = useNow();
   const access = currentAccess(saved, testMode, now.getTime());
   const billing = stillBilling(access);
@@ -53,10 +53,33 @@ export default function Settings() {
     }
   }
 
+  const signedIn = hasAccount(session) || session?.kind === 'dev';
+
+  function askDelete() {
+    Alert.alert(
+      'Delete your account?',
+      `This erases the plan, sessions and pain scores saved with your account, for good. The plan on this ${DEVICE} stays until you erase it.${
+        billing ? ` It doesn’t cancel your ${billing.kind === 'trial' ? 'free trial' : 'Monthly plan'}: do that with Manage or cancel first.` : ''
+      }`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete account',
+          style: 'destructive',
+          onPress: () =>
+            deleteAccount().then(
+              () => Alert.alert('Account deleted', 'What was saved with your account is gone, and you’re signed out.'),
+              () => Alert.alert('Couldn’t delete your account', 'Nothing was deleted. Check your connection and try again.'),
+            ),
+        },
+      ],
+    );
+  }
+
   function startOver() {
     Alert.alert(
       'Start over as a new customer?',
-      `This erases your plan${testMode ? ', sessions and test purchase' : ' and sessions'} on this ${DEVICE} and signs you out.${testMode ? '' : ` Anything you bought stays with your ${STORE_ACCOUNT}.`}`,
+      `This erases your plan${testMode ? ', sessions and test purchase' : ' and sessions'} on this ${DEVICE} and signs you out.${signedIn ? ' The copy saved with your account stays.' : ''}${testMode ? '' : ` Anything you bought stays with your ${STORE_ACCOUNT}.`}`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -85,7 +108,10 @@ export default function Settings() {
               ? `Signed in with ${session?.kind === 'google' ? 'Google' : 'Apple'}${session?.name ? ` as ${session.name}` : ''}.`
               : `No account yet. Your plan is on this ${DEVICE} only.`}
         </Body>
-        {!hasAccount(session) && session?.kind !== 'dev' ? (
+        {signedIn && plan ? (
+          <Body muted>{backedUp ? 'Your plan and sessions are saved with your account.' : 'Not saved with your account yet. MendPace keeps trying while you’re online.'}</Body>
+        ) : null}
+        {!signedIn ? (
           <Button title="Save my plan with an account" kind="secondary" onPress={() => router.push({ pathname: '/save-plan', params: { from: 'settings' } })} />
         ) : null}
         <Body muted>
@@ -98,6 +124,7 @@ export default function Settings() {
             : ''}
           .
         </Body>
+        {signedIn ? <Button title="Delete account" kind="plain" onPress={askDelete} /> : null}
       </Card>
       <Card>
         <Heading>Who demonstrates</Heading>
@@ -143,7 +170,7 @@ export default function Settings() {
         <Heading>Testing</Heading>
         <Body muted>Go back to the very first screen, like someone who just downloaded the app.</Body>
         <Button title="Erase and start over" kind="secondary" onPress={startOver} />
-        {hasAccount(session) || session?.kind === 'dev' ? (
+        {signedIn ? (
           <Button
             title="Sign out"
             kind="plain"

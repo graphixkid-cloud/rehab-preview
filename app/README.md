@@ -53,6 +53,9 @@ What Android does differently:
 - **Sign-in** is Sign in with Google: `src/lib/google.ts` and the local module `modules/google-sign-in` (Credential Manager).
   Google only answers builds whose signing key has an Android client in Google Cloud (project `mendpace-purchases`); other
   builds look as if the patient cancelled. `adb logcat -s GoogleSignIn` says why.
+- **Saved plans**: with an account (Google here, Apple on the iPhone) the plan, sessions and choices are also kept on the server
+  (`src/lib/backup.ts`, `backUp` in `src/lib/store.tsx`), after every change and when the app opens. Reminders, appearance and the
+  PT's email stay on the phone. Settings > Delete account erases the saved copy; Erase and start over only clears the phone.
 - **The Recovery Pass needs an account** on Android. Google can't look up a consumed purchase again, so after a reinstall or
   on a new phone only the account brings it back. Monthly can be bought without one.
 - **Purchases** use the public `goog_` key in `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`; without it they are pretend.

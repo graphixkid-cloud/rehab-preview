@@ -36,8 +36,8 @@ export default function SavePlan() {
       const cred = await AppleAuthentication.signInAsync({ requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME] });
       if (!cred.identityToken) return;
       const s = await startSession(cred.identityToken);
-      await signIn({ token: s.token, expiresAt: s.expiresAt, userId: cred.user, name: cred.fullName?.givenName ?? null, kind: 'apple' });
-      await next();
+      const { signedIn } = await signIn({ token: s.token, expiresAt: s.expiresAt, userId: cred.user, name: cred.fullName?.givenName ?? null, kind: 'apple' });
+      if (signedIn) await next();
     } catch (e) {
       if ((e as { code?: string }).code !== 'ERR_REQUEST_CANCELED') Alert.alert("Couldn't sign in", (e as Error).message);
     }
@@ -46,10 +46,9 @@ export default function SavePlan() {
   async function google() {
     setBusy(true);
     const s = await googleSession();
+    const signedIn = !!s && (await signIn(s)).signedIn;
     setBusy(false);
-    if (!s) return;
-    await signIn(s);
-    await next();
+    if (signedIn) await next();
   }
 
   // Android's back button: the same as Not now, then Continue.
@@ -90,10 +89,9 @@ export default function SavePlan() {
         />
       ) : null}
       <Title style={{ marginTop: from === 'settings' ? 0 : space.xl }}>Keep your plan safe</Title>
-      {/* Online backup isn't built yet, so the test build mustn't promise it (ChatGPT/Rick review, 22 Dec). */}
-      <Body>
-        With an account, a new {DEVICE}, or a lost one, won’t mean starting over, and you can share progress with your PT.{' '}
-        {`In this test build you can sign in, but online backup isn’t on yet, so your plan stays on this ${DEVICE} for now.`}
+      <Body>With an account, a new {DEVICE}, or a lost one, won’t mean starting over.</Body>
+      <Body muted>
+        Signing in saves your exercise plan, sessions and pain scores on MendPace’s server. You can delete them any time in Settings.
       </Body>
       <View style={{ gap: space.sm, marginTop: space.md }}>
         {ANDROID ? (

@@ -1,4 +1,5 @@
 // Talks to the MendPace server (server/ in this repo). The Claude key lives there, never in the app.
+import type { Backup } from './backup';
 import type { SheetResult } from './plan';
 
 export const API_BASE = process.env.EXPO_PUBLIC_API_BASE ?? 'https://mendpace-api.graphixkid.workers.dev';
@@ -53,6 +54,16 @@ export async function deviceSession() {
 /** Trades an Apple or Google identity token (they only live minutes) for a MendPace session token. */
 export function startSession(identityToken: string, from: 'apple' | 'google' = 'apple') {
   return call<{ token: string; expiresAt: number; userId: string }>(from === 'google' ? '/v1/session/google' : '/v1/session', identityToken);
+}
+
+/** Saves what's on this phone with the account and returns it merged with what was already saved. */
+export function syncPlan(sessionToken: string, mine: Backup) {
+  return call<Backup>('/v1/plan/sync', sessionToken, mine);
+}
+
+/** Erases everything saved with the account, for good. */
+export function deleteAccount(sessionToken: string) {
+  return call<{ ok: true }>('/v1/account/delete', sessionToken);
 }
 
 export type SheetImage = { mediaType: 'image/jpeg'; data: string };
