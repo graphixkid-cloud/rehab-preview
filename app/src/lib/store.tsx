@@ -226,7 +226,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     await SecureStore.deleteItemAsync(K.session);
     googleSignOut();
     setState((st) => ({ ...st, session: null, backedUp: false }));
-  }, [backUp]);
+    // What the account bought goes with it, and comes back when signing in again.
+    await forgetUser().catch(() => {});
+    checkAccess().then((a) => a && setAccess(a), () => {});
+  }, [backUp, setAccess]);
 
   const deleteAccount = useCallback(async () => {
     const { session } = live.current;
