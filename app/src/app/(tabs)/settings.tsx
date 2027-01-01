@@ -124,7 +124,8 @@ export default function Settings() {
       ) : null}
       <Card>
         <Heading>Subscription</Heading>
-        <Body>{ACCESS[access.kind]}</Body>
+        <Body>{access.kind === 'none' && logs.length ? 'No active plan' : ACCESS[access.kind]}</Body>
+        {access.kind === 'none' && logs.length ? <Body muted>Your first guided session was free. Pick a plan to keep getting guided sessions.</Body> : null}
         {accessDetail(access, monthlyPrice) ? <Body muted>{accessDetail(access, monthlyPrice)}</Body> : null}
         {access.kind === 'pass' && billing ? (
           <Notice title="Your other plan is still on" kind="warn">
