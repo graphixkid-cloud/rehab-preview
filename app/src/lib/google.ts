@@ -21,7 +21,7 @@ export async function googleSession(): Promise<Session | null> {
     return { token: s.token, expiresAt: s.expiresAt, userId: s.userId, name: google.name, kind: 'google' };
   } catch (e) {
     const { code, message } = e as { code?: string; message: string };
-    if (code === 'ERR_NO_ACCOUNT') Alert.alert('No Google account found', 'Add a Google account in your phone’s settings, then try again.');
+    if (code === 'ERR_NO_ACCOUNT') Alert.alert('Google didn’t answer', 'Try again. If this phone has no Google account, add one in its settings first.');
     else if (code === 'ERR_SIGN_IN') Alert.alert('Couldn’t sign in', 'Google sign-in didn’t work. Check your connection and try again.');
     else Alert.alert('Couldn’t sign in', code === 'offline' ? 'You’re offline. Connect to the internet and try again.' : message);
     return null;

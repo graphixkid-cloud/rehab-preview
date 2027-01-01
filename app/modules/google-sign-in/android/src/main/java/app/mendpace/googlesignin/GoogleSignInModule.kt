@@ -32,7 +32,15 @@ class GoogleSignInModule : Module() {
         .addCredentialOption(GetSignInWithGoogleOption.Builder(serverClientId).build())
         .build()
       try {
-        val credential = CredentialManager.create(activity).getCredential(activity, request).credential
+        val manager = CredentialManager.create(activity)
+        val response = try {
+          manager.getCredential(activity, request)
+        } catch (e: NoCredentialException) {
+          // Android also answers this when Google takes more than about 3 seconds on a busy phone, so try once more.
+          Log.w("GoogleSignIn", "No answer, trying again: ${e.message}")
+          manager.getCredential(activity, request)
+        }
+        val credential = response.credential
         if (credential !is CustomCredential || credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
           throw SignInFailedException(IllegalStateException("Unexpected credential ${credential.type}"))
         }
@@ -43,6 +51,7 @@ class GoogleSignInModule : Module() {
         Log.w("GoogleSignIn", "Cancelled: ${e.message}")
         return@Coroutine null
       } catch (e: NoCredentialException) {
+        Log.w("GoogleSignIn", "No answer: ${e.message}")
         throw NoAccountException()
       } catch (e: GetCredentialException) {
         Log.w("GoogleSignIn", "${e.type}: ${e.message}")
