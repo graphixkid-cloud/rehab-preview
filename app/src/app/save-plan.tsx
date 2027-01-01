@@ -4,9 +4,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, useColorScheme, View } from 'react-native';
 
+import { GoogleButton } from '@/components/google-button';
 import { Body, Bullet, Button, Notice, Screen, Title } from '@/components/ui';
 import { startSession } from '@/lib/api';
 import { useBack } from '@/lib/back';
+import { googleSession } from '@/lib/google';
 import { useStore } from '@/lib/store';
 import { ANDROID, DEVICE, space, useLayout } from '@/theme';
 
@@ -15,6 +17,7 @@ export default function SavePlan() {
   const { windowed } = useLayout();
   const { signIn, setPrefs } = useStore();
   const [skipped, setSkipped] = useState(false);
+  const [busy, setBusy] = useState(false);
   const devToken = __DEV__ ? process.env.EXPO_PUBLIC_DEV_TOKEN : undefined;
 
   const { again, from } = useLocalSearchParams<{ again?: string; from?: string }>();
@@ -38,6 +41,15 @@ export default function SavePlan() {
     } catch (e) {
       if ((e as { code?: string }).code !== 'ERR_REQUEST_CANCELED') Alert.alert("Couldn't sign in", (e as Error).message);
     }
+  }
+
+  async function google() {
+    setBusy(true);
+    const s = await googleSession();
+    setBusy(false);
+    if (!s) return;
+    await signIn(s);
+    await next();
   }
 
   // Android's back button: the same as Not now, then Continue.
@@ -81,16 +93,11 @@ export default function SavePlan() {
       {/* Online backup isn't built yet, so the test build mustn't promise it (ChatGPT/Rick review, 22 Dec). */}
       <Body>
         With an account, a new {DEVICE}, or a lost one, won’t mean starting over, and you can share progress with your PT.{' '}
-        {ANDROID
-          ? `Accounts aren’t in this Android test build yet, so your plan stays on this ${DEVICE} for now.`
-          : `In this test build you can sign in, but online backup isn’t on yet, so your plan stays on this ${DEVICE} for now.`}
+        {`In this test build you can sign in, but online backup isn’t on yet, so your plan stays on this ${DEVICE} for now.`}
       </Body>
       <View style={{ gap: space.sm, marginTop: space.md }}>
         {ANDROID ? (
-          <Button
-            title="Continue with Google"
-            onPress={() => Alert.alert('Not in this test build', 'Google sign-in on Android comes later. Tap Not now to carry on.')}
-          />
+          <GoogleButton onPress={google} busy={busy} />
         ) : (
           <AppleAuthentication.AppleAuthenticationButton
             buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
@@ -107,7 +114,7 @@ export default function SavePlan() {
           onPress={() =>
             Alert.alert(
               'Not in this test build',
-              `Email sign-up with a 6-digit code needs an email service, which comes later. ${ANDROID ? 'Tap Not now to carry on.' : 'Use Continue with Apple, or Not now.'}`,
+              `Email sign-up with a 6-digit code needs an email service, which comes later. Use Continue with ${ANDROID ? 'Google' : 'Apple'}, or Not now.`,
             )
           }
         />

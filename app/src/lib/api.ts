@@ -50,9 +50,9 @@ export async function deviceSession() {
   return data as { token: string; expiresAt: number };
 }
 
-/** Trades a Sign in with Apple identity token (valid ~10 minutes) for a MendPace session token. */
-export function startSession(appleIdentityToken: string) {
-  return call<{ token: string; expiresAt: number }>('/v1/session', appleIdentityToken);
+/** Trades an Apple or Google identity token (they only live minutes) for a MendPace session token. */
+export function startSession(identityToken: string, from: 'apple' | 'google' = 'apple') {
+  return call<{ token: string; expiresAt: number; userId: string }>(from === 'google' ? '/v1/session/google' : '/v1/session', identityToken);
 }
 
 export type SheetImage = { mediaType: 'image/jpeg'; data: string };

@@ -9,7 +9,7 @@ import { billingNote, currentAccess, stillBilling, type Access } from '@/lib/acc
 import { useNow } from '@/lib/now';
 import { plural } from '@/lib/plan';
 import { loadProducts, openSubscriptions, restore, testMode } from '@/lib/purchases';
-import { useStore } from '@/lib/store';
+import { hasAccount, useStore } from '@/lib/store';
 import { ANDROID, STORE_ACCOUNT, STORE_SUBSCRIPTIONS, DEVICE, space } from '@/theme';
 
 const ACCESS: Record<Access['kind'], string> = { none: 'Free first session', trial: 'Free trial', monthly: 'Monthly plan', pass: 'Recovery Pass' };
@@ -81,11 +81,11 @@ export default function Settings() {
             ? ANDROID
               ? 'Test account (emulator only).'
               : 'Test account (Mac simulator only).'
-            : session?.kind === 'apple'
-              ? `Signed in with Apple${session?.name ? ` as ${session.name}` : ''}.`
+            : hasAccount(session)
+              ? `Signed in with ${session?.kind === 'google' ? 'Google' : 'Apple'}${session?.name ? ` as ${session.name}` : ''}.`
               : `No account yet. Your plan is on this ${DEVICE} only.`}
         </Body>
-        {session?.kind !== 'apple' && session?.kind !== 'dev' ? (
+        {!hasAccount(session) && session?.kind !== 'dev' ? (
           <Button title="Save my plan with an account" kind="secondary" onPress={() => router.push({ pathname: '/save-plan', params: { from: 'settings' } })} />
         ) : null}
         <Body muted>
@@ -143,7 +143,7 @@ export default function Settings() {
         <Heading>Testing</Heading>
         <Body muted>Go back to the very first screen, like someone who just downloaded the app.</Body>
         <Button title="Erase and start over" kind="secondary" onPress={startOver} />
-        {session?.kind === 'apple' || session?.kind === 'dev' ? (
+        {hasAccount(session) || session?.kind === 'dev' ? (
           <Button
             title="Sign out"
             kind="plain"

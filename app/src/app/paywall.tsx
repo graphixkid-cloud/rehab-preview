@@ -4,18 +4,20 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
+import { GoogleButton } from '@/components/google-button';
 import { Badge, Body, Bullet, Button, Notice, Screen, Title } from '@/components/ui';
 import { billingNote, currentAccess, stillBilling, type Access } from '@/lib/access';
 import { plural } from '@/lib/plan';
 import { scheduleTrialReminder, trialReminderDay } from '@/lib/reminders';
-import { buy, loadProducts, openSubscriptions, restore, testMode, type Product } from '@/lib/purchases';
-import { useStore } from '@/lib/store';
+import { buy, identify, loadProducts, openSubscriptions, restore, testMode, type Product } from '@/lib/purchases';
+import { googleSession } from '@/lib/google';
+import { hasAccount, useStore } from '@/lib/store';
 import { ANDROID, STORE, STORE_ACCOUNT, STORE_SUBSCRIPTIONS, DEVICE, DEVICE_NAME, radius, space, usePalette } from '@/theme';
 
 export default function Paywall() {
   const { then } = useLocalSearchParams<{ then?: string }>();
   const c = usePalette();
-  const { access: saved, setAccess } = useStore();
+  const { access: saved, session, setAccess, signIn } = useStore();
   const now = currentAccess(saved, testMode);
   // What they had when the page opened: buying changes `now` before the confirmation shows.
   const [switching] = useState(now.kind === 'trial' || now.kind === 'monthly');
@@ -45,11 +47,30 @@ export default function Paywall() {
   }, [getPlans]);
 
   const chosen = products.find((p) => p.id === pick) ?? products[0];
+  // Google can't look up a pass again after a reinstall or on a new phone, as it can a subscription. Only the account keeps it.
+  const passNeedsAccount = ANDROID && !testMode && chosen?.id === 'pass';
+  const signInFirst = passNeedsAccount && !hasAccount(session);
+
+  async function google() {
+    setBusy(true);
+    const s = await googleSession();
+    if (s) await signIn(s);
+    setBusy(false);
+  }
 
   async function purchase() {
     if (!chosen) return;
     setBusy(true);
     try {
+      if (passNeedsAccount && session) {
+        // Also catches a pass this account already has, before it's paid for twice.
+        const mine = await identify(session.userId);
+        if (mine?.kind === 'pass') {
+          await setAccess(mine);
+          Alert.alert('You already have a Recovery Pass', 'It’s on your account, and guided sessions are open. You haven’t been charged.');
+          return router.back();
+        }
+      }
       const result = await buy(chosen, now);
       if (result.status === 'cancelled') return;
       if (result.status !== 'active') return setHeld(result.status);
@@ -157,7 +178,14 @@ export default function Paywall() {
                 getPlans();
               }}
             />
-          ) : held ? null : (
+          ) : held ? null : signInFirst ? (
+            <>
+              <Body muted style={{ fontSize: 15 }}>
+                Sign in first, so you keep your pass if you reinstall MendPace or change phones.
+              </Body>
+              <GoogleButton onPress={google} busy={busy} />
+            </>
+          ) : (
             <Button
               title={
                 !chosen

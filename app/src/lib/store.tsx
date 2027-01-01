@@ -7,13 +7,17 @@ import { AppState } from 'react-native';
 
 import { currentAccess, stillBilling, type Access } from './access';
 import { deviceSession } from './api';
+import { googleSignOut } from './google';
 import { checkAccess, forgetUser, identify, startPurchases, testMode } from './purchases';
 import type { Pace } from './pacing';
 import { cancelReminders, cancelTrialReminder, restoreReminders } from './reminders';
 import { todayKey, type Plan } from './plan';
 import { applyAppearance, type AppearanceChoice } from '@/theme';
 
-type Session = { token: string; userId: string; name: string | null; expiresAt: number; kind: 'device' | 'apple' | 'dev' };
+export type Session = { token: string; userId: string; name: string | null; expiresAt: number; kind: 'device' | 'apple' | 'google' | 'dev' };
+
+/** A real account, the kind purchases are tied to. Not the no-account token of a phone, and not the test account. */
+export const hasAccount = (s: Session | null) => s?.kind === 'apple' || s?.kind === 'google';
 export type SessionLog = { date: string; at: string; done: number; started?: number; skipped: number; painBefore: number | null; painAfter: number | null };
 
 export type Demonstrator = 'w' | 'm';
@@ -96,7 +100,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       });
       // After the saved access is in place: what Apple and RevenueCat say wins over it (a renewal, a refund, a lapse).
       startPurchases(setAccess);
-      if (session?.kind === 'apple') identify(session.userId).then((a) => a && setAccess(a), () => {});
+      if (session && hasAccount(session)) identify(session.userId).then((a) => a && setAccess(a), () => {});
     })();
   }, [setAccess]);
 
@@ -110,7 +114,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (s: Session) => {
     await SecureStore.setItemAsync(K.session, JSON.stringify(s));
-    if (s.kind === 'apple') identify(s.userId).then((a) => a && setAccess(a), () => {});
+    if (hasAccount(s)) identify(s.userId).then((a) => a && setAccess(a), () => {});
     setState((st) => ({ ...st, session: s }));
   }, [setAccess]);
 
@@ -125,6 +129,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await SecureStore.deleteItemAsync(K.session);
+    googleSignOut();
     setState((st) => ({ ...st, session: null }));
   }, []);
 
@@ -152,6 +157,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const resetAll = useCallback(async () => {
     await Promise.all([SecureStore.deleteItemAsync(K.session), AsyncStorage.multiRemove([K.plan, K.logs, K.access, K.prefs])]);
+    googleSignOut();
     await cancelReminders(true);
     applyAppearance(DEFAULT_PREFS.appearance);
     setState({ ready: true, prefs: DEFAULT_PREFS, session: null, plan: null, logs: [], access: { kind: 'none' } });

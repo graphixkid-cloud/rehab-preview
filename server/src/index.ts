@@ -1,14 +1,16 @@
 // MendPace API (Cloudflare Worker). Holds the Anthropic key so it never ships in the app.
 //   POST /v1/device      (no account) -> { token, expiresAt }: lets a new patient scan before making an account
-//   POST /v1/session     Authorization: Bearer <Sign in with Apple identity token> -> { token, expiresAt }
+//   POST /v1/session     Authorization: Bearer <Sign in with Apple identity token> -> { token, expiresAt, userId }
+//   POST /v1/session/google  the same with a Sign in with Google ID token (the Android app)
 //   POST /v1/read-sheet  Authorization: Bearer <session token>  { images: [{ mediaType, data(base64) }] } -> SheetResult
-// Apple identity tokens only live about 10 minutes, so the app trades one for a MendPace session token once.
+// Apple and Google identity tokens only live minutes, so the app trades one for a MendPace session token once.
 import { createRemoteJWKSet, jwtVerify, SignJWT } from "jose";
 import { readSheet, SheetError, type SheetImage } from "./sheet";
 
 export interface Env {
   ANTHROPIC_API_KEY: string;
   APPLE_BUNDLE_ID: string; // app.mendpace.patient
+  GOOGLE_CLIENT_ID?: string; // the web client in Google Cloud project mendpace-purchases; without it Google sign-in is off
   SESSION_SECRET: string; // signs MendPace session tokens
   TEST_TOKEN?: string;
   DEV_TOKEN?: string;
@@ -18,6 +20,7 @@ export interface Env {
 }
 
 const APPLE_JWKS = createRemoteJWKSet(new URL("https://appleid.apple.com/auth/keys"));
+const GOOGLE_JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
 const MAX_IMAGES = 4;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // Anthropic's per-image limit
 const MEDIA = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -40,6 +43,19 @@ async function appleUser(token: string, env: Env): Promise<string | null> {
       audience: env.APPLE_BUNDLE_ID,
     });
     return payload.sub ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function googleUser(token: string, env: Env): Promise<string | null> {
+  if (!env.GOOGLE_CLIENT_ID) return null; // jose skips the audience check when it's undefined
+  try {
+    const { payload } = await jwtVerify(token, GOOGLE_JWKS, {
+      issuer: ["https://accounts.google.com", "accounts.google.com"],
+      audience: env.GOOGLE_CLIENT_ID,
+    });
+    return payload.sub ? `google:${payload.sub}` : null;
   } catch {
     return null;
   }
@@ -76,13 +92,13 @@ async function issue(uid: string, env: Env): Promise<Response> {
     .setIssuedAt()
     .setExpirationTime(expiresAt)
     .sign(sessionKey(env));
-  return json({ token: session, expiresAt });
+  return json({ token: session, expiresAt, userId: uid });
 }
 
-async function startSession(req: Request, env: Env): Promise<Response> {
+async function startSession(req: Request, env: Env, from: "Apple" | "Google"): Promise<Response> {
   const token = bearer(req);
-  const uid = token ? await appleUser(token, env) : null;
-  if (!uid) return json({ error: "signed_out", message: "Apple sign-in didn't go through. Try again." }, 401);
+  const uid = token ? await (from === "Apple" ? appleUser : googleUser)(token, env) : null;
+  if (!uid) return json({ error: "signed_out", message: `${from} sign-in didn't go through. Try again.` }, 401);
   return issue(uid, env);
 }
 
@@ -123,7 +139,8 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === "/health") return json({ ok: true });
-    if (url.pathname === "/v1/session" && req.method === "POST") return startSession(req, env);
+    if (url.pathname === "/v1/session" && req.method === "POST") return startSession(req, env, "Apple");
+    if (url.pathname === "/v1/session/google" && req.method === "POST") return startSession(req, env, "Google");
     if (url.pathname === "/v1/device" && req.method === "POST") return deviceSession(req, env);
     if (url.pathname !== "/v1/read-sheet" || req.method !== "POST") return json({ error: "not_found" }, 404);
 

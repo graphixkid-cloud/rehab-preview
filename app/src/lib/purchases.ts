@@ -38,8 +38,10 @@ export function startPurchases(onChange: (a: Access) => void) {
 /** Anonymous until the patient makes an account; then purchases move to that account. */
 export async function identify(userId: string): Promise<Access | null> {
   if (testMode) return null;
-  const { customerInfo } = await Purchases.logIn(userId);
-  return accessFrom(customerInfo);
+  const before = (await Purchases.isAnonymous()) ? accessFrom(await Purchases.getCustomerInfo()).kind : 'none';
+  const after = accessFrom((await Purchases.logIn(userId)).customerInfo);
+  // An account that was used on another phone before doesn't take over a plan bought here without an account. Restoring moves it.
+  return ANDROID && before !== 'none' && after.kind === 'none' ? restore() : after;
 }
 
 /** Back to an anonymous customer. What was bought stays with the account. */

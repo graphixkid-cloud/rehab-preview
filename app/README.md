@@ -50,7 +50,11 @@ What Android does differently:
   with "Alarms & reminders" allowed (`SCHEDULE_EXACT_ALARM`), which "Your day" offers. Without it Android may take an hour
   and Samsung many. Don't use `USE_EXACT_ALARM`: Google Play keeps it for alarm and calendar apps.
 - **Scanner**: Google's document scanner, from Play services. Without it the app offers photos.
-- **Sign-in** isn't built (it needs Google sign-in on the server). The button is there and says so.
+- **Sign-in** is Sign in with Google: `src/lib/google.ts` and the local module `modules/google-sign-in` (Credential Manager).
+  Google only answers builds whose signing key has an Android client in Google Cloud (project `mendpace-purchases`); other
+  builds look as if the patient cancelled. `adb logcat -s GoogleSignIn` says why.
+- **The Recovery Pass needs an account** on Android. Google can't look up a consumed purchase again, so after a reinstall or
+  on a new phone only the account brings it back. Monthly can be bought without one.
 - **Purchases** use the public `goog_` key in `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`; without it they are pretend.
   Google only sells to copies whose package was uploaded to Play, signed in with a tester's Google account. The Recovery Pass
   must stay "consumable" in RevenueCat, or it can't be bought again.

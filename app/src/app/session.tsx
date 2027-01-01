@@ -18,7 +18,7 @@ import { useLibrary, type LibraryExercise } from '@/lib/library';
 import { countsAloud, cueFor, ENCOURAGE, LIFT, segsOf, sessionMinutes, VO, WORDS, type Seg } from '@/lib/pacing';
 import { doseLabel, dueOn, plural, sessionExercises, sessionsPerDay, todayKey, type PlanExercise } from '@/lib/plan';
 import { doseAloud, forSide, prepLines } from '@/lib/spoken';
-import { sessionsToday, useStore } from '@/lib/store';
+import { sessionsToday, hasAccount, useStore } from '@/lib/store';
 import { hush, preload, release, say, setVoiceOn, warmUp } from '@/lib/voice';
 import { ANDROID, COLUMN, DEVICE, radius, space, useLayout, usePalette } from '@/theme';
 
@@ -245,7 +245,7 @@ export default function SessionPlayer() {
   }
 
   // After the first session that counted comes setup: account, reminders, sharing. The account is asked about once more after session 3.
-  const askAgain = prefs.accountAsked && !prefs.accountAskedAgain && logs.length >= 3 && store.session?.kind !== 'apple' && store.session?.kind !== 'dev';
+  const askAgain = prefs.accountAsked && !prefs.accountAskedAgain && logs.length >= 3 && !hasAccount(store.session) && store.session?.kind !== 'dev';
   const askNext = counts && (!prefs.accountAsked || askAgain);
   function leaveSummary() {
     hush();
